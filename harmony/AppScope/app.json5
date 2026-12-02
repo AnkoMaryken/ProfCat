@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "cn.kanseki.catalog.tablet",
+    "vendor": "kanseki",
+    "versionCode": 2000000,
+    "versionName": "2.0.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

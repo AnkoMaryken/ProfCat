@@ -1,0 +1,1767 @@
+/* ================================================================================
+   css/wb2.css — 工作台 v2（问候 / 每日推荐 / 问问 AI / 工作日历）
+   --------------------------------------------------------------------------------
+   · 参考 Permitly 风格：大留白、大圆角、白卡 + 一张黑色主卡、荧光绿强调
+   · 全部规则以 #wbRoot 限定作用域，不污染外壳与其它视图
+   · 颜色/圆角/阴影/字阶复用 v3.css 令牌；强调色读取全局 --accent（荧光绿）
+   ================================================================================ */
+
+#wbRoot {
+  /* 局部令牌：黑色主卡 + 荧光绿强调 */
+  --wb-card: var(--surface, #FFFFFF);
+  --wb-fill: var(--bg-fill, #F2F3F5);
+  --wb-line: var(--divider, #F0F1F3);
+  --wb-text: var(--text, #171A1F);
+  --wb-sec: var(--text-sec, #5F6672);
+  --wb-muted: var(--text-muted, #8F959E);
+  --wb-ink: #14171C;
+  --wb-on-ink: #F7F8F9;
+  --wb-accent: var(--accent, #C8F169);
+  --wb-accent-ink: #14171C;
+  --wb-radius: var(--radius-xl, 24px);
+  --wb-radius-sm: var(--radius, 12px);
+  --wb-shadow: var(--shadow, 0 6px 20px rgba(0, 0, 0, .06));
+  --wb-shadow-lg: var(--shadow-lg, 0 10px 28px rgba(0, 0, 0, .10));
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 2px 2px 28px;
+  color: var(--wb-text);
+  font-size: var(--fs-body, 13.5px);
+  line-height: 1.6;
+  min-width: 0;
+}
+
+[data-theme="dark"] #wbRoot {
+  --wb-ink: #07090C;
+  --wb-on-ink: #F2F3F5;
+  --wb-line: rgba(255, 255, 255, .08);
+  --wb-shadow: 0 6px 20px rgba(0, 0, 0, .45);
+  --wb-shadow-lg: 0 10px 28px rgba(0, 0, 0, .55);
+}
+
+#wbRoot *,
+#wbRoot *::before,
+#wbRoot *::after { box-sizing: border-box; }
+
+#wbRoot button { font-family: inherit; }
+
+/* ================================================================
+   1. 页头：时段问候
+   ================================================================ */
+#wbRoot .wb2-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 8px 4px 0;
+}
+
+#wbRoot .wb2-head-tx { flex: 1; min-width: 0; }
+
+#wbRoot .wb2-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: var(--fs-caption, 11.5px);
+  letter-spacing: .16em;
+  color: var(--wb-muted);
+  margin-bottom: 8px;
+}
+
+#wbRoot .wb2-kicker .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--wb-accent) 22%, transparent);
+}
+
+#wbRoot .wb2-greet {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.28;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-greet .nm { position: relative; }
+
+#wbRoot .wb2-greet .nm::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 2px;
+  bottom: 2px;
+  height: 7px;
+  border-radius: 3px;
+  background: var(--wb-accent);
+  z-index: -1;
+  opacity: .9;
+}
+
+#wbRoot .wb2-greet .nm { z-index: 1; }
+
+#wbRoot .wb2-sub {
+  margin: 7px 0 0;
+  font-size: var(--fs-sub, 12px);
+  color: var(--wb-muted);
+  line-height: 1.6;
+}
+
+#wbRoot .wb2-head-side {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#wbRoot .wb2-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--wb-card);
+  box-shadow: var(--wb-shadow);
+  font-size: var(--fs-sub, 12px);
+  color: var(--wb-sec);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#wbRoot .wb2-date .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+}
+
+/* ================================================================
+   2. 通用卡片
+   ================================================================ */
+#wbRoot .wb2-card {
+  background: var(--wb-card);
+  border-radius: var(--wb-radius);
+  box-shadow: var(--wb-shadow);
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+#wbRoot .wb2-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#wbRoot .wb2-card-head h3 {
+  margin: 0;
+  font-size: var(--fs-sec, 15px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+#wbRoot .wb2-card-sub {
+  font-size: var(--fs-caption, 11.5px);
+  color: var(--wb-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+#wbRoot .wb2-card-head .wb2-head-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+/* 主栅格 */
+#wbRoot .wb2-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+#wbRoot .wb2-lower-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+#wbRoot .wb2-stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+/* ================================================================
+   3. 主卡：每日推荐（深色 / 白色两种配色，可切换、可持久化）
+   ================================================================ */
+#wbRoot .wb2-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 352px;               /* 固定高度：内容长短不引起跳动 */
+  min-height: 352px;
+  padding: 24px 26px 20px;
+  border-radius: 28px;
+  background: var(--wb-ink);
+  color: var(--wb-on-ink);
+  box-shadow: 0 18px 42px -18px rgba(0, 0, 0, .45), var(--wb-shadow);
+  transition: background 240ms ease, color 240ms ease, box-shadow 240ms ease;
+}
+
+#wbRoot .wb2-hero::before {
+  content: "";
+  position: absolute;
+  right: -90px;
+  top: -140px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--wb-accent) 46%, transparent) 0%, transparent 68%);
+  opacity: .55;
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+#wbRoot .wb2-hero::after {
+  content: "";
+  position: absolute;
+  left: -120px;
+  bottom: -180px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .07) 0%, transparent 70%);
+  pointer-events: none;
+  transition: opacity 240ms ease;
+}
+
+#wbRoot .wb2-hero-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  z-index: 1;
+}
+
+#wbRoot .wb2-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wb-accent) 18%, transparent);
+  color: var(--wb-accent);
+  font-size: var(--fs-caption, 11.5px);
+  font-weight: 600;
+  letter-spacing: .02em;
+  transition: background 240ms ease, color 240ms ease;
+}
+
+#wbRoot .wb2-hero-tag .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+#wbRoot .wb2-hero-date {
+  font-size: var(--fs-caption, 11.5px);
+  color: rgba(255, 255, 255, .45);
+  font-variant-numeric: tabular-nums;
+  transition: color 240ms ease;
+}
+
+#wbRoot .wb2-refresh {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  color: rgba(255, 255, 255, .82);
+  font-size: var(--fs-caption, 11.5px);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 180ms, color 180ms, border-color 180ms, transform 180ms;
+}
+
+#wbRoot .wb2-refresh:hover {
+  background: var(--wb-accent);
+  border-color: var(--wb-accent);
+  color: var(--wb-accent-ink);
+}
+
+#wbRoot .wb2-refresh:active { transform: scale(.97); }
+
+#wbRoot .wb2-refresh svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+/* 右下角：配色切换（低存在感小胶囊） */
+#wbRoot .wb2-tone {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  color: rgba(255, 255, 255, .58);
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 180ms, color 180ms, border-color 180ms;
+}
+
+#wbRoot .wb2-tone:hover {
+  background: var(--wb-accent);
+  border-color: var(--wb-accent);
+  color: var(--wb-accent-ink);
+}
+
+#wbRoot .wb2-tone svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+
+#wbRoot .wb2-hero-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 16px 0 26px;      /* 底部留出配色按钮的位置 */
+  min-width: 0;
+}
+
+#wbRoot .wb2-quote {
+  margin: 0;
+  font-family: var(--font-serif, "Songti SC", "STSong", "SimSun", serif);
+  font-size: 24px;
+  line-height: 1.72;
+  font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--wb-on-ink);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 240ms ease;
+}
+
+#wbRoot .wb2-quote-src {
+  margin-top: 12px;
+  font-size: var(--fs-sub, 12px);
+  color: color-mix(in srgb, var(--wb-on-ink) 62%, transparent);
+  text-align: right;
+  transition: color 240ms ease;
+}
+
+#wbRoot .wb2-hero-note {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  font-size: var(--fs-sub, 12px);
+  line-height: 1.8;
+  color: color-mix(in srgb, var(--wb-on-ink) 74%, transparent);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 240ms ease, border-color 240ms ease;
+}
+
+#wbRoot .wb2-tip-title {
+  margin: 0 0 10px;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--wb-on-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 240ms ease;
+}
+
+#wbRoot .wb2-tip-body {
+  margin: 0;
+  font-size: var(--fs-body, 13.5px);
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--wb-on-ink) 82%, transparent);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color 240ms ease;
+}
+
+#wbRoot .wb2-tip-src {
+  margin-top: 12px;
+  align-self: flex-end;
+  font-size: var(--fs-caption, 11.5px);
+  color: var(--wb-accent);
+  letter-spacing: .02em;
+  transition: color 240ms ease;
+}
+
+/* —— 白色配色（paper）：白卡 + 深字；暗色主题下为深灰卡 + 浅字 —— */
+#wbRoot .wb2-hero.is-paper {
+  background: var(--wb-card);
+  color: var(--wb-text);
+  box-shadow: var(--wb-shadow-lg), inset 0 0 0 1px var(--wb-line);
+}
+
+#wbRoot .wb2-hero.is-paper::before {
+  background: radial-gradient(circle, color-mix(in srgb, var(--wb-accent) 34%, transparent) 0%, transparent 70%);
+  opacity: .8;
+}
+
+#wbRoot .wb2-hero.is-paper::after {
+  background: radial-gradient(circle, color-mix(in srgb, var(--wb-text) 5%, transparent) 0%, transparent 70%);
+}
+
+#wbRoot .wb2-hero.is-paper .wb2-hero-tag {
+  background: var(--accent-soft, color-mix(in srgb, var(--wb-accent) 22%, transparent));
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-hero.is-paper .wb2-hero-tag .dot { background: var(--wb-accent); }
+
+#wbRoot .wb2-hero.is-paper .wb2-hero-date { color: var(--wb-muted); }
+
+#wbRoot .wb2-hero.is-paper .wb2-refresh,
+#wbRoot .wb2-hero.is-paper .wb2-tone {
+  border-color: var(--wb-line);
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+}
+
+#wbRoot .wb2-hero.is-paper .wb2-refresh:hover,
+#wbRoot .wb2-hero.is-paper .wb2-tone:hover {
+  background: var(--wb-accent);
+  border-color: var(--wb-accent);
+  color: var(--wb-accent-ink);
+}
+
+#wbRoot .wb2-hero.is-paper .wb2-quote { color: var(--wb-text); }
+#wbRoot .wb2-hero.is-paper .wb2-quote-src { color: var(--wb-sec); }
+#wbRoot .wb2-hero.is-paper .wb2-hero-note { color: var(--wb-sec); border-top-color: var(--wb-line); }
+#wbRoot .wb2-hero.is-paper .wb2-tip-title { color: var(--wb-text); }
+#wbRoot .wb2-hero.is-paper .wb2-tip-body { color: var(--wb-sec); }
+#wbRoot .wb2-hero.is-paper .wb2-tip-src { color: var(--wb-sec); }
+
+/* —— 入场 / 切换动画（克制：淡入 + 轻微上移） —— */
+#wbRoot .wb2-reveal { animation: wb2Reveal 460ms cubic-bezier(.16, 1, .3, 1) both; }
+#wbRoot .wb2-reveal .wb2-hero-head { animation: wb2RevealSoft 620ms cubic-bezier(.16, 1, .3, 1) 40ms both; }
+#wbRoot .wb2-reveal .wb2-hero-body { animation: wb2RevealSoft 680ms cubic-bezier(.16, 1, .3, 1) 90ms both; }
+
+@keyframes wb2Reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes wb2RevealSoft {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#wbRoot .wb2-hero.tone-swap { animation: wb2ToneSwap 320ms ease; }
+
+@keyframes wb2ToneSwap {
+  0% { transform: scale(.995); }
+  55% { transform: scale(1.004); }
+  100% { transform: scale(1); }
+}
+
+#wbRoot .wb2-hero-body.swap { animation: wb2Swap 260ms ease; }
+
+@keyframes wb2Swap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ================================================================
+   4. 问问 AI
+   ================================================================ */
+#wbRoot .wb2-ai {
+  display: flex;
+  flex-direction: column;
+  min-height: 306px;
+  padding: 20px 20px 18px;
+}
+
+#wbRoot .wb2-ai-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+#wbRoot .wb2-ai-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 32px;
+}
+
+#wbRoot .wb2-ai-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+#wbRoot .wb2-ai-title { min-width: 0; }
+#wbRoot .wb2-ai-title b { display: block; font-size: var(--fs-sec, 15px); font-weight: 600; letter-spacing: -.01em; }
+#wbRoot .wb2-ai-title span { display: block; margin-top: 1px; font-size: var(--fs-caption, 11.5px); color: var(--wb-muted); }
+
+#wbRoot .wb2-ai-model {
+  margin-left: auto;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  color: var(--wb-muted);
+  background: var(--wb-fill);
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+
+/* v1.14 多 API：本功能「选用 AI」下拉（工作台） */
+#wbRoot .wb2-ai-title { flex: 1 1 auto; }
+#wbRoot .wb2-ai-title span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wbRoot .wb2-ai-pick {
+  flex: 0 1 auto;
+  max-width: 50%;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--wb-line);
+  border-radius: 9px;
+  background: var(--wb-card);
+  color: var(--wb-text);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+#wbRoot .wb2-ai-pick:focus { outline: none; border-color: var(--wb-accent); }
+[data-theme="dark"] #wbRoot .wb2-ai-pick { background: var(--wb-fill); }
+
+/* 无 Key 提示 */
+#wbRoot .wb2-ai-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  justify-content: center;
+  padding: 10px 2px 4px;
+}
+
+#wbRoot .wb2-ai-hint {
+  margin: 0;
+  font-size: var(--fs-sub, 12px);
+  line-height: 1.7;
+  color: var(--wb-sec);
+}
+
+#wbRoot .wb2-ai-hint .kw { color: var(--wb-text); font-weight: 600; }
+
+#wbRoot .wb2-ai-empty-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+#wbRoot .wb2-ai-set {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-size: var(--fs-caption, 11.5px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms, transform 160ms;
+}
+
+#wbRoot .wb2-ai-set:hover { filter: brightness(.95); }
+#wbRoot .wb2-ai-set:active { transform: scale(.97); }
+#wbRoot .wb2-ai-set svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-ai-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--wb-muted);
+  line-height: 1.65;
+}
+
+/* 有 Key：输入区 */
+#wbRoot .wb2-ai-field {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 6px 6px 12px;
+  background: var(--wb-fill);
+  border-radius: 16px;
+  transition: box-shadow 160ms;
+}
+
+#wbRoot .wb2-ai-field:focus-within { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wb-accent) 70%, var(--wb-line)); }
+
+#wbRoot .wb2-ai-field textarea {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  max-height: 96px;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  outline: none;
+  resize: none;
+  font-family: inherit;
+  font-size: var(--fs-body, 13.5px);
+  line-height: 1.55;
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-ai-field textarea::placeholder { color: var(--wb-muted); }
+
+#wbRoot .wb2-ai-send {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 11px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: filter 160ms, transform 160ms, opacity 160ms;
+}
+
+#wbRoot .wb2-ai-send:hover { filter: brightness(.95); }
+#wbRoot .wb2-ai-send:active { transform: scale(.95); }
+#wbRoot .wb2-ai-send:disabled { opacity: .45; cursor: default; }
+#wbRoot .wb2-ai-send svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-ai-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+#wbRoot .wb2-chip {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 160ms, color 160ms;
+}
+
+#wbRoot .wb2-chip:hover { background: color-mix(in srgb, var(--wb-accent) 32%, var(--wb-fill)); color: var(--wb-text); }
+
+#wbRoot .wb2-ai-answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--wb-fill);
+  font-size: var(--fs-sub, 12px);
+  line-height: 1.82;
+  color: var(--wb-text);
+  overflow: auto;
+  max-height: 208px;
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-ai-answer:empty { display: none; }
+#wbRoot .wb2-ai-answer p { margin: 0 0 6px; }
+#wbRoot .wb2-ai-answer p:last-child { margin-bottom: 0; }
+#wbRoot .wb2-ai-answer ul { margin: 4px 0 6px; padding-left: 1.15em; }
+#wbRoot .wb2-ai-answer li { margin: 2px 0; }
+#wbRoot .wb2-ai-answer code {
+  background: var(--wb-card);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-size: 11px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+#wbRoot .wb2-ai-answer .err { color: var(--danger, #E5484D); }
+#wbRoot .wb2-ai-answer .busy { color: var(--wb-muted); }
+
+/* 回答下方：新窗口继续提问 */
+#wbRoot .wb2-ai-answer-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+#wbRoot .wb2-ai-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wb-muted);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+
+#wbRoot .wb2-ai-mini:hover {
+  background: color-mix(in srgb, var(--wb-accent) 30%, var(--wb-fill));
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-ai-mini svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+
+#wbRoot .wb2-spin {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 2px solid color-mix(in srgb, var(--wb-accent) 55%, transparent);
+  border-top-color: var(--wb-accent);
+  border-radius: 50%;
+  vertical-align: -2px;
+  animation: wb2Spin .8s linear infinite;
+}
+
+@keyframes wb2Spin { to { transform: rotate(360deg); } }
+
+/* ================================================================
+   5. 快捷入口
+   ================================================================ */
+#wbRoot .wb2-quick {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#wbRoot .wb2-qcard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 15px 15px 14px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--wb-card);
+  box-shadow: var(--wb-shadow);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 180ms, box-shadow 180ms;
+  min-width: 0;
+}
+
+#wbRoot .wb2-qcard:hover { transform: translateY(-2px); box-shadow: var(--wb-shadow-lg); }
+#wbRoot .wb2-qcard:active { transform: translateY(0); }
+
+#wbRoot .wb2-qcard .qi {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--wb-fill);
+  color: var(--wb-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 180ms, color 180ms;
+}
+
+#wbRoot .wb2-qcard:hover .qi { background: var(--wb-accent); color: var(--wb-accent-ink); }
+#wbRoot .wb2-qcard .qi svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#wbRoot .wb2-qcard b { font-size: var(--fs-body, 13.5px); font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+#wbRoot .wb2-qcard span { font-size: var(--fs-caption, 11.5px); color: var(--wb-muted); line-height: 1.5; }
+
+/* ================================================================
+   6. 工作日历 / 待办
+   ================================================================ */
+#wbRoot .wb2-cal { padding: 20px 22px 18px; }
+
+#wbRoot .wb2-cal-nav { display: flex; align-items: center; gap: 6px; }
+
+#wbRoot .wb2-icon-btn {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+
+#wbRoot .wb2-icon-btn:hover { background: color-mix(in srgb, var(--wb-accent) 32%, var(--wb-fill)); color: var(--wb-text); }
+#wbRoot .wb2-icon-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-cal-month {
+  min-width: 96px;
+  text-align: center;
+  font-size: var(--fs-sub, 12px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-today-btn {
+  height: 28px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+#wbRoot .wb2-today-btn:hover { background: color-mix(in srgb, var(--wb-accent) 32%, var(--wb-fill)); color: var(--wb-text); }
+
+#wbRoot .wb2-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 6px;
+}
+
+#wbRoot .wb2-cal-wd {
+  padding: 6px 0 4px;
+  text-align: center;
+  font-size: 10.5px;
+  letter-spacing: .06em;
+  color: var(--wb-muted);
+}
+
+#wbRoot .wb2-day {
+  position: relative;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--wb-sec);
+  font-family: inherit;
+  font-size: var(--fs-sub, 12px);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background 150ms, color 150ms;
+  min-width: 0;
+}
+
+#wbRoot .wb2-day:hover { background: var(--wb-fill); color: var(--wb-text); }
+#wbRoot .wb2-day.blank { visibility: hidden; cursor: default; }
+#wbRoot .wb2-day.other { color: var(--wb-muted); opacity: .45; }
+
+#wbRoot .wb2-day.today::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1.5px var(--wb-accent);
+  pointer-events: none;
+}
+
+#wbRoot .wb2-day.sel,
+#wbRoot .wb2-day.sel:hover {
+  background: var(--wb-ink);
+  color: var(--wb-on-ink);
+  font-weight: 600;
+}
+
+#wbRoot .wb2-day.sel::before { display: none; }
+
+#wbRoot .wb2-day .dots {
+  display: flex;
+  gap: 2.5px;
+  height: 4px;
+  align-items: center;
+}
+
+#wbRoot .wb2-day .dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--wb-accent);
+}
+
+#wbRoot .wb2-day.sel .dots i { background: var(--wb-on-ink); }
+
+#wbRoot .wb2-todo {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--wb-line);
+}
+
+#wbRoot .wb2-todo-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+#wbRoot .wb2-todo-head b { font-size: var(--fs-sub, 12px); font-weight: 600; }
+#wbRoot .wb2-todo-head span { font-size: var(--fs-caption, 11.5px); color: var(--wb-muted); }
+
+#wbRoot .wb2-todo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 176px;
+  overflow: auto;
+}
+
+#wbRoot .wb2-todo-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: var(--wb-fill);
+  min-width: 0;
+}
+
+#wbRoot .wb2-check {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border: 1.5px solid color-mix(in srgb, var(--wb-sec) 45%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 150ms, border-color 150ms;
+}
+
+#wbRoot .wb2-check svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.6; }
+#wbRoot .wb2-todo-item.done .wb2-check { background: var(--wb-accent); border-color: var(--wb-accent); color: var(--wb-accent-ink); }
+
+#wbRoot .wb2-todo-text {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-sub, 12px);
+  line-height: 1.6;
+  color: var(--wb-text);
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-todo-item.done .wb2-todo-text { color: var(--wb-muted); text-decoration: line-through; }
+
+#wbRoot .wb2-todo-del {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--wb-muted);
+  cursor: pointer;
+  opacity: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 140ms, background 140ms, color 140ms;
+}
+
+#wbRoot .wb2-todo-item:hover .wb2-todo-del { opacity: 1; }
+#wbRoot .wb2-todo-del:hover { background: color-mix(in srgb, var(--danger, #E5484D) 14%, transparent); color: var(--danger, #E5484D); }
+#wbRoot .wb2-todo-del svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-todo-empty {
+  padding: 8px 2px;
+  font-size: var(--fs-caption, 11.5px);
+  color: var(--wb-muted);
+}
+
+#wbRoot .wb2-todo-add {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#wbRoot .wb2-todo-input {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wb-fill);
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: var(--fs-sub, 12px);
+  color: var(--wb-text);
+  outline: none;
+  transition: box-shadow 160ms;
+}
+
+#wbRoot .wb2-todo-input::placeholder { color: var(--wb-muted); }
+#wbRoot .wb2-todo-input:focus { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wb-accent) 75%, var(--wb-line)); }
+
+#wbRoot .wb2-todo-submit {
+  flex: 0 0 auto;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-size: var(--fs-caption, 11.5px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms, transform 160ms;
+}
+
+#wbRoot .wb2-todo-submit:hover { filter: brightness(.95); }
+#wbRoot .wb2-todo-submit:active { transform: scale(.97); }
+
+/* ================================================================
+   7. 资料磁贴 / 最近更新（右栏）
+   ================================================================ */
+#wbRoot .wb2-tiles { padding: 8px; }
+
+#wbRoot .wb2-tiles .wb2-card-head { padding: 6px 8px 2px; margin-bottom: 4px; }
+
+#wbRoot .wb2-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--wb-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 160ms;
+}
+
+#wbRoot .wb2-tile:hover { background: var(--wb-fill); }
+#wbRoot .wb2-tile b { font-size: var(--fs-sub, 12px); font-weight: 600; }
+
+#wbRoot .wb2-tile .ti {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 160ms, color 160ms;
+}
+
+#wbRoot .wb2-tile:hover .ti { background: var(--wb-accent); color: var(--wb-accent-ink); }
+#wbRoot .wb2-tile .ti svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+#wbRoot .wb2-tile .sub {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--wb-muted);
+  white-space: nowrap;
+}
+
+#wbRoot .wb2-tile .arw {
+  margin-left: 4px;
+  color: var(--wb-muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+#wbRoot .wb2-tile .arw svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-recent { padding: 16px 18px; }
+#wbRoot .wb2-recent .wb2-recent-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 0;
+  font-size: var(--fs-caption, 11.5px);
+  color: var(--wb-sec);
+  min-width: 0;
+}
+#wbRoot .wb2-recent .wb2-recent-row b { font-weight: 600; color: var(--wb-text); font-variant-numeric: tabular-nums; }
+#wbRoot .wb2-recent .wb2-recent-row span { margin-left: auto; color: var(--wb-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#wbRoot .wb2-recent .wb2-recent-empty { font-size: var(--fs-caption, 11.5px); color: var(--wb-muted); padding: 4px 0; }
+
+/* ================================================================
+   7.5 AI 回答通知（右下角，点击展开）
+   ================================================================ */
+#wbRoot .wb2-notice {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;               /* 让开外壳右下角的导出通知栏 */
+  z-index: 9990;
+  width: 344px;
+  max-width: calc(100vw - 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 15px 11px;
+  background: var(--wb-card);
+  color: var(--wb-text);
+  border: 1px solid var(--wb-line);
+  border-radius: 18px;
+  box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .38), var(--wb-shadow);
+  cursor: pointer;
+  transition: width 200ms ease, box-shadow 200ms ease;
+}
+
+#wbRoot .wb2-notice.in { animation: wb2NoticeIn 320ms cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes wb2NoticeIn {
+  from { opacity: 0; transform: translateY(14px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#wbRoot .wb2-notice.expanded {
+  width: 432px;
+  cursor: default;
+  box-shadow: 0 24px 56px -20px rgba(0, 0, 0, .45), var(--wb-shadow-lg);
+}
+
+#wbRoot .wb2-notice-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+}
+
+#wbRoot .wb2-notice-ico {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 9px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wbRoot .wb2-notice-ico svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+#wbRoot .wb2-notice-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#wbRoot .wb2-notice-tx b { font-size: 12.5px; font-weight: 600; }
+#wbRoot .wb2-notice-tx span {
+  font-size: 11px;
+  color: var(--wb-muted);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#wbRoot .wb2-notice-x {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--wb-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+#wbRoot .wb2-notice-x:hover { background: var(--wb-fill); color: var(--wb-text); }
+#wbRoot .wb2-notice-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+#wbRoot .wb2-notice-preview {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: var(--wb-sec);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-notice-qline {
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--wb-muted);
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--wb-fill);
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-notice-answer {
+  max-height: min(40vh, 320px);
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--wb-fill);
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--wb-text);
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-notice-answer p { margin: 0 0 6px; }
+#wbRoot .wb2-notice-answer p:last-child { margin-bottom: 0; }
+#wbRoot .wb2-notice-answer ul { margin: 4px 0 6px; padding-left: 1.15em; }
+#wbRoot .wb2-notice-answer code {
+  background: var(--wb-card);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 10.5px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+#wbRoot .wb2-notice-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+#wbRoot .wb2-notice-hint { margin-right: auto; font-size: 10.5px; color: var(--wb-muted); }
+
+#wbRoot .wb2-notice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms;
+}
+
+#wbRoot .wb2-notice-btn:hover { filter: brightness(.95); }
+#wbRoot .wb2-notice-btn.ghost { background: var(--wb-fill); color: var(--wb-sec); }
+#wbRoot .wb2-notice-btn.ghost:hover { background: var(--wb-line); color: var(--wb-text); }
+#wbRoot .wb2-notice-btn svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.9; }
+
+/* ================================================================
+   7.6 独立 AI 对话窗口（workbench.js 用 document.write 生成）
+   ================================================================ */
+html.wb2-win,
+html.wb2-win body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg, #F2F3F5);
+}
+
+html.wb2-win body { font-family: var(--font-body); }
+
+#wbRoot.wb2-aiwin {
+  height: 100dvh;
+  max-width: none;
+  padding: 16px 18px;
+  gap: 12px;
+  font-size: var(--fs-body, 13.5px);
+}
+
+#wbRoot .wb2-aiwin-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+#wbRoot .wb2-aiwin-ico {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  border-radius: 11px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#wbRoot .wb2-aiwin-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+#wbRoot .wb2-aiwin-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+#wbRoot .wb2-aiwin-title b { font-size: 14px; font-weight: 600; }
+#wbRoot .wb2-aiwin-title span { font-size: 11px; color: var(--wb-muted); }
+#wbRoot .wb2-aiwin-hint {
+  margin-left: auto;
+  max-width: 58%;
+  font-size: 10.5px;
+  color: var(--wb-muted);
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#wbRoot .wb2-aiwin-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 4px 2px 6px;
+}
+
+#wbRoot .wb2-aiwin-msg { display: flex; }
+#wbRoot .wb2-aiwin-msg.user { justify-content: flex-end; }
+
+#wbRoot .wb2-aiwin-bubble {
+  max-width: 86%;
+  padding: 10px 13px;
+  border-radius: 16px;
+  background: var(--wb-card);
+  border: 1px solid var(--wb-line);
+  box-shadow: var(--wb-shadow);
+  font-size: 12.5px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#wbRoot .wb2-aiwin-msg.user .wb2-aiwin-bubble {
+  background: var(--wb-accent);
+  border-color: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  box-shadow: none;
+}
+
+#wbRoot .wb2-aiwin-msg.loading .wb2-aiwin-bubble { color: var(--wb-muted); }
+#wbRoot .wb2-aiwin-msg.err .wb2-aiwin-bubble { color: var(--danger, #E5484D); }
+
+#wbRoot .wb2-aiwin-input { display: flex; align-items: flex-end; gap: 8px; }
+#wbRoot .wb2-aiwin-input textarea {
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  resize: none;
+  border: 0;
+  border-radius: 14px;
+  background: var(--wb-card);
+  box-shadow: var(--wb-shadow);
+  padding: 10px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--wb-text);
+  outline: none;
+}
+#wbRoot .wb2-aiwin-input textarea:focus { box-shadow: inset 0 0 0 1.5px var(--wb-accent), var(--wb-shadow); }
+#wbRoot .wb2-aiwin-input textarea::placeholder { color: var(--wb-muted); }
+#wbRoot .wb2-aiwin-send {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms, opacity 160ms;
+}
+#wbRoot .wb2-aiwin-send:hover { filter: brightness(.95); }
+#wbRoot .wb2-aiwin-send:disabled { opacity: .5; cursor: default; }
+
+/* ================================================================
+   8. 动效 / 响应式 / 暗色补丁
+   ================================================================ */
+#wbRoot .wb2-card,
+#wbRoot .wb2-qcard { animation: wb2In 320ms ease backwards; }
+
+@keyframes wb2In {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wbRoot *,
+  #wbRoot *::before,
+  #wbRoot *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+@media (max-width: 1180px) {
+  #wbRoot .wb2-hero-grid,
+  #wbRoot .wb2-lower-grid { grid-template-columns: minmax(0, 1fr); }
+  #wbRoot .wb2-ai { min-height: 0; }
+  #wbRoot .wb2-quick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 900px) {
+  #wbRoot .wb2-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #wbRoot .wb2-greet { font-size: 22px; }
+  #wbRoot .wb2-card { padding: 16px 16px; }
+  #wbRoot .wb2-hero { height: 336px; min-height: 336px; padding: 18px 16px 16px; border-radius: 22px; }
+  #wbRoot .wb2-quote { font-size: 20px; }
+  #wbRoot .wb2-head-side { margin-left: 0; }
+  #wbRoot .wb2-ai-answer { max-height: 180px; }
+  #wbRoot .wb2-notice,
+  #wbRoot .wb2-notice.expanded { left: 12px; right: 12px; width: auto; max-width: none; bottom: 76px; }
+}
+
+[data-theme="dark"] #wbRoot .wb2-hero:not(.is-paper) {
+  background: var(--wb-ink);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), 0 18px 42px -20px rgba(0, 0, 0, .8);
+}
+
+[data-theme="dark"] #wbRoot .wb2-hero.is-paper {
+  background: var(--wb-card);
+  box-shadow: inset 0 0 0 1px var(--wb-line), var(--wb-shadow-lg);
+}
+
+[data-theme="dark"] #wbRoot .wb2-day.sel { background: var(--wb-accent); color: var(--wb-accent-ink); }
+[data-theme="dark"] #wbRoot .wb2-day.sel .dots i { background: var(--wb-accent-ink); }
+[data-theme="dark"] #wbRoot .wb2-day.today::before { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wb-accent) 65%, transparent); }
+[data-theme="dark"] #wbRoot .wb2-ai-answer code { background: var(--wb-card); }
+[data-theme="dark"] #wbRoot .wb2-ai-model { background: var(--wb-fill); }
+
+
+/* ================================================================
+   V1.3：问问 AI 页内浮动窗口（不做独立窗口）
+   ================================================================ */
+#wbRoot .wb2-aiwin-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(12, 14, 18, .42);
+  backdrop-filter: blur(3px);
+  animation: wb2OverlayIn .18s ease both;
+}
+
+@keyframes wb2OverlayIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#wbRoot .wb2-aiwin-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(620px, 94vw);
+  height: min(78vh, 720px);
+  padding: 16px 18px 14px;
+  border-radius: 20px;
+  background: var(--wb-card, var(--surface, #fff));
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .32);
+  animation: wb2PanelIn .2s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+@keyframes wb2PanelIn {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+
+#wbRoot .wb2-aiwin-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--wb-muted, #8b919b);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#wbRoot .wb2-aiwin-close:hover {
+  background: rgba(0, 0, 0, .06);
+  color: var(--wb-ink, #171a1f);
+}
+
+[data-theme="dark"] #wbRoot .wb2-aiwin-close:hover {
+  background: rgba(255, 255, 255, .1);
+}
+
+/* ================================================================
+   V1.3 / task-19：AI 主栏状态、页内浮窗 Markdown、最近更新版本检查
+   ================================================================ */
+
+/* —— 主栏「问题已回答」状态（答案不在此显示） —— */
+#wbRoot .wb2-ai-done {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--wb-fill);
+  min-width: 0;
+}
+
+#wbRoot .wb2-ai-done-ico {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  border-radius: 8px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#wbRoot .wb2-ai-done-ico svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+
+#wbRoot .wb2-ai-done-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+#wbRoot .wb2-ai-done-tx b { font-size: 12.5px; font-weight: 600; color: var(--wb-text); }
+#wbRoot .wb2-ai-done-tx span {
+  font-size: 11px;
+  color: var(--wb-muted);
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#wbRoot .wb2-ai-open {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms;
+}
+
+#wbRoot .wb2-ai-open:hover { filter: brightness(.95); }
+
+/* —— 页内浮窗：面板内部布局 —— */
+#wbRoot .wb2-aiwin-panel { padding: 16px 20px 14px; }
+#wbRoot .wb2-aiwin-panel .wb2-aiwin-head { padding-right: 30px; }
+#wbRoot .wb2-aiwin-panel .wb2-aiwin-list { padding: 2px 2px 4px; }
+#wbRoot .wb2-aiwin-panel .wb2-aiwin-input { margin-top: 2px; }
+#wbRoot .wb2-aiwin-foot { display: flex; flex-direction: column; gap: 8px; }
+
+#wbRoot .wb2-aiwin-empty {
+  padding: 10px 2px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--wb-muted);
+}
+
+#wbRoot .wb2-aiwin-lock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--wb-fill);
+  font-size: 11.5px;
+  color: var(--wb-sec);
+}
+
+#wbRoot .wb2-aiwin-lock[hidden] { display: none !important; }
+
+#wbRoot .wb2-aiwin-settings {
+  margin-left: auto;
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* —— 浮窗内的 Markdown 渲染 —— */
+#wbRoot .wb2-aiwin-msg.assistant .wb2-aiwin-bubble.wb2-md {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--wb-text);
+}
+
+#wbRoot .wb2-md { overflow-wrap: anywhere; }
+#wbRoot .wb2-md p { margin: 0 0 8px; }
+#wbRoot .wb2-md p:last-child { margin-bottom: 0; }
+#wbRoot .wb2-md h3 { margin: 12px 0 6px; font-size: 15px; font-weight: 700; line-height: 1.4; letter-spacing: -.01em; }
+#wbRoot .wb2-md h3:first-child { margin-top: 0; }
+#wbRoot .wb2-md h4 { margin: 10px 0 5px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
+#wbRoot .wb2-md h4:first-child { margin-top: 0; }
+#wbRoot .wb2-md h5 { margin: 8px 0 4px; font-size: 12.5px; font-weight: 700; }
+#wbRoot .wb2-md ul,
+#wbRoot .wb2-md ol { margin: 5px 0 8px; padding-left: 1.3em; }
+#wbRoot .wb2-md li { margin: 2px 0; }
+#wbRoot .wb2-md strong { font-weight: 700; color: var(--wb-text); }
+#wbRoot .wb2-md em { font-style: italic; }
+
+#wbRoot .wb2-md code {
+  background: var(--wb-fill);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 11px;
+}
+
+#wbRoot .wb2-md pre.wb2-md-pre {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--wb-fill);
+  overflow: auto;
+  max-height: 260px;
+}
+
+#wbRoot .wb2-md pre.wb2-md-pre code {
+  background: none;
+  padding: 0;
+  font-size: 11px;
+  line-height: 1.65;
+  white-space: pre;
+}
+
+#wbRoot .wb2-md a {
+  color: var(--wb-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--wb-accent) 70%, var(--wb-text));
+}
+
+#wbRoot .wb2-md blockquote {
+  margin: 8px 0;
+  padding: 6px 12px;
+  border-left: 3px solid var(--wb-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--wb-fill);
+  color: var(--wb-sec);
+}
+
+#wbRoot .wb2-md hr {
+  border: 0;
+  border-top: 1px solid var(--wb-line);
+  margin: 10px 0;
+}
+
+/* —— 最近更新：版本检查 —— */
+#wbRoot .wb2-update {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--wb-line);
+}
+
+#wbRoot .wb2-update-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-height: 28px;
+}
+
+#wbRoot .wb2-update-txt {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--wb-muted);
+  line-height: 1.5;
+  min-width: 0;
+}
+
+#wbRoot .wb2-update-txt b { font-weight: 600; color: var(--wb-text); }
+#wbRoot .wb2-update-txt span { font-size: 10.5px; color: var(--wb-muted); }
+#wbRoot .wb2-update-txt.err { color: var(--danger, #E5484D); }
+
+#wbRoot .wb2-update-btn {
+  height: 26px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--wb-accent);
+  color: var(--wb-accent-ink);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 160ms;
+}
+
+#wbRoot .wb2-update-btn:hover { filter: brightness(.95); }
+#wbRoot .wb2-update-btn.ghost { background: var(--wb-fill); color: var(--wb-sec); }
+#wbRoot .wb2-update-btn.ghost:hover { background: var(--wb-line); color: var(--wb-text); }
+
+#wbRoot .wb2-update-check {
+  margin-left: auto;
+  height: 24px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wb-muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+
+#wbRoot .wb2-update-check:hover { background: var(--wb-fill); color: var(--wb-text); }
+
+#wbRoot .wb2-update-meta {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--wb-muted);
+  opacity: .8;
+  min-height: 12px;
+}

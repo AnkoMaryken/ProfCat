@@ -1,0 +1,29 @@
+# Windows build/deps
+windows/app/node_modules/
+windows/app/tauri/target/
+windows/app/dist/
+windows/app/.backup/
+windows/app/tools/
+windows/app/.shot_*
+windows/app/*.log
+windows/release/
+
+# Harmony build/signing
+harmony/entry/build/
+harmony/.hvigor/
+harmony/.sign/
+harmony/.idea/
+harmony/oh_modules/
+harmony/local.properties
+harmony/.ohos/
+
+# binaries
+*.hap
+*.exe
+*.msi
+*.zip
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.log

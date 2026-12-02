@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prof.Cat</title>
+<script>try { if (localStorage.getItem('kanseki_intro_enabled') !== '0') document.documentElement.setAttribute('data-intro-default', '1'); } catch (e) { }</script>
+<style>
+/* ===== V1.9.1：开场首屏关键样式（内联，避免等外部 CSS） ===== */
+html, body { background: #FFFFFF; }
+html.intro-lock, html.intro-lock body { overflow: hidden !important; }
+.intro[hidden] { display: none !important; }
+html[data-intro-default] .intro[hidden] { display: flex !important; }
+.intro {
+  position: fixed; inset: 0; z-index: 300;
+  background: radial-gradient(1200px 760px at 50% -10%, #FFFFFF 0%, #FDFDFC 46%, #F5F6F2 100%);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 1; transition: opacity .38s ease;
+}
+.intro.is-out { opacity: 0; pointer-events: none; }
+.intro-center { display: flex; flex-direction: column; align-items: center; gap: 26px; padding: 0 24px; max-width: min(920px, 92vw); }
+.intro-brandline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 18px 22px; }
+.intro-logo { width: 76px; height: 76px; border-radius: 20px; overflow: hidden; flex: 0 0 auto; }
+.intro-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.intro-x { font-family: "Times New Roman", Times, serif; font-size: 26px; line-height: 1; color: #C2C7CE; }
+.intro-name { font-size: 30px; font-weight: 700; letter-spacing: .04em; color: #171A1F; white-space: nowrap; }
+.intro-name.cn { font-size: 26px; letter-spacing: .12em; font-weight: 600; }
+.intro-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.intro-btn {
+  min-width: 132px; padding: 12px 30px; border-radius: 999px;
+  border: 1px solid #ECEEF1; background: #FFFFFF; color: #5F6672;
+  font: inherit; font-size: 14.5px; letter-spacing: .08em; cursor: pointer;
+}
+.intro-btn.primary { background: #C8F169; border-color: #C8F169; color: #171A1F; font-weight: 700; }
+.intro-version { position: fixed; left: 24px; bottom: 18px; font-family: "Times New Roman", Times, serif; font-size: 13px; color: #9AA0A8; }
+.intro-tip { position: fixed; right: 24px; bottom: 18px; font-size: 11.5px; color: #9AA0A8; }
+/* 应用样式未就绪前先不画主界面（开场动画在 #app 之外，不受影响） */
+html:not(.app-css-ready) #app { visibility: hidden !important; }
+</style>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" as="style" href="css/app.css" onload="this.onload=null;this.rel='stylesheet';document.documentElement.classList.add('app-css-ready')">
+<link rel="preload" as="style" href="css/v3.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="css/wb2.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="css/native3.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="css/downloads3.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="css/naj-reader.css" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" as="style" href="css/intro.css" onload="this.onload=null;this.rel='stylesheet'">
+<script>/* app-css-ready-fallback */ setTimeout(function () { try { document.documentElement.classList.add('app-css-ready'); } catch (e) { } }, 3500);</script>
+<script src="js/platform/harmony-bridge.js"></script>
+<link rel="stylesheet" href="css/harmony-platform.css">
+</head>
+<body>
+<!-- V1.9：开场动画（logo + Prof.Cat 软件名 × Ankoleopas 开发者 × 全球汉籍合璧工程；每次启动显示，可在设置关闭） -->
+<div id="introOverlay" class="intro" hidden>
+  <div class="intro-center">
+    <div class="intro-brandline">
+      <span class="intro-product"><span class="intro-logo"><img src="data:image/png;base64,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" alt="" draggable="false"></span><span class="intro-name">Prof.Cat</span></span>
+      <span class="intro-x">×</span>
+      <span class="intro-name">Ankoleopas</span>
+      <span class="intro-x">×</span>
+      <span class="intro-name cn">全球汉籍合璧工程</span>
+    </div>
+    <div class="intro-actions">
+      <button class="intro-btn primary" id="introEnter" type="button">直接进入</button>
+      <button class="intro-btn" id="introGuide" type="button">新手引导</button>
+    </div>
+  </div>
+  <div class="intro-version" id="introVersion"><span id="introVersionText">v2.0.0</span><span class="intro-version-note">新增日本国立公文书馆检索、阅读与编目系统。</span></div>
+  <div class="intro-tip">在“设置”中可关闭开场动画，祝您使用愉快。</div>
+</div>
+
+<!-- V1.9：新手引导（覆盖侧栏全部功能，可跳过） -->
+<div id="onboardLayer" class="onboard" hidden>
+  <div class="onboard-hole" id="onboardHole"></div>
+  <div class="onboard-card" id="onboardCard" role="dialog" aria-modal="true" aria-label="新手引导">
+    <div class="ob-step" id="obStepNum">1 / 1</div>
+    <h3 id="obTitle">欢迎使用</h3>
+    <div id="obText" class="ob-text">先带你认一下界面。</div>
+    <div class="ob-actions">
+      <button class="ob-skip" id="obSkip" type="button">跳过</button>
+      <span class="spacer"></span>
+      <button class="ob-btn" id="obPrev" type="button">上一步</button>
+      <button class="ob-btn primary" id="obNext" type="button">下一步</button>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="app-shell">
+  <!-- ============================================================
+       自绘标题栏（V0.8）：取代系统窗口边框
+       tauri.conf.json 设 decorations:false 去掉原生标题栏，
+       本栏即承担标题栏职责 —— 左侧「收起侧栏 + 窗口」，右侧三键
+       整条可拖动（data-tauri-drag-region），双击即最大化/还原
+       ============================================================ -->
+  <header class="app-titlebar" id="appTitlebar">
+    <!-- 左侧：收起侧栏 + 窗口菜单 -->
+    <div class="tb-left">
+      <button class="tb-iconbtn" id="collapseBtn" type="button" title="收起侧边栏" aria-label="收起侧边栏">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="M15 9l-3 3 3 3"/></svg>
+      </button>
+      <div class="st-dropdown" id="winDropdown">
+        <button class="tb-iconbtn tb-winbtn" id="winBtn" type="button" title="窗口" aria-label="窗口" aria-haspopup="true" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M7 6.5h.01M10 6.5h.01"/></svg>
+          <span>窗口</span>
+          <svg class="st-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="st-menu" id="winMenu" role="menu" hidden>
+          <div class="st-menu-group">
+            <button class="st-menu-item" data-win="min" type="button" role="menuitem"><span>最小化</span><kbd>—</kbd></button>
+            <button class="st-menu-item" data-win="max" type="button" role="menuitem"><span id="winMaxLabel">最大化</span><kbd>□</kbd></button>
+            <button class="st-menu-item" data-win="close" type="button" role="menuitem"><span>关闭窗口</span><kbd>×</kbd></button>
+          </div>
+          <div class="st-menu-sep"></div>
+          <div class="st-menu-group">
+            <button class="st-menu-item" data-win="ontop" type="button" role="menuitem"><span>窗口置顶</span><span class="st-check" id="winTopCheck">✓</span></button>
+            <button class="st-menu-item" data-win="fullscreen" type="button" role="menuitem"><span>全屏</span><kbd>F11</kbd></button>
+            <button class="st-menu-item" data-win="center" type="button" role="menuitem"><span>窗口居中</span></button>
+          </div>
+          <div class="st-menu-sep"></div>
+          <div class="st-menu-label">窗口尺寸</div>
+          <div class="st-menu-group">
+            <button class="st-menu-item" data-size="1280x800" type="button" role="menuitem"><span>标准</span><kbd>1280×800</kbd></button>
+            <button class="st-menu-item" data-size="1100x720" type="button" role="menuitem"><span>紧凑</span><kbd>1100×720</kbd></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中间：灵动岛（打开阅读器后出现，切换阅读器/主页面） -->
+    <div class="tb-island" id="tbIsland" hidden>
+      <span class="tb-island-pill" id="tbIslandPill" aria-hidden="true"></span>
+      <span class="tb-island-home" id="tbIslandHomeSlot" aria-hidden="true"></span>
+      <span class="tb-island-ghost" id="tbIslandGhost" aria-hidden="true">
+        <svg viewBox="0 0 20 24" width="15" height="18" fill="none">
+          <path d="M3 20V10a7 7 0 0 1 14 0v10l-2.3-1.8L12.4 20l-2.4-1.8L7.6 20 5.3 18.2 3 20Z" fill="currentColor"/>
+          <circle cx="7.4" cy="11" r="1.1" fill="#17181b"/>
+          <circle cx="12.6" cy="11" r="1.1" fill="#17181b"/>
+        </svg>
+      </span>
+      <div class="tb-island-books" id="tbIslandBooks" hidden aria-label="已打开的书籍"></div>
+      <button class="tb-island-btn" type="button" data-tb-island="reader" id="tbIslandReader">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
+        <span>阅读器</span>
+      </button>
+      <button class="tb-island-btn" type="button" data-tb-island="home" id="tbIslandHome">
+        <span>主页面</span>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 10v9h13v-9"/></svg>
+      </button>
+    </div>
+
+    <!-- 中间：纯拖动区域（双击切换最大化）
+         注：不再重复显示程序名 —— 侧栏品牌栏（.side-title）已在同屏显示
+         「漢 Prof.Cat / HarmonyOS 平板版」，标题栏再显示一遍
+         即用户反馈的「UI 重复」。此处保留空的可拖动区域，标题文字交给
+         窗口标题（任务栏/Alt-Tab 可见）。 -->
+    <div class="tb-title" data-tauri-drag-region></div>
+
+    <!-- 右侧（V1.1 按设计稿 v3）：简繁分段 · GitHub · 明暗主题 · 下载情况 · 窗口三键 -->
+    <div class="tb-right">
+      <!-- 简繁切换：作用于整个界面（外壳 + 所有内嵌页数据） -->
+      <div class="tb-seg" id="langSeg" role="group" aria-label="简繁切换（整个界面）">
+        <button type="button" data-lang="s" class="on" title="全部显示为简体">简</button>
+        <button type="button" data-lang="t" title="全部显示为繁体">繁</button>
+      </div>
+      <button class="tb-iconbtn" id="githubBtn" type="button" title="打开 GitHub 项目主页" aria-label="GitHub">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      </button>
+      <!-- 明暗主题（V1.1：从侧栏底部移到这里） -->
+      <button class="tb-iconbtn" id="themeBtn" type="button" title="切换明暗主题" aria-label="切换明暗主题">
+        <svg class="tb-ico-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.2 5.2l1.8 1.8M17 17l1.8 1.8M5.2 18.8 7 17M17 7l1.8-1.8"/></svg>
+        <svg class="tb-ico-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <!-- 下载情况（V1.1：替代原「下载中心」抽屉，点开进入下载中心视图） -->
+      <button class="tb-iconbtn tb-dlbtn" id="tbDl" type="button" title="查看下载情况" aria-label="查看下载情况">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4 20h16"/></svg>
+        <span class="tb-dl-badge" id="tbDlBadge" hidden>0</span>
+      </button>
+      <button class="tb-win" id="tbMin" type="button" title="最小化" aria-label="最小化">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+      <button class="tb-win" id="tbMax" type="button" title="最大化" aria-label="最大化">
+        <svg class="tb-ico-max" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+        <svg class="tb-ico-restore" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" hidden><path d="M2.5 2.5V1.7A1.2 1.2 0 0 1 3.7.5h4.6A1.2 1.2 0 0 1 9.5 1.7v4.6a1.2 1.2 0 0 1-1.2 1.2h-.8" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="0.5" y="2.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+      <button class="tb-win tb-close" id="tbClose" type="button" title="关闭" aria-label="关闭">
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.7 0.7l8.6 8.6M9.3 0.7L0.7 9.3" stroke="currentColor" stroke-width="1.1"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- V1.1：收起侧栏后的浮出导航（按设计稿 v3 的 FAB）：点圆钮弹出快捷项 -->
+  <div class="fab-wrap" id="fabWrap" hidden>
+    <div class="fab-pop" id="fabPop" hidden>
+      <button type="button" class="fp-item" data-fab="#/wb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8Z"/></svg><b>首页</b></button>
+      <button type="button" class="fp-item" data-fab="#/query"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v4M16 2.8v4"/></svg><b>纪年</b></button>
+      <button type="button" class="fp-item" data-fab="#/kanseki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="5" rx="1.3"/><rect x="14.5" y="15.5" width="6" height="5" rx="1.3"/><path d="M6.5 8.5v6a2 2 0 0 0 2 2h6"/></svg><b>类目</b></button>
+      <button type="button" class="fp-item" data-fab="#/kansekidb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><b>检索</b></button>
+      <button type="button" class="fp-item" data-fab="__settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg><b>设置</b></button>
+      <span class="fp-sep"></span>
+      <button type="button" class="fp-expand" id="fabExpand" title="展开完整侧栏" aria-label="展开完整侧栏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <button type="button" class="fab" id="fab" title="导航" aria-label="导航"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1.7"/><rect x="14" y="4" width="6" height="6" rx="1.7"/><rect x="4" y="14" width="6" height="6" rx="1.7"/><rect x="14" y="14" width="6" height="6" rx="1.7"/></svg></button>
+  </div>
+
+  <!-- ============================================================
+       早期窗口控件接管（V0.8.2）
+       ------------------------------------------------------------
+       问题：标题栏按钮的监听由 js/app.js 绑定，而 app.js 是 ES 模块，
+       必须等模块图拉取完毕才执行。实测（app/scripts/diag_boot.cjs）
+       页面时间线：
+         +404ms   DOM 解析完成，三键已在页面上可见
+         +123ms→2775ms  下方内嵌的查询页 pages/index.html 独占主线程
+                        （其 conv_tables/pinyin_data/knowledge 等同步脚本）
+         +3007ms  模块图才被拉起 → 三键 click 监听**此刻才出现**
+       也就是说：**启动后的前 3 秒里点标题栏完全没反应**（用户会以为
+       界面坏了）。这不是测试脚本的时序问题，是真实的交互缺陷。
+
+       对策：在解析阶段就用一个**普通脚本**（非模块，立即执行）把三键
+       与简繁按钮的点击接住并暂存；app.js 就绪并绑定正式监听后调用
+       __kansekiEarlyClicks.takeAll() 取出待办，逐个补发一次点击。
+
+       细节：
+       · 同一控件只保留**最后一次**点击（用户连点最大化只应生效一次）
+       · app.js 补发前先 detach()，避免补发的点击又被暂存一遍
+       · 补发用 el.click()，走的正是正式监听，行为与真实点击一致
+       ============================================================ -->
+  <script>
+  (function () {
+    'use strict';
+    // 需要早期接管的控件：标题栏三键 + 一键简繁切换
+    // （侧栏等其它控件如需纳入，把 id 加进来即可）
+    var IDS = ['tbMin', 'tbMax', 'tbClose'];
+    var queued = [];        // 按点击先后记录控件 id（同 id 去重，保留最后一次）
+    var log = [];           // 诊断用：{ id, t }
+    var listeners = [];
+
+    function onEarlyClick(e) {
+      var el = e.currentTarget;
+      if (!el || !el.id) return;
+      var id = el.id;
+      var i = queued.indexOf(id);
+      if (i >= 0) queued.splice(i, 1);   // 移到末尾：以最后一次点击为准
+      queued.push(id);
+      log.push({ id: id, t: Math.round(performance.now()) });
+    }
+
+    for (var i = 0; i < IDS.length; i++) {
+      var el = document.getElementById(IDS[i]);
+      if (!el) continue;
+      el.addEventListener('click', onEarlyClick);
+      listeners.push([el, onEarlyClick]);
+    }
+
+    function detach() {
+      for (var j = 0; j < listeners.length; j++) {
+        try { listeners[j][0].removeEventListener('click', listeners[j][1]); } catch (_) { /* 忽略 */ }
+      }
+      listeners.length = 0;
+    }
+
+    window.__kansekiEarlyClicks = {
+      // 取出待办点击（按点击顺序），并清空
+      takeAll: function () { var r = queued.slice(); queued.length = 0; return r; },
+      // 解开早期监听：app.js 绑定正式监听后必须调用，否则点击会被双重处理
+      detach: detach,
+      // 诊断用
+      log: function () { return log.slice(); },
+      pending: function () { return queued.slice(); },
+    };
+  })();
+  </script>
+
+  <div class="app-body">
+  <!-- 侧边导航 -->
+  <aside class="app-sidebar" id="sidebar">
+    <!-- 品牌栏（V0.8 恢复）：图标 + 名称 + 桌面版副标题
+         V9.4.2：图标改为新版 logo（木刻印章风，黑底白线；网页版不改） -->
+    <div class="side-title">
+      <img class="st-ic" src="assets/logo.png" width="26" height="26" alt="" aria-hidden="true">
+      <div class="st-tx-wrap">
+        <span class="st-tx">Prof.Cat Ancient</span>
+        <span class="st-sub">适用于全球汉籍合璧工程</span>
+      </div>
+    </div>
+
+    <div class="side-scroll">
+    <!-- v1.14：侧栏顶部为「首页（含公文书馆编目系统）」+ 编目 / 叙录 / 校勘 / 工具 / 资料
+         （板块顺序与命名见侧边栏重构契约 §1.1）。OCR 为未适配灰态项，不参与路由。 -->
+    <div class="side-sec side-sec-top">
+      <nav class="side-nav">
+        <a href="#/wb" data-view="wb" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8Z"/></svg><span data-cn="首页" data-trad="首頁">首页</span>
+        </a>
+        <a href="#/najdb" data-view="najdb" class="nav-item">
+          <span class="nav-ico-da" aria-hidden="true">DA</span><span data-cn="公文书馆编目系统" data-trad="公文書館編目系統">公文书馆编目系统</span>
+          <span class="nav-ghost nav-emoji" aria-hidden="true" title="NEW">🤩</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-sec">
+      <div class="side-label" data-cn="编目" data-trad="編目">编目</div>
+      <nav class="side-nav">
+        <a href="#/query" data-view="query" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 2.8v4M16 2.8v4"/></svg><span data-cn="纪年查询" data-trad="紀年查詢">纪年查询</span>
+          <span class="nav-mini" id="miniYearBtn" role="button" tabindex="0"
+                title="以小窗口打开纪年查询：可缩放、可置顶、随手查年份并复制"
+                aria-label="打开纪年小窗">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><rect x="11" y="11" width="7" height="5" rx="1" fill="currentColor" stroke="none"/></svg>
+          </span>
+        </a>
+        <a href="#/kanseki" data-view="kanseki" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="6" height="5" rx="1.3"/><rect x="14.5" y="15.5" width="6" height="5" rx="1.3"/><path d="M6.5 8.5v6a2 2 0 0 0 2 2h6"/></svg><span data-cn="古籍类目查询" data-trad="古籍類目查詢">古籍类目查询</span>
+        </a>
+        <a href="#/kansekidb" data-view="kansekidb" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8l7-5 7 5"/><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 20v-5h6v5"/></svg><span data-cn="日本所藏汉籍检索" data-trad="日本所藏漢籍檢索">日本所藏汉籍检索</span>
+        </a>
+        <a href="#/records" data-view="records" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-cn="在线编目" data-trad="在線編目">在线编目</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-sec">
+      <div class="side-label" data-cn="叙录" data-trad="敘錄">叙录</div>
+      <nav class="side-nav">
+        <a href="#/xulu" data-view="xulu" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg><span data-cn="古籍叙录撰写" data-trad="古籍敘錄撰寫">古籍叙录撰写</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-sec">
+      <div class="side-label">校勘</div>
+      <nav class="side-nav">
+        <!-- OCR 识别尚未适配：灰态、不参与路由（无 data-view / href），点击只给轻提示 -->
+        <a class="nav-item is-disabled" id="navOcr" role="button" tabindex="0" aria-disabled="true"
+           title="OCR 识别尚未适配，敬请期待">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 12h10M9.5 9.2h5M9.5 14.8h5"/></svg><span data-cn="OCR识别" data-trad="OCR識別">OCR识别</span>
+          <span class="nav-badge soon" data-cn="尚未适配" data-trad="尚未適配">尚未适配</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-sec">
+      <div class="side-label">工具</div>
+      <nav class="side-nav">
+        <a href="#/seal" data-view="seal" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 8h8v8H8z"/></svg><span data-cn="小篆检字" data-trad="小篆檢字">小篆检字</span><span class="nav-badge soon" title="测试功能，欢迎反馈问题" data-cn="测试功能" data-trad="測試功能">测试功能</span>
+        </a>
+        <a href="#/jump" data-view="jump" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg><span data-cn="快速跳转" data-trad="快速跳轉">快速跳转</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-sec">
+      <div class="side-label" data-cn="资料" data-trad="資料">资料</div>
+      <nav class="side-nav">
+        <a href="#/catalog?tab=0" data-view="catalog" data-tab="0" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-cn="学习编目细则" data-trad="學習編目細則">学习编目细则</span><span class="nav-dir" data-dir-open="0" role="button" tabindex="0" title="内容导览" aria-label="内容导览"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a href="#/catalog?tab=1" data-view="catalog" data-tab="1" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span data-cn="学习类目表" data-trad="學習類目表">学习类目表</span><span class="nav-dir" data-dir-open="1" role="button" tabindex="0" title="内容导览" aria-label="内容导览"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a href="#/catalog?tab=2" data-view="catalog" data-tab="2" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 11h2"/></svg><span data-cn="学习整理手册" data-trad="學習整理手冊">学习整理手册</span><span class="nav-dir" data-dir-open="2" role="button" tabindex="0" title="内容导览" aria-label="内容导览"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+        </a>
+        <a href="#/guide" data-view="guide" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-cn="使用介绍" data-trad="使用介紹">使用介绍</span>
+        </a>
+        <a href="#/changelog" data-view="changelog" class="nav-item">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg><span data-cn="更新日志" data-trad="更新日誌">更新日志</span>
+        </a>
+      </nav>
+    </div>
+    </div>
+
+    <div class="side-sec side-status">
+      <div class="status-row">
+        <span id="syncStatusDot" class="status-dot" title="同步状态"></span>
+        <span id="syncStatusText">未同步</span>
+      </div>
+    </div>
+    <div class="side-footer">
+      <!-- 用户区（V0.7：未登录 → 登录；已登录 → 头像+昵称，可展开菜单） -->
+      <button class="side-user" id="sideUserBtn" type="button" aria-haspopup="true" aria-expanded="false">
+        <span class="su-avatar" id="sideUserAvatar">?</span>
+        <span class="su-tx">
+          <span class="su-name" id="sideUserName">登录</span>
+          <span class="su-sub" id="sideUserSub">登录后可同步编目记录</span>
+        </span>
+        <svg class="su-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="side-user-menu" id="sideUserMenu" hidden>
+        <p class="sum-head" id="sumHead">未登录</p>
+        <a class="sum-item" href="#/login" data-usermenu="login">登录 / 注册</a>
+        <a class="sum-item" href="#/account" data-usermenu="profile" hidden>个人中心</a>
+        <button class="sum-item" id="sideSettingsBtn" type="button">设置</button>
+        <button class="sum-item sum-danger" id="sideLogoutBtn" type="button" hidden>退出登录</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主内容区 -->
+  <main class="app-main">
+    <!-- 查询视图：iframe 承载静态站 -->
+      <!-- V1.1：下载中心（视图形态，替代原抽屉；标题栏「下载情况」进入） -->
+      <section id="view-downloads" class="view app-view">
+        <div class="dlv" id="dlvRoot"></div>
+      </section>
+
+      <!-- V3 正式版 1.0：工作台（快捷入口 + 每日推荐 + 今日概览 + 资料磁贴）
+           内容由 js/ui/workbench.js 渲染；数据全部取本机真实状态，不写死。 -->
+      <section id="view-wb" class="view app-view">
+        <div class="wb" id="wbRoot"></div>
+      </section>
+    <section id="view-query" class="view has-frame active">
+      <iframe id="queryFrame" src="pages/index.html" title="纪年查询" class="page-frame"></iframe>
+    </section>
+
+    <!-- 编目规范视图（懒加载 iframe；侧栏已合并其内容导览与章节导航） -->
+    <section id="view-catalog" class="view has-frame">
+      <iframe id="catalogFrame" data-src="pages/catalog.html" title="编目规范" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 古籍类目查询视图（V9.0；懒加载写法与 catalogFrame 一致。
+         header 隐藏样式由构建期 build.mjs 的 EMBED_RULES 注入，源文件保持网页版原样） -->
+    <!-- 小篆检字（V1.7；懒加载 iframe） -->
+    <section id="view-seal" class="view has-frame">
+      <iframe id="sealFrame" data-src="pages/seal.html" title="小篆检字" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <section id="view-kanseki" class="view has-frame">
+      <iframe id="kansekiFrame" data-src="pages/kanseki.html" title="古籍类目查询" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 古籍叙录（v1.13.0；页面在仓库根 xulu.html，构建时拷进 dist/pages/） -->
+    <section id="view-xulu" class="view has-frame">
+      <iframe id="xuluFrame" data-src="pages/xulu.html" title="古籍叙录" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 日本藏本检索视图（V9.4 / 布局 V9.4.1）——原站直连 -->
+    <section id="view-kansekidb" class="view app-view">
+      <div class="av-wrap kdb-wrap">
+        <header class="av-head kdb-head">
+          <div class="av-head-tx">
+            <h2>日本所藏汉籍检索</h2>
+          </div>
+          <div class="av-head-act">
+            <button type="button" class="av-head-kd" id="kdbSrcBtn" title="查看源站：全國漢籍データベース">KD</button>
+          </div>
+        </header>
+        <form class="av-card kdb-card" id="kdbForm">
+          <!-- 常驻主检索行：書名 + 检索 + 筛选开关 + 清空。
+               高级筛选（其余条件）默认收起，让结果区占满页面。 -->
+          <div class="kdb-main">
+            <input id="kdbTi" class="kdb-main-input" type="text" autocomplete="off"
+                   placeholder="書名（也支持著者、刊年等，展开右侧「筛选 ↓」）"
+                   aria-label="書名">
+            <button type="submit" class="av-btn av-btn-primary">检索</button>
+            <button type="button" class="av-btn kdb-toggle" id="kdbToggle"
+                    aria-expanded="false" aria-controls="kdbAdv">
+              筛选<span class="kdb-caret" aria-hidden="true">↓</span><span class="kdb-fn" id="kdbFilterCount" hidden>0</span>
+            </button>
+            <button type="button" class="av-btn" id="kdbReset">清空</button>
+          </div>
+
+          <!-- 收起时的一行条件摘要：与状态行**同一行**显示，不额外占高度 -->
+          <div class="kdb-adv" id="kdbAdv" hidden>
+            <div class="kdb-grid">
+              <label class="kdb-field"><span>著者名</span>
+                <input id="kdbAu" type="text" placeholder="如 陶潛" autocomplete="off"></label>
+              <label class="kdb-field"><span>刊年</span>
+                <input id="kdbYr" type="text" placeholder="如 康煕 / 文政四年" autocomplete="off"></label>
+              <label class="kdb-field"><span>出版者</span>
+                <input id="kdbPb" type="text" placeholder="如 商務印書館" autocomplete="off"></label>
+              <label class="kdb-field"><span>子目</span>
+                <input id="kdbKo" type="text" placeholder="丛书内子目书名" autocomplete="off"></label>
+              <label class="kdb-field"><span>关键词</span>
+                <input id="kdbFr" type="text" placeholder="关键词（原站未说明取值）" autocomplete="off"></label>
+              <label class="kdb-field"><span>超时</span>
+                <select id="kdbTimeout" class="kdb-select">
+                  <option value="60">60 秒</option>
+                  <option value="120">120 秒</option>
+                  <option value="200" selected>200 秒（推荐）</option>
+                </select></label>
+            </div>
+
+            <div class="kdb-orbox">
+              <div class="kdb-orhead">
+                <span>所藏机构（按住 Ctrl / ⌘ 多选；留空=全部）</span>
+                <button type="button" class="kdb-link" id="kdbOrClear">清除选择</button>
+              </div>
+              <select id="kdbOr" multiple size="6"></select>
+            </div>
+          </div>
+        </form>
+
+        <!-- 状态行与「本次检索条件」合占同一行，省下一整行高度给结果区 -->
+        <div class="kdb-statusbar">
+          <div class="kdb-status" id="kdbStatus"></div>
+          <div class="kdb-sumline" id="kdbSummary" hidden></div>
+        </div>
+
+        <!-- 结果 / 详情常驻两栏（V1.3：左窄右宽，中间分隔条可拖拽调宽，宽度记忆 localStorage） -->
+        <div class="kdb-split view-results" id="kdbSplit">
+          <div class="av-card kdb-panel kdb-results" id="kdbResults"></div>
+          <div class="kdb-split-divider" role="separator" aria-orientation="vertical" aria-label="拖动调整左右栏宽度" tabindex="0" title="拖动调整左右栏宽度（双击恢复默认）"></div>
+          <div class="av-card kdb-panel kdb-detail" id="kdbDetail"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 国立公文书馆数字档案检索视图（V9.5 / 详细检索 V9.6）——原站直连（Rust 桥 naj_fetch）
+         检索式照原站详细检索：キーワード + 検索範囲(ks0) + 資料種別(type) + 画像等(img_type)
+         + 利用制限(limit) + 保存場所(stack) + 作成年(date_y_*) + 移管元機関(inst) + 旧蔵(ware)
+         + 参照コード(reference_*) + 資料群(fond) + 表示件数(rows) + ページ(page)。
+         所有条件标签一律中文（用户要求）；机关名/文库名等专名沿用原站著录。
+         每条结果信息末尾必须以原链接形式给出原站地址（用户要求，可点击查看图像）。 -->
+    <section id="view-najdb" class="view app-view">
+      <div class="av-wrap kdb-wrap naj-wrap">
+        <header class="av-head kdb-head naj-head">
+          <div class="av-head-tx">
+            <h2><span data-cn="日本国立公文书馆检索及阅读编目系统" data-trad="日本國立公文書館檢索及閱讀編目系統">日本国立公文书馆检索及阅读编目系统</span></h2>
+          </div>
+          <div class="av-head-act">
+            <button type="button" class="av-head-kd" id="najSrcBtn" title="查看源站：国立公文書館デジタルアーカイブ">DA</button>
+          </div>
+        </header>
+        <form class="av-card kdb-card" id="najForm">
+          <!-- 常驻主检索行（按钮文字一律单行；「显示件数」已移到检索栏与结果栏之间，
+               见下方状态栏里的 #najRowsBtn 下拉） -->
+          <div class="kdb-main naj-main">
+            <select id="najScope" class="kdb-select naj-scope" aria-label="检索范围"></select>
+            <input id="najKw" class="kdb-main-input" type="text" autocomplete="off"
+                   placeholder="关键词（如：論語、漢書、陶潛）" aria-label="关键词">
+            <button type="submit" class="av-btn av-btn-primary" id="najSearchBtn">检索</button>
+            <button type="button" class="av-btn kdb-toggle" id="najToggle"
+                    aria-expanded="false" aria-controls="najAdv">
+              详细检索<span class="kdb-caret" aria-hidden="true">↓</span><span class="kdb-fn" id="najFilterCount" hidden>0</span>
+            </button>
+            <button type="button" class="av-btn" id="najReset">清空</button>
+          </div>
+
+          <!-- 详细检索（浮层，交互与「日本所藏汉籍检索」的筛选一致） -->
+          <div class="kdb-adv naj-adv" id="najAdv" hidden>
+            <div class="naj-adv-grid">
+              <div class="naj-adv-block">
+                <div class="naj-adv-title">资料种别<span class="naj-adv-hint">可多选（筛簿册／件名·细目）</span></div>
+                <div class="naj-checks" id="najTypes"></div>
+              </div>
+              <div class="naj-adv-block">
+                <div class="naj-adv-title">图像等种类</div>
+                <div class="naj-checks" id="najImgTypes"></div>
+              </div>
+              <div class="naj-adv-block">
+                <div class="naj-adv-title">利用限制</div>
+                <div class="naj-checks" id="najLimits"></div>
+              </div>
+              <div class="naj-adv-block">
+                <div class="naj-adv-title">保存场所</div>
+                <div class="naj-checks" id="najStacks"></div>
+              </div>
+              <label class="naj-field"><span>作成年（起）</span>
+                <input id="najYearFrom" type="number" inputmode="numeric" placeholder="公历年，如 1700" autocomplete="off"></label>
+              <label class="naj-field"><span>作成年（止）</span>
+                <input id="najYearTo" type="number" inputmode="numeric" placeholder="公历年，如 1900" autocomplete="off"></label>
+              <label class="naj-field"><span>移交元机关等</span>
+                <select id="najInst" class="kdb-select" aria-label="移交元机关等"></select></label>
+              <label class="naj-field"><span>旧藏（文库）</span>
+                <select id="najWare" class="kdb-select" aria-label="旧藏（文库）"></select></label>
+              <label class="naj-field"><span>参照代码（起）</span>
+                <input id="najRefFrom" type="text" autocomplete="off" placeholder="原站格式敏感"></label>
+              <label class="naj-field"><span>参照代码（止）</span>
+                <input id="najRefTo" type="text" autocomplete="off"></label>
+            </div>
+            <p class="av-hint">「作成年」填公历年；机关名、文库名沿用原站著录。</p>
+
+            <!-- 内閣文庫 汉籍分类（用户要求：并入详细检索，随详细检索一起以下拉浮动菜单呈现） -->
+            <div class="naj-naikaku-sec">
+              <div class="naj-naikaku-head">
+                <span class="naj-naikaku-title">内閣文庫 汉籍分类</span>
+                <span class="naj-naikaku-hint">关键词留空时可点 ↗ 到原站分类页浏览。</span>
+              </div>
+              <div class="naj-chips" id="najNaikakuChips"></div>
+              <div class="naj-naikaku-active" id="najNaikakuActive" hidden></div>
+            </div>
+
+            <div class="naj-adv-foot">
+              <button type="button" class="av-btn" id="najAdvClear">清空详细条件</button>
+            </div>
+          </div>
+        </form><div class="kdb-split view-results" id="najSplit">
+          <div class="av-card kdb-panel kdb-results" id="najResults">
+            <p class="kdb-empty">输入关键词后点「检索」。</p>
+          </div>
+          <div class="kdb-split-divider" role="separator" aria-orientation="vertical" aria-label="拖动调整左右栏宽度" tabindex="0" title="拖动调整左右栏宽度（双击恢复默认）"></div>
+          <div class="av-card kdb-panel kdb-detail" id="najDetail"></div>
+        </div>
+
+<div class="kdb-statusbar">
+          <div class="kdb-status" id="najStatus"></div>
+          <div class="kdb-sumline naj-cond" id="najCondSummary" hidden></div>
+          <!-- 显示件数：放在检索栏与结果栏之间的空隙处、分页按钮左侧；
+               点按钮弹出浮动下拉（原来是扎在检索行里的一个 select） -->
+          <div class="kdb-sumline naj-rows-wrap" id="najRowsWrap">
+            <button class="av-btn naj-rows-btn" id="najRowsBtn" type="button"
+                    aria-haspopup="true" aria-expanded="false" aria-controls="najRowsMenu"
+                    title="每页显示多少条检索结果">显示件数：<b id="najRowsLabel">20</b> 件<span class="kdb-caret" aria-hidden="true">↓</span></button>
+            <div class="naj-rows-menu" id="najRowsMenu" hidden></div>
+            <select id="najRows" class="naj-rows-raw" aria-label="显示件数" hidden></select>
+          </div>
+          <div class="kdb-sumline naj-pager" id="najPager" hidden>
+            <button class="av-btn naj-page-btn" id="najPrev" type="button">← 上一页</button>
+            <span id="najPageInfo" class="naj-page-info"></span>
+            <button class="av-btn naj-page-btn" id="najNext" type="button">下一页 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 快速跳转视图 -->
+    <section id="view-jump" class="view has-frame">
+      <iframe id="jumpFrame" data-src="pages/embed.html" title="快速跳转" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 使用介绍视图 -->
+    <section id="view-guide" class="view has-frame">
+      <iframe id="guideFrame" data-src="pages/guide.html" title="使用介绍" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 更新日志视图 -->
+    <section id="view-changelog" class="view has-frame">
+      <iframe id="changelogFrame" data-src="pages/changelog.html" title="更新日志" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 账号视图（登录/注册/个人中心，复用静态站账号页） -->
+    <section id="view-login" class="view has-frame">
+      <iframe id="loginFrame" data-src="pages/login.html" title="账号" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <section id="view-account" class="view has-frame">
+      <iframe id="accountFrame" data-src="pages/profile.html" title="个人中心" class="page-frame" loading="lazy"></iframe>
+    </section>
+
+    <!-- 编目记录视图（V9.5：正式启用）——数据落 IndexedDB 的 catalog_records，
+         随同步引擎（坚果云 WebDAV）做 LWW + 墓碑同步。 -->
+    <section id="view-records" class="view app-view">
+      <div class="av-wrap rec-wrap">
+        <!-- V1.4：编目记录暂时封禁使用（数据保留） -->
+        <div class="av-card rec-locked" id="recordsLocked">
+          <h3 class="rec-locked-title">编目记录功能暂停使用</h3>
+          <p class="rec-locked-sub">已有编目数据仍保存在本机，不会丢失；恢复使用时会自动读回。</p>
+          <p class="rec-locked-count">本机现有记录：<b id="recordsLockedCount">—</b> 条</p>
+        </div>
+        <header class="av-head rec-head">
+          <div class="av-head-tx">
+            <h2>汉籍编目记录</h2>
+          </div>
+          <div class="rec-head-actions">
+            <button class="av-btn" id="recordsImportBtn" type="button" title="导入 Excel(.xlsx) 或 CSV/TSV 表格，按模板表头自动对应字段">导入表格</button>
+            <input type="file" id="recordsImportFile" accept=".xlsx,.csv,.tsv,.txt" hidden>
+            <button class="av-btn" id="recordsExportTableBtn" type="button">导出表格（CSV）</button>
+            <button class="av-btn" id="recordsExportTextBtn" type="button">导出文字（TXT）</button>
+            <button class="av-btn av-btn-primary" id="addRecordBtn" type="button">＋ 新增编目</button>
+          </div>
+        </header>
+
+        <div class="av-card rec-toolbar">
+          <input id="recordsSearch" class="kdb-main-input" type="text" autocomplete="off"
+                 placeholder="搜索 書名 / 索書號 / 著者 / 類目" aria-label="搜索编目记录">
+          <select id="recordsSort" class="kdb-select rec-sort" aria-label="排序">
+            <option value="desc" selected>最近修改在前</option>
+            <option value="asc">最早修改在前</option>
+            <option value="seq">按录入顺序</option>
+          </select>
+          <div class="rec-viewswitch" role="group" aria-label="预览方式">
+            <button class="rec-vs on" data-rec-view="card" type="button" title="卡片列表">卡片</button>
+            <button class="rec-vs" data-rec-view="table" type="button" title="按编目表格模板以表格预览">表格预览</button>
+            <button class="rec-vs" data-rec-view="text" type="button" title="按文字著录格式预览">文字预览</button>
+          </div>
+          <span class="rec-count" id="recordsCount"></span>
+        </div>
+
+        <div class="av-card rec-listcard">
+          <div id="recordsList" class="rec-list"></div>
+          <div id="recordsTableWrap" class="rec-tablewrap" hidden></div>
+          <div id="recordsTextWrap" class="rec-textwrap" hidden></div>
+          <div class="av-empty rec-empty" id="recordsEmpty">
+            <div class="av-empty-ic"><img src="assets/logo.png" width="46" height="46" alt=""></div>
+            <h3>还没有编目记录</h3>
+            <p class="av-empty-sub">点右上角「＋ 新增编目」按模板 14 字段著录；也可直接「导入表格」，把 Excel/CSV 编目表一次性导入。</p>
+            <ul class="av-list">
+              <li>支持导入 .xlsx / .csv / .tsv（表头按模板自动对应字段，识别不了则按模板列序）</li>
+              <li>三种预览：卡片 · 表格（同编目表格模板）· 文字（按著录格式成文）</li>
+              <li>导出可选「表格（CSV）」或「文字（TXT）」</li>
+              <li>必填项留空也能先存下（便于边编边补），只做提示不拦截</li>
+              <li>数据存本机 IndexedDB，登录并配置坚果云同步后多端备份</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 编目录入表单弹层（V9.5：正式落库，支持新增与编辑） -->
+    <div id="recordFormOverlay" class="av-overlay" hidden>
+      <div class="av-modal">
+        <div class="av-modal-head">
+          <h3 id="recordFormTitle">新增編目記錄</h3>
+          <button class="av-modal-x" id="recordFormClose" type="button" aria-label="关闭">×</button>
+        </div>
+        <div class="av-modal-body">
+          <p class="av-warn" id="recordFormMeta">字段布局与校验按「【27】編目表格模板.xlsx」预置，带 * 为必填。</p>
+          <div class="av-fieldset">
+            <h4>必填項</h4>
+            <div id="requiredFields" class="av-grid"></div>
+          </div>
+          <div class="av-fieldset">
+            <h4>選填項</h4>
+            <div id="optionalFields" class="av-grid"></div>
+          </div>
+        </div>
+        <div class="av-modal-foot">
+          <button class="av-btn rec-danger" id="recordFormDelete" type="button" hidden>删除</button>
+          <span class="rec-foot-spacer"></span>
+          <button class="av-btn" id="recordFormCancel" type="button">取消</button>
+          <button class="av-btn av-btn-primary" id="recordFormSubmit" type="button">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 同步设置视图 -->
+    <section id="view-sync" class="view app-view">
+      <div class="av-wrap">
+        <header class="av-head">
+          <div class="av-head-tx">
+            <h2>同步设置</h2>
+            <p>通过坚果云 WebDAV 备份偏好与数据（零成本）</p>
+          </div>
+        </header>
+
+        <div class="av-card av-formcard">
+          <div class="av-field">
+            <label for="syncUser">坚果云邮箱</label>
+            <input type="email" id="syncUser" placeholder="your@example.com" autocomplete="username">
+          </div>
+          <div class="av-field">
+            <label for="syncPass">应用密码 <span class="av-hint">在坚果云「安全选项 → 应用密码」中生成</span></label>
+            <input type="password" id="syncPass" placeholder="应用密码（非登录密码）" autocomplete="current-password">
+          </div>
+          <div class="av-actions">
+            <button class="av-btn av-btn-primary" id="syncTestBtn" type="button">连接测试</button>
+            <button class="av-btn" id="syncSaveBtn" type="button">保存凭据</button>
+            <button class="av-btn" id="syncNowBtn" type="button">立即同步</button>
+          </div>
+          <div id="syncStatus" class="av-alert" hidden></div>
+        </div>
+
+        <div class="av-card">
+          <h3 class="av-card-title">同步状态</h3>
+          <div class="av-kv"><span>上次同步</span><b id="syncLastTime">—</b></div>
+          <div class="av-kv"><span>待同步变更</span><b id="syncPending">0</b></div>
+          <div class="av-kv"><span>同步状态</span><b id="syncState">未配置</b></div>
+        </div>
+
+        <div class="av-card">
+          <h3 class="av-card-title">最近日志</h3>
+          <ul class="av-log" id="syncLog"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 关于视图 -->
+    <section id="view-about" class="view app-view">
+      <div class="av-wrap">
+        <header class="av-head">
+          <div class="av-head-tx">
+            <h2>关于</h2>
+            <p>Prof.Cat · HarmonyOS 平板版</p>
+          </div>
+        </header>
+
+        <div class="av-card av-about">
+          <!-- V9.4.2：关于页 logo 与程序图标统一为新版 logo -->
+          <div class="av-logo">
+            <img src="assets/logo.png" width="72" height="72" alt="Prof.Cat 图标">
+          </div>
+          <h3>Prof.Cat</h3>
+          <p class="av-ver">版本 2.0（V2.0 正式版）</p>
+          <p class="av-desc">将「Prof.Cat」静态站封装为 Windows 桌面应用，并提供编目记录、日本藏本检索（全國漢籍データベース）、国立公文书馆数字档案检索与坚果云同步能力。</p>
+          <div class="av-actions av-actions-center">
+            <button class="av-btn" id="openGuideBtn" type="button">使用介绍</button>
+            <button class="av-btn" id="openChangelogBtn" type="button">更新日志</button>
+          </div>
+          <div class="av-kv av-kv-plain"><span>程序版本</span><b id="aboutAppVer">2.0</b></div>
+          <div class="av-kv av-kv-plain"><span>运行环境</span><b id="aboutEnv">浏览器调试</b></div>
+          <div class="av-kv av-kv-plain"><span>窗口尺寸</span><b id="aboutWinSize">—</b></div>
+        </div>
+      </div>
+    </section>
+  
+    <!-- V1.4：设置改为页面内浮窗（不再开独立窗口） -->
+    <div id="settingsModal" class="settings-modal" hidden>
+      <div class="settings-modal-card" role="dialog" aria-modal="true" aria-label="设置">
+        <button class="settings-modal-x" id="settingsClose" type="button" title="关闭">×</button>
+        <iframe id="settingsFrame" class="settings-iframe" data-src="pages/settings.html?embed=1" title="设置"></iframe>
+      </div>
+    </div>
+</main>
+  </div><!-- /.app-body -->
+</div>
+
+<!-- ============================================================
+     国立公文书馆「图像在线阅读」阅读器（V1.14）
+     ------------------------------------------------------------
+     固定覆盖在应用主体上（保留 38px 自绘标题栏，窗口三键仍可用）。
+     数据与交互见 js/ui/naj-reader.js；样式见 css/naj-reader.css。
+     不直接 iframe 原站查看器：原站 X-Frame-Options: SAMEORIGIN 会拒绝嵌入。
+     ============================================================ -->
+<div id="najReader" class="naj-reader" hidden role="dialog" aria-modal="true" aria-label="国立公文书馆图像阅读器">
+  <div class="nr-shell">
+    <div class="nr-head">
+      <div class="nr-head-l">
+        <button class="nr-iconbtn nr-back" type="button" data-nr-minimize title="返回主界面（保留阅读页与编目草稿）" aria-label="返回主界面">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        </button>
+        <div class="nr-titles">
+          <div class="nr-title" id="nrTitle">图像阅读</div>
+          <div class="nr-sub" id="nrSub">国立公文書館デジタルアーカイブ</div>
+        </div>
+      </div>
+      <div class="nr-head-r">
+        <button class="nr-btn" type="button" data-nr-issue-summary>存疑问题汇总</button>
+        <button class="nr-btn nr-kanseki-lookup" type="button" data-nr-kanseki-lookup>在日藏汉籍数据库检索</button>
+        <button class="nr-btn nr-original" type="button" data-nr-original>原站查看</button>
+        <button class="nr-iconbtn" type="button" data-nr-fullscreen title="全屏（F）" aria-label="全屏">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+        <button class="nr-iconbtn" type="button" data-nr-close title="关闭（Esc）" aria-label="关闭">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="nr-toolbar">
+      <div class="nr-group nr-thumbgroup">
+        <button class="nr-btn" type="button" data-nr-thumbs id="nrThumbsBtn" aria-pressed="false" title="缩略图（T）">缩略图</button>
+      </div>
+      <div class="nr-group nr-volwrap" id="nrVolWrap" hidden>
+        <label class="nr-lbl" for="nrVol">册</label>
+        <select id="nrVol" class="nr-select" aria-label="切换册"></select>
+      </div>
+      <div class="nr-group">
+        <button class="nr-btn nr-navbtn" type="button" data-nr-prev title="上一页（←）" aria-label="上一页">‹</button>
+        <label class="nr-pagebox" title="输入页码后回车跳转">
+          <input id="nrPageInput" class="nr-pageinput" type="number" min="1" step="1" inputmode="numeric" aria-label="页码">
+          <span class="nr-pagesep">/</span>
+          <b id="nrPageTotal">0</b>
+        </label>
+        <button class="nr-btn nr-navbtn" type="button" data-nr-next title="下一页（→）" aria-label="下一页">›</button>
+      </div>
+      <div class="nr-group">
+        <button class="nr-btn" type="button" data-nr-zoom-out title="缩小（−）" aria-label="缩小">−</button>
+        <button class="nr-btn nr-zoomlabel" type="button" data-nr-zoom-reset id="nrZoomLabel" title="恢复适应宽度（0）">100%</button>
+        <button class="nr-btn" type="button" data-nr-zoom-in title="放大（+）" aria-label="放大">+</button>
+        <button class="nr-btn" type="button" data-nr-fit-width title="适应宽度（0）">适宽</button>
+        <button class="nr-btn" type="button" data-nr-fit-page title="整页显示">整页</button>
+        <button class="nr-btn nr-hi" type="button" data-nr-hi id="nrHi" title="切换标准/高清取图">高清</button>
+        <button class="nr-btn" type="button" data-nr-download-image id="nrDownloadImage" title="导出当前页图像">导出本页</button>
+        <button class="nr-btn" type="button" data-nr-download-book id="nrDownloadBook" title="下载整本书（与国立公文书馆下载相同）">下载本书</button>
+      </div>
+      <div class="nr-group nr-right">
+        <button class="nr-btn" type="button" data-nr-issues-toggle id="nrIssuesBtn" aria-pressed="false" title="本页存疑问题">存疑 <span class="nr-badge" id="nrIssuesBadge" hidden>0</span></button>
+        <button class="nr-btn" type="button" data-nr-ai-toggle id="nrAiBtn" aria-pressed="false" title="AI 阅读当前页、判断版式、识别文字">AI 阅读</button>
+        <button class="nr-btn" type="button" data-nr-cat-toggle id="nrCatBtn" aria-pressed="false" title="打开编目表单">编目</button>
+      </div>
+    </div>
+
+    <div class="nr-body" id="nrBody">
+      <aside class="nr-thumbs" id="nrThumbs" hidden aria-label="缩略图">
+        <div class="nr-thumbs-inner" id="nrThumbsInner"></div>
+      </aside>
+      <div class="nr-stage" id="nrStage">
+        <div class="nr-measure-tip" id="nrMeasureTip" hidden></div>
+        <div class="nr-canvas" id="nrCanvas">
+          <img id="nrImg" alt="" draggable="false">
+          <svg class="nr-measure-svg" id="nrMeasureSvg" hidden aria-hidden="true"></svg>
+          <div class="nr-ai-crop" id="nrAiCrop" hidden>
+            <div class="nr-ai-crop-sel" id="nrAiCropSel" hidden></div>
+          </div>
+        </div>
+        <button class="nr-arrow nr-arrow-prev" type="button" data-nr-prev title="上一页（←）" aria-label="上一页">‹</button>
+        <button class="nr-arrow nr-arrow-next" type="button" data-nr-next title="下一页（→）" aria-label="下一页">›</button>
+        <div class="nr-state" id="nrState" hidden>
+          <div class="nr-spinner" aria-hidden="true"></div>
+          <div class="nr-state-text" id="nrStateText">正在加载…</div>
+          <button class="nr-btn nr-retry" type="button" data-nr-retry hidden>重试</button>
+        </div>
+      </div>
+
+      <!-- 右侧编目表单：同一本书跨册保留；测量比例尺与版框测量也在这里 -->
+      <aside class="nr-cat" id="nrCat" hidden aria-label="编目、存疑与 AI">
+        <div class="nr-cat-head">
+          <div class="nr-cat-tabs" role="tablist">
+            <button class="nr-cat-tab on" type="button" data-nr-panel-tab="catalog" role="tab" aria-selected="true">编目</button>
+            <button class="nr-cat-tab" type="button" data-nr-panel-tab="issues" role="tab" aria-selected="false">存疑 <span class="nr-badge" id="nrIssueCount" hidden>0</span></button>
+            <button class="nr-cat-tab" type="button" data-nr-panel-tab="ai" role="tab" aria-selected="false">AI 阅读</button>
+          </div>
+          <button class="nr-iconbtn" type="button" data-nr-cat-close title="收起面板" aria-label="收起面板">×</button>
+        </div>
+
+        <div class="nr-cat-pane" id="nrCatalogPane">
+          <div class="nr-cat-scroll">
+            <div class="nr-meas" id="nrMeas">
+              <div class="nr-meas-head">
+                <b>比例尺与测量</b>
+                <span id="nrScaleState">未校准</span>
+              </div>
+              <div class="nr-meas-row">
+                <label class="nr-meas-known">已知长度
+                  <input id="nrScaleCm" type="number" min="0.1" step="0.1" value="1" inputmode="decimal"> cm
+                </label>
+                <button class="nr-btn" type="button" data-nr-calibrate id="nrCalibrateBtn">设置比例尺</button>
+              </div>
+              <div class="nr-meas-row">
+                <button class="nr-btn" type="button" data-nr-meas-rect id="nrMeasureRectBtn">矩形</button>
+                <button class="nr-btn" type="button" data-nr-meas-line id="nrMeasureLineBtn">直线</button>
+                <button class="nr-btn" type="button" data-nr-meas-clear>清除比例尺</button>
+              </div>
+              <div class="nr-meas-result" id="nrMeasureResult"></div>
+            </div>
+            <div class="nr-cat-fields" id="nrCatFields"></div>
+          </div>
+          <div class="nr-cat-foot">
+            <div class="nr-cat-status" id="nrCatStatus"></div>
+            <div class="nr-cat-actions">
+              <button class="nr-btn nr-symbol-btn" type="button" data-nr-copy-symbol="〔〕" title="复制六角括号〔〕">〔〕</button>
+              <button class="nr-btn nr-symbol-btn" type="button" data-nr-copy-symbol="□" title="复制虚缺号□">□</button>
+              <button class="nr-btn" type="button" data-nr-copy-fields title="按上次选择直接复制编目字段">复制行</button>
+              <button class="nr-btn nr-copy-settings" type="button" data-nr-copy-settings title="选择复制哪些字段（会记住）" aria-label="选择复制内容">选</button>
+              <button class="nr-btn" type="button" data-nr-open-records id="nrCatOpenRecords" hidden>在线编目</button>
+              <button class="nr-btn nr-cat-save" type="button" data-nr-save id="nrCatSave">保存</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nr-cat-pane" id="nrIssuesPane" hidden>
+          <div class="nr-cat-scroll">
+            <div class="nr-issue-compose">
+              <div class="nr-issue-page" id="nrIssuePage"></div>
+              <label class="nr-issue-asker-row">提问者
+                <input id="nrIssueAsker" type="text" maxlength="40" autocomplete="off" placeholder="可修改">
+              </label>
+              <textarea id="nrIssueText" rows="3"></textarea>
+              <div class="nr-issue-image" id="nrIssueImageBox" hidden>
+                <img id="nrIssueImg" alt="存疑截图">
+                <button class="nr-iconbtn" type="button" data-nr-issue-remove-img title="移除图片">×</button>
+              </div>
+              <div class="nr-issue-actions">
+                <button class="nr-btn" type="button" data-nr-issue-paste>粘贴图片</button>
+                <button class="nr-btn nr-issue-save-cta" type="button" data-nr-issue-save id="nrIssueSave">记录该问题</button>
+                <button class="nr-btn" type="button" data-nr-issue-cancel id="nrIssueCancel" hidden>取消</button>
+              </div>
+            </div>
+            <div class="nr-issue-selectbar" id="nrIssueSelectBar">
+              <label class="nr-issue-check"><input type="checkbox" id="nrIssueSelectAll"> 全选</label>
+              <span class="nr-issue-selcount" id="nrIssueSelCount">已选 0 条</span>
+              <button class="nr-btn" type="button" data-nr-issue-export-selected>导出所选</button>
+              <button class="nr-btn nr-danger" type="button" data-nr-issue-delete-selected>删除所选</button>
+            </div>
+            <div class="nr-issue-list" id="nrIssueList"></div>
+          </div>
+          <div class="nr-cat-foot">
+            <div class="nr-cat-status" id="nrIssueStatus"></div>
+            <div class="nr-cat-actions">
+              <button class="nr-btn" type="button" data-nr-issue-export id="nrIssueExport">导出 HTML</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="nr-cat-pane" id="nrAiPane" hidden>
+          <div class="nr-cat-scroll">
+            <div class="nr-ai-profile-row">
+              <select id="nrAiProfile" class="nr-select" aria-label="选择 AI API"></select>
+              <select id="nrAiMode" class="nr-select nr-ai-mode" aria-label="识别方式">
+                <option value="both">文字 + 版式</option>
+                <option value="text">只识别文字</option>
+                <option value="layout">只判断版式</option>
+              </select>
+              <button class="nr-btn" type="button" data-nr-ai-refresh>刷新</button>
+            </div>
+            <div class="nr-ai-actions">
+              <button class="nr-btn" type="button" data-nr-ai-crop id="nrAiCropBtn">框选区域</button>
+              <button class="nr-btn" type="button" data-nr-ai-crop-clear id="nrAiCropClear" hidden>清除框选</button>
+            </div>
+            <div class="nr-ai-region-info" id="nrAiRegionInfo" hidden></div>
+            <div class="nr-cat-status" id="nrAiStatus"></div>
+            <label class="nr-ai-field">识别文字
+              <textarea id="nrAiText" rows="8"></textarea>
+            </label>
+            <label class="nr-ai-field">版式判断
+              <textarea id="nrAiLayout" rows="5"></textarea>
+            </label>
+            <div class="nr-ai-notes" id="nrAiNotes"></div>
+          </div>
+          <div class="nr-cat-foot nr-ai-foot">
+            <div class="nr-cat-actions">
+              <button class="nr-btn" type="button" data-nr-ai-copy id="nrAiCopy" hidden>复制文字</button>
+              <button class="nr-btn" type="button" data-nr-ai-fill id="nrAiFill" hidden>填入版式</button>
+              <button class="nr-btn nr-ai-read-cta" type="button" data-nr-ai-read id="nrAiRead">阅读当前页</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="nr-foot">
+      <span class="nr-foot-left" id="nrFootLeft">国立公文書館デジタルアーカイブ</span>
+      <span class="nr-foot-right">← → 翻页 · + − 缩放 · 0 适宽 · T 缩略图 · Esc 关闭</span>
+    </div>
+  </div>
+</div>
+
+<!-- 编目规范「内容导览」浮层弹窗（V0.8：由侧栏内联展开改为弹出） -->
+<div id="anchorPop" class="anchor-pop" hidden>
+  <div class="anchor-pop-box" role="dialog" aria-modal="false" aria-label="内容导览">
+    <div class="anchor-pop-head">
+      <h3 id="anchorPopTitle">内容导览</h3>
+      <button class="anchor-pop-x" id="anchorPopClose" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="anchor-pop-body" id="anchorPopBody"></div>
+  </div>
+</div>
+
+<!-- 无边框窗口缩放热区（V0.8）：decorations:false 后需自绘八向拖拽 -->
+<div class="win-resize" id="winResize" aria-hidden="true">
+  <span class="wr-edge wr-n" data-dir="North"></span>
+  <span class="wr-edge wr-s" data-dir="South"></span>
+  <span class="wr-edge wr-w" data-dir="West"></span>
+  <span class="wr-edge wr-e" data-dir="East"></span>
+  <span class="wr-corner wr-nw" data-dir="NorthWest"></span>
+  <span class="wr-corner wr-ne" data-dir="NorthEast"></span>
+  <span class="wr-corner wr-sw" data-dir="SouthWest"></span>
+  <span class="wr-corner wr-se" data-dir="SouthEast"></span>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast" hidden></div>
+
+<!-- ============================================================
+     V9.3：右下角导出通知栏
+     内嵌的「古籍类目查询」页导出 CSV / Markdown 后经 postMessage 通知这里；
+     桌面版会带上文件绝对路径，故可直接「打开文件 / 打开所在文件夹」，
+     解决「导出后不知道文件下到哪去了」的问题。
+     ============================================================ -->
+<div id="noticeBar" class="notice-bar" hidden role="status" aria-live="polite">
+  <span class="nb-icon" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+  </span>
+  <span class="nb-body">
+    <span class="nb-title" id="nbTitle">导出完成</span>
+    <span class="nb-text" id="nbText"></span>
+  </span>
+  <span class="nb-actions">
+    <button class="nb-btn primary" id="nbOpen" type="button">打开文件</button>
+    <button class="nb-btn" id="nbReveal" type="button">打开所在文件夹</button>
+    <button class="nb-btn nb-x" id="nbClose" type="button" aria-label="关闭通知">×</button>
+  </span>
+</div>
+
+<!-- V1.1：全局简繁转换表（S2T_MAP / T2S_MAP），外壳与内嵌页共用 -->
+<script src="pages/conv_tables.js" defer></script>
+
+<!-- V1.3（task-17）：日藏 / 公文书馆 源站按钮 + 左右栏拖拽调宽（宽度记忆 localStorage）
+     · KD 按钮（app.js 里绑的是旧地址）在捕获阶段拦截，改开带 detail= 的原站详细检索页；
+     · DA 按钮为本版新增，直接打开国立公文书馆数字档案首页；
+     · __initSplitDrag 供 kanseki-db.js / naj-db.js 在视图初始化时调用。 -->
+<script>
+(function () {
+  'use strict';
+  var KD_URL = 'http://www.kanji.zinbun.kyoto-u.ac.jp/kanseki?detail=';
+  var DA_URL = 'https://www.digital.archives.go.jp/';
+  window.__kansekiSourceUrls = { kd: KD_URL, da: DA_URL };
+
+  function openExternal(url) {
+    // V1.5：统一走外壳钩子（带「正在打开浏览器」提示）
+    if (typeof window.__kansekiOpenExternal === 'function') { window.__kansekiOpenExternal(url); return; }
+    try {
+      var inv = window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.invoke;
+      if (inv) {
+        inv('open_external', { url: url }).catch(function () { window.open(url, '_blank', 'noopener'); });
+        return;
+      }
+    } catch (_) { /* 忽略 */ }
+    window.open(url, '_blank', 'noopener');
+  }
+
+  // KD：捕获阶段先于 app.js 的按钮监听执行，阻止旧的 https://kanji.../kanseki/ 处理
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#kdbSrcBtn') : null;
+    if (!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openExternal(KD_URL);
+  }, true);
+
+  // DA：本版新增按钮
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#najSrcBtn') : null;
+    if (!t) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openExternal(DA_URL);
+  });
+
+  // 左右两栏：拖动中间分隔条调整左栏占比，写入 localStorage（按视图各存一份）
+  window.__initSplitDrag = function (split, opt) {
+    if (!split) return null;
+    opt = opt || {};
+    if (split.__splitDragReady) return split;
+    split.__splitDragReady = true;
+
+    var key = opt.storageKey || '';
+    var def = typeof opt.defaultLeft === 'number' ? opt.defaultLeft : 37.5;
+    var MIN = 24, MAX = 76;
+
+    function clamp(p) { return Math.min(MAX, Math.max(MIN, p)); }
+    function apply(p, save) {
+      p = clamp(p);
+      split.style.setProperty('--split-left', p + '%');
+      if (save && key) {
+        try { localStorage.setItem(key, String(Math.round(p * 100) / 100)); } catch (_) { /* 忽略 */ }
+      }
+      return p;
+    }
+    function current() {
+      var v = parseFloat(split.style.getPropertyValue('--split-left'));
+      return isFinite(v) ? v : def;
+    }
+
+    var saved = NaN;
+    if (key) { try { saved = parseFloat(localStorage.getItem(key)); } catch (_) { /* 忽略 */ } }
+    apply(isFinite(saved) ? saved : def, false);
+
+    var divider = split.querySelector('.kdb-split-divider');
+    if (!divider) return split;
+
+    var dragging = false;
+    function moveTo(clientX) {
+      var rect = split.getBoundingClientRect();
+      if (!rect.width) return;
+      apply((clientX - rect.left) / rect.width * 100, false);
+    }
+    function onMove(e) {
+      if (!dragging) return;
+      var x = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+      if (typeof x !== 'number') return;
+      if (e.cancelable) e.preventDefault();
+      moveTo(x);
+    }
+    function stop() {
+      if (!dragging) return;
+      dragging = false;
+      split.classList.remove('is-dragging');
+      document.body.classList.remove('kdb-col-dragging');
+      apply(current(), true);
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', stop);
+      document.removeEventListener('touchmove', onMove);
+      document.removeEventListener('touchend', stop);
+    }
+    divider.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      dragging = true;
+      split.classList.add('is-dragging');
+      document.body.classList.add('kdb-col-dragging');
+      document.addEventListener('mousemove', onMove);
+      document.addEventListener('mouseup', stop);
+    });
+    divider.addEventListener('touchstart', function () {
+      dragging = true;
+      split.classList.add('is-dragging');
+      document.body.classList.add('kdb-col-dragging');
+      document.addEventListener('touchmove', onMove, { passive: false });
+      document.addEventListener('touchend', stop);
+    }, { passive: true });
+    divider.addEventListener('dblclick', function () { apply(def, true); });
+    divider.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 5 : 2;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); apply(current() - step, true); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); apply(current() + step, true); }
+      else if (e.key === 'Home' || e.key === 'Escape') { e.preventDefault(); apply(def, true); }
+    });
+    return split;
+  };
+})();
+</script>
+
+<script src="js/protect.js" defer></script>
+<script src="js/intro.js" defer></script>
+<script src="js/app.bundle.js" defer></script>
+</body>
+</html>

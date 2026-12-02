@@ -1,0 +1,352 @@
+/* ================================================================
+   V1.9：开场动画（logo × Ankoleopas × 全球汉籍合璧工程）
+   白色主色；每次启动显示，可快速点击进入；设置中可关闭。
+   ================================================================ */
+html.intro-lock,
+html.intro-lock body {
+  overflow: hidden !important;
+}
+
+.intro[hidden],
+.onboard[hidden] {
+  display: none !important;
+}
+
+/* JS 未执行前的首屏：默认显示开场（避免闪一下主界面） */
+html[data-intro-default] .intro[hidden] {
+  display: flex !important;
+}
+
+/* ---------------- 开场动画 ---------------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: radial-gradient(1200px 760px at 50% -10%, #FFFFFF 0%, #FDFDFC 46%, #F5F6F2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity .38s ease;
+}
+
+.intro.is-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 26px;
+  padding: 0 24px;
+  max-width: min(920px, 92vw);
+}
+
+/* 品牌行：logo + Prof.Cat 软件名 × Ankoleopas 开发者 × 全球汉籍合璧工程 */
+.intro-brandline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px 22px;
+  animation: introFadeUp .62s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+.intro-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.intro-logo {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  overflow: hidden;
+  flex: 0 0 auto;
+  animation: introPop .7s cubic-bezier(.2, .8, .3, 1) both;
+}
+
+.intro-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  -webkit-user-drag: none;
+}
+
+.intro-x {
+  font-family: "Times New Roman", Times, serif;
+  font-size: 26px;
+  line-height: 1;
+  color: #C2C7CE;
+  font-weight: 400;
+}
+
+.intro-name {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: #171A1F;
+  white-space: nowrap;
+}
+
+.intro-name.cn {
+  font-size: 26px;
+  letter-spacing: .12em;
+  font-weight: 600;
+}
+
+@keyframes introFadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes introPop {
+  from { opacity: 0; transform: scale(.86); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* 按钮：动画期间即可点击 */
+.intro-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  animation: introFadeUp .55s .18s ease both;
+}
+
+.intro-btn {
+  min-width: 132px;
+  padding: 12px 30px;
+  border-radius: 999px;
+  border: 1px solid #ECEEF1;
+  background: #FFFFFF;
+  color: #5F6672;
+  font: inherit;
+  font-size: 14.5px;
+  letter-spacing: .08em;
+  cursor: pointer;
+  transition: background .16s, color .16s, border-color .16s, box-shadow .18s;
+}
+
+.intro-btn:hover {
+  border-color: #171A1F;
+  color: #171A1F;
+}
+
+.intro-btn.primary {
+  background: #C8F169;
+  border-color: #C8F169;
+  color: #171A1F;
+  font-weight: 700;
+  box-shadow: 0 14px 34px rgba(140, 178, 40, .28);
+}
+
+.intro-btn.primary:hover {
+  box-shadow: 0 18px 40px rgba(140, 178, 40, .38);
+}
+
+.intro-btn:active {
+  transform: scale(.985);
+}
+
+/* 左下角版本号（Times New Roman） */
+.intro-version {
+  position: fixed;
+  left: 24px;
+  bottom: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: min(760px, 72vw);
+  font-size: 13px;
+  color: #9AA0A8;
+}
+#introVersionText {
+  font-family: "Times New Roman", Times, serif;
+  letter-spacing: .06em;
+  flex: 0 0 auto;
+}
+.intro-version-note {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+  font-size: 11.5px;
+  letter-spacing: .02em;
+  color: #9AA0A8;
+  line-height: 1.6;
+}
+
+/* 右下角小字 */
+.intro-tip {
+  position: fixed;
+  right: 24px;
+  bottom: 18px;
+  font-size: 11.5px;
+  letter-spacing: .06em;
+  color: #9AA0A8;
+}
+
+/* ---------------- 新手引导 ---------------- */
+.onboard {
+  position: fixed;
+  inset: 0;
+  z-index: 310;
+}
+
+.onboard-hole {
+  position: fixed;
+  left: 60px;
+  top: 60px;
+  width: 0;
+  height: 0;
+  border-radius: 14px;
+  box-shadow: 0 0 0 0 rgba(12, 14, 18, 0);
+  pointer-events: none;
+  transition: left .26s ease, top .26s ease, width .26s ease, height .26s ease, box-shadow .26s ease;
+  z-index: 311;
+}
+
+.onboard-hole.on {
+  box-shadow: 0 0 0 9999px rgba(12, 14, 18, .46);
+  border: 2px solid #C8F169;
+}
+
+.onboard-card {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 312;
+  width: min(390px, 90vw);
+  max-height: min(74vh, 600px);
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 18px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, .26);
+  padding: 18px 20px 16px;
+  color: #171A1F;
+  transition: left .26s ease, top .26s ease;
+  scrollbar-width: thin;
+}
+
+.onboard-card .ob-step {
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: #9AA0A8;
+}
+
+.onboard-card h3 {
+  margin: 6px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+.onboard-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: #5F6672;
+}
+
+.ob-text {
+  font-size: 12.5px;
+  line-height: 1.85;
+  color: #5F6672;
+}
+
+.ob-text p { margin: 0 0 7px; }
+.ob-text p:last-child { margin-bottom: 0; }
+.ob-text ul { margin: 4px 0 0; padding-left: 18px; }
+.ob-text li { margin: 2px 0; }
+.ob-text b { color: #171A1F; font-weight: 650; }
+
+.ob-tip {
+  display: block;
+  margin-top: 9px;
+  padding: 8px 10px;
+  border-left: 3px solid #D9A23A;
+  border-radius: 8px;
+  background: #FFF8E8;
+  color: #75551A;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.ob-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.ob-actions .ob-skip {
+  border: 0;
+  background: transparent;
+  color: #9AA0A8;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 6px 2px;
+}
+
+.ob-actions .spacer {
+  flex: 1 1 auto;
+}
+
+.ob-actions .ob-btn {
+  border: 1px solid #ECEEF1;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #5F6672;
+  font: inherit;
+  font-size: 12.5px;
+  padding: 7px 15px;
+  cursor: pointer;
+  transition: border-color .16s, color .16s, background .16s;
+}
+
+.ob-actions .ob-btn:hover {
+  border-color: #171A1F;
+  color: #171A1F;
+}
+
+.ob-actions .ob-btn.primary {
+  background: #171A1F;
+  border-color: #171A1F;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.ob-actions .ob-btn.primary:hover {
+  opacity: .88;
+}
+
+.ob-actions .ob-btn:disabled {
+  opacity: .38;
+  cursor: not-allowed;
+}
+
+[data-theme="dark"] .intro {
+  background: radial-gradient(1200px 760px at 50% -10%, #1B1E23 0%, #16191D 56%, #101216 100%);
+}
+
+[data-theme="dark"] .intro-name { color: #F2F3F5; }
+[data-theme="dark"] .intro-x { color: #4A5059; }
+[data-theme="dark"] .intro-btn { background: #1C1F24; border-color: #2A2E35; color: #B7BDC7; }
+[data-theme="dark"] .intro-btn:hover { border-color: #C8F169; color: #F2F3F5; }
+[data-theme="dark"] .intro-btn.primary { background: #C8F169; border-color: #C8F169; color: #171A1F; }
+
+[data-theme="dark"] .onboard-card { background: #1C1F24; color: #F2F3F5; }
+[data-theme="dark"] .onboard-card p,
+[data-theme="dark"] .ob-text { color: #B7BDC7; }
+[data-theme="dark"] .ob-text b { color: #F2F3F5; }
+[data-theme="dark"] .ob-tip { background: #2A2417; color: #E8C98A; border-left-color: #C89B3C; }
+[data-theme="dark"] .ob-actions .ob-btn { background: #1C1F24; border-color: #2A2E35; color: #B7BDC7; }
+[data-theme="dark"] .ob-actions .ob-btn.primary { background: #C8F169; border-color: #C8F169; color: #171A1F; }
+
+/* 开场版本号右侧的 2.0 新增说明 */

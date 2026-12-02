@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<title>使用介绍 — Prof.Cat</title>
+<script>
+/* 主题：桌面外壳会把 data-theme 直接写到本页 documentElement；网页版读 localStorage 'theme' */
+(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+window.addEventListener('storage',function(e){if(e.key==='theme'&&(e.newValue==='dark'||e.newValue==='light'))document.documentElement.setAttribute('data-theme',e.newValue);});})();
+</script>
+<style>
+/* ============================================================
+   v3 设计令牌（与 设计原型\桌面版-v3.html 同源）
+   ============================================================ */
+:root{
+  --brand:#171A1F; --brand-2:#2A2E36; --brand-pressed:#0C0E12;
+  --bg-page:#F2F3F5; --bg-card:#FFFFFF; --bg-fill:#F2F3F5; --bg-hover:#F7F8F9; --bg-badge:#EDEEF0; --bg-badge-hover:#E2E4E8;
+  --t1:#171A1F; --t2:#5F6672; --t3:#8F959E; --t4:#C2C6CC; --divider:#F0F1F3;
+  --r-card:24px; --r-mid:18px; --r-pill:999px; --r-badge:6px;
+  --gap-page:28px; --gap-card:16px;
+  --fs-page:20px; --fs-sec:15px; --fs-body:13.5px; --fs-sub:12px; --fs-caption:11.5px; --fs-tbl:12.5px;
+  --shadow-card:0 6px 20px rgba(0,0,0,.06);
+  --shadow-float:0 20px 50px rgba(0,0,0,.18);
+  --font:-apple-system,"PingFang SC","HarmonyOS Sans","Microsoft YaHei",Roboto,sans-serif;
+  --font-serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  --font-mono:'Consolas','Courier New',monospace;
+  --ease:cubic-bezier(.2,0,0,1); --dur-fast:180ms;
+  --transition-fast:var(--dur-fast) var(--ease);
+}
+html[data-theme="dark"]{
+  --brand:#F2F3F5; --brand-2:#E5E5E5; --brand-pressed:#FFFFFF;
+  --bg-page:#0E1013; --bg-card:#171A1F; --bg-fill:#22262C; --bg-hover:#1D2126; --bg-badge:#2A2E36; --bg-badge-hover:#343941;
+  --t1:#F2F3F5; --t2:#B4BAC3; --t3:#8A919B; --t4:#5C636D; --divider:#262A31;
+  --shadow-card:0 6px 20px rgba(0,0,0,.35);
+  --shadow-float:0 20px 50px rgba(0,0,0,.55);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;color-scheme:light dark;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:var(--bg-page);color:var(--t1);font-family:var(--font);font-size:var(--fs-body);line-height:1.7;-webkit-font-smoothing:antialiased;transition:background-color .25s ease,color .25s ease}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:var(--t4);border-radius:4px}
+:focus-visible{outline:2px solid var(--t2);outline-offset:2px}
+a{color:inherit}
+
+/* ===== 页面主体 ===== */
+.page{max-width:1080px;margin:0 auto;padding:0 var(--gap-page) 64px;width:100%}
+
+/* 页头：sticky（滚动阅读时始终停在窗口顶部，章节树按钮随时可点） */
+.page-head{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:16px;padding:20px 2px 14px;background:var(--bg-page);transition:box-shadow .2s var(--ease)}
+.page-head.is-stuck{box-shadow:0 12px 20px -18px rgba(0,0,0,.45)}
+html[data-theme="dark"] .page-head.is-stuck{box-shadow:0 12px 20px -16px rgba(0,0,0,.75)}
+.phead-text{flex:1;min-width:0}
+.page-head h2{margin:0;font-family:var(--font);font-size:20px;font-weight:700;line-height:1.35;letter-spacing:-.01em;color:var(--t1)}
+.ph-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto}
+
+/* ===== 浮出式章节树（与 v3 原型 .float-host / .tool-btn / .float-panel 同款） ===== */
+.float-host{position:relative;display:inline-block}
+.float-host.align-r .float-panel{left:auto;right:0}
+.float-panel{position:absolute;top:calc(100% + 8px);left:0;z-index:220;min-width:280px;width:336px;max-height:452px;overflow:auto;background:var(--bg-card);border-radius:var(--r-mid);box-shadow:var(--shadow-float);padding:8px;scrollbar-width:thin;animation:panelIn .18s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.float-panel[hidden]{display:none}
+.float-panel .fp-row{display:flex;align-items:flex-start;gap:9px;width:100%;border:0;background:none;font-family:var(--font);font-size:13px;color:var(--t2);padding:8px 12px;border-radius:10px;cursor:pointer;text-align:left;line-height:1.45;transition:background var(--transition-fast),color var(--transition-fast)}
+.float-panel .fp-row:hover{background:var(--bg-fill);color:var(--t1)}
+.float-panel .fp-row.on{background:var(--bg-fill);color:var(--t1);font-weight:600}
+.float-panel .fp-row .no{flex:0 0 auto;min-width:2.1em;white-space:nowrap;font-family:var(--font-serif);font-size:11.5px;color:var(--t3);font-weight:600;line-height:1.6}
+.float-panel .fp-row.on .no{color:var(--t2)}
+.float-panel .fp-row .tx{flex:1;min-width:0}
+.tool-btn{height:36px;padding:0 14px;border:0;border-radius:var(--r-pill);background:var(--bg-badge);color:var(--t1);font-family:var(--font);font-size:var(--fs-body);font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:background var(--transition-fast),box-shadow var(--transition-fast)}
+.tool-btn:hover{background:var(--bg-badge-hover)}
+[data-theme="dark"] .tool-btn:hover{background:#33363C}
+.tool-btn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.tool-btn svg.chev{width:12px;height:12px;margin-left:2px;transition:transform var(--transition-fast)}
+.float-host.open .tool-btn{box-shadow:inset 0 0 0 1px var(--t4)}
+.float-host.open .tool-btn svg.chev{transform:rotate(180deg)}
+
+/* ===== 正文：一篇连续的文档（仿「细则查阅」的阅读排版） ===== */
+.doc-card{background:var(--bg-card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:38px 46px 46px}
+.doc-art{max-width:840px;margin:0 auto;font-size:var(--fs-body);line-height:1.95;color:var(--t1)}
+.doc-art .lead{margin:0 0 8px;padding-bottom:20px;border-bottom:1px solid var(--divider);font-size:13.5px;line-height:1.95;color:var(--t2)}
+.doc-art .stitle{scroll-margin-top:86px}
+.doc-art .stitle.lv0{font-size:var(--fs-sec);font-weight:600;color:var(--t1);letter-spacing:-.005em;line-height:1.5;margin:38px 0 14px;padding-bottom:9px;border-bottom:1px solid var(--divider)}
+.doc-art .stitle.lv0:first-of-type{margin-top:26px}
+.doc-art .sec-no{font-family:var(--font-serif);font-weight:600;color:var(--t3);margin-right:8px;letter-spacing:.02em;white-space:nowrap}
+.doc-art .stitle.lv1{font-size:var(--fs-body);font-weight:600;color:var(--t1);margin:24px 0 8px;line-height:1.6}
+.doc-art p{font-size:var(--fs-body);line-height:1.95;margin:0 0 10px;color:var(--t1)}
+.doc-art p:last-child{margin-bottom:0}
+.doc-art b{font-weight:600;color:var(--t1)}
+.doc-art ul,.doc-art ol{margin:0 0 12px;padding-left:1.3em}
+.doc-art ul{list-style:none;padding-left:0}
+.doc-art li{font-size:var(--fs-body);line-height:1.9;color:var(--t1);margin-bottom:4px}
+.doc-art ul>li{position:relative;padding-left:1.15em}
+.doc-art ul>li::before{content:"";position:absolute;left:1px;top:.76em;width:4px;height:4px;border-radius:50%;background:var(--t4)}
+.doc-art ol>li{padding-left:.15em}
+.doc-art li>b:first-child{color:var(--t1)}
+.doc-art code,.doc-art .kw{background:var(--bg-fill);border-radius:5px;padding:.08rem .4rem;font-size:.8rem;color:var(--t2);font-family:var(--font-mono);overflow-wrap:anywhere;word-break:break-word}
+.doc-art kbd{background:var(--bg-fill);border-radius:5px;padding:.08rem .4rem;font-size:.78rem;font-family:var(--font-mono);color:var(--t2)}
+.doc-art .tip{background:var(--bg-fill);border-radius:var(--r-mid);padding:13px 17px;margin:14px 0 4px;font-size:var(--fs-tbl);line-height:1.85;color:var(--t2)}
+.doc-art .tip b{color:var(--t1)}
+.doc-art .tip p{font-size:var(--fs-tbl);line-height:1.85;color:var(--t2);margin:0 0 4px}
+.doc-art .tip p:last-child{margin:0}
+.doc-art .steps{counter-reset:step;list-style:none;padding-left:0;margin:4px 0 12px}
+.doc-art .steps>li{position:relative;padding-left:26px;margin-bottom:6px;counter-increment:step}
+.doc-art .steps>li::before{content:counter(step);position:absolute;left:0;top:.35em;width:18px;height:18px;border-radius:50%;background:var(--bg-badge);color:var(--t2);font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+.doc-art .q{font-weight:600;color:var(--t1);margin:20px 0 6px}
+.doc-art .q:first-of-type{margin-top:8px}
+
+/* ===== 响应式 ===== */
+@media (max-width:820px){
+  .page{padding:0 16px 44px}
+  .page-head{padding:14px 0 12px}
+  .ph-actions .tool-btn{height:34px;padding:0 12px}
+  .doc-card{padding:24px 20px 30px;border-radius:var(--r-mid)}
+  .doc-art .stitle.lv0{margin-top:30px}
+  .float-panel{width:min(340px,calc(100vw - 32px));min-width:0}
+}
+@media (max-width:520px){
+  .page-head h2{font-size:18px}
+  .float-panel{left:auto;right:0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}html{scroll-behavior:auto}}
+</style>
+<style id="kanseki-app-embed">/* kanseki-app-embed */
+.app-header{display:none !important}
+.filter-bar{top:0 !important}
+.doc-toolbar,.cat-toolbar{top:0 !important}
+body{padding-left:0!important;padding-right:0!important}
+main,body>.wrap,body>.page-wrap,body>.container,.wrap-inner{max-width:none!important;margin-left:0!important;margin-right:0!important;padding-left:18px!important;padding-right:18px!important;padding-top:0!important}
+.page-head,.phead{padding-left:0!important;padding-right:0!important;margin-left:0!important;margin-right:0!important;padding-top:8px!important;margin-top:6px!important}
+.page-head,.phead{padding-top:10px!important}
+.page-head h1,.page-head h2,.phead h1,.phead h2,.ph-text h1,.ph-text h2,.phead-text h2,.phead-text h1{font-size:20px!important;font-weight:700!important;line-height:1.35!important;letter-spacing:-.01em!important;margin:0!important}
+.page-head h1,.page-head h2,.phead h1,.phead h2,.ph-text h1,.ph-text h2,.phead .pt h1{font-size:20px!important;font-weight:700!important;line-height:1.35!important;letter-spacing:-.01em!important;margin:0!important}
+.web-nav-strip{display:none !important}
+.doc-body{max-height:calc(100vh - 132px) !important}
+.cat-scroll{max-height:calc(100vh - 132px) !important}
+.pdf-frame{height:calc(100vh - 116px) !important}
+.docs-toc{max-height:calc(100vh - 24px) !important;top:12px !important}
+.docs-layout{padding-bottom:1rem !important}
+.m-hamburger{display:none !important}
+.drawer,.drawer-overlay{display:none !important}
+.back-link{display:none !important}
+.phead-kicker{display:none !important}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="page-head" id="stickyHead">
+    <div class="phead-text">
+      <h2>使用介绍</h2>
+    </div>
+    <div class="ph-actions">
+      <div class="float-host align-r">
+        <button class="tool-btn" id="guideTreeBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="guideTree">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M4 12h9M4 18h6"/><path d="M16.5 5.5v5.2l3-1.6"/></svg>
+          章节树
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="float-panel" id="guideTree" role="menu" aria-label="章节树" hidden>
+          <button class="fp-row" role="menuitem" data-goto="g1"><span class="no">一、</span><span class="tx">快速上手</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g2"><span class="no">二、</span><span class="tx">纪年查询</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g3"><span class="no">三、</span><span class="tx">古籍类目查询</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g4"><span class="no">四、</span><span class="tx">汉籍检索（日本）</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g5"><span class="no">五、</span><span class="tx">内阁文库检索、阅读与编目</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g6"><span class="no">六、</span><span class="tx">下载与下载中心</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g7"><span class="no">七、</span><span class="tx">编目规范</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g8"><span class="no">八、</span><span class="tx">编目记录</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g9"><span class="no">九、</span><span class="tx">快速跳转</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g10"><span class="no">十、</span><span class="tx">账号、同步与设置</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g11"><span class="no">十一、</span><span class="tx">界面、主题与快捷键</span></button>
+          <button class="fp-row" role="menuitem" data-goto="g12"><span class="no">十二、</span><span class="tx">常见问题与反馈</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <article class="doc-card">
+    <div class="doc-art" id="guideArticle">
+      <p class="lead">本工具面向古代史与汉籍研究，围绕「查得快、录得准」两件事设计：既能查公历年份对应的中国与东亚周边政权纪年，也能检索古籍类目、日本所藏汉籍与日本国立公文书馆馆藏，并在软件内完成高清图像阅读、编目录入、存疑核对、AI 阅读与整册下载。网页版打开即用；桌面版（Windows）另有原站直连检索、AI、阅读编目与下载等能力。下文按功能分区逐项说明，右上角「章节树」可随时跳转。</p>
+
+      <!-- ===== 一、快速上手 ===== -->
+      <section class="gsec" id="g1">
+        <h3 class="stitle lv0"><span class="sec-no">一、</span>快速上手</h3>
+
+        <h4 class="stitle lv1">网页版与桌面版</h4>
+        <ul>
+          <li><b>网页版</b>：浏览器直接打开站点页面即可，无需安装；纪年、类目、细则、整理手册等都能用。</li>
+          <li><b>桌面版</b>：Windows 单文件程序，双击运行；分「安装版」与「免安装版」，功能完全相同——免安装版可放 U 盘，删掉文件即等同卸载。</li>
+          <li>纪年、类目、细则、整理手册、编目记录等<b>离线可用</b>；「汉籍检索（日本）」「日本国立公文书馆」及其下载功能<b>需要联网</b>，由桌面版经本机网络栈直连原站。</li>
+        </ul>
+
+        <h4 class="stitle lv1">界面总览（桌面版）</h4>
+        <ul>
+          <li><b>标题栏</b>：左侧是「收起侧栏」与「窗口」菜单；中间在打开阅读器后出现<b>灵动岛</b>（阅读器 / 主页面切换，收起后仍显示）；右侧依次为<b>简/繁切换、GitHub 项目页、明暗主题、下载情况</b>，最右是<b>最小化 / 最大化 / 关闭</b>三键。</li>
+          <li><b>左侧栏</b>顶部为 <b>首页</b> 和 <b>公文书馆编目系统</b>（NEW！），其下分 <b>编目</b>（纪年、类目、日本藏本、在线编目）、<b>叙录</b>、<b>校勘</b>、<b>工具</b>、<b>资料</b>（细则、类目表、学习整理手册、使用介绍、更新日志）。</li>
+          <li><b>收起侧栏</b>：点标题栏最左侧按钮，内容区自动铺满；收起后左下角出现浮出导航按钮，点开即可切换功能。</li>
+          <li><b>窗口菜单</b>：最小化 / 最大化 / 关闭 / 窗口置顶 / 全屏（F11）/ 窗口居中，以及标准（1280×800）、宽广（1600×1000）、紧凑（1100×720）三档尺寸。</li>
+          <li>拖拽窗口四边或四角可缩放；双击标题栏可在最大化与还原之间切换。</li>
+        </ul>
+
+        <h4 class="stitle lv1">关闭窗口不会退出程序（桌面版）</h4>
+        <p>点右上角<b>「关闭」只是把窗口收进右下角托盘</b>，程序仍在后台运行，正在进行的下载会继续跑完。点托盘图标（或右键菜单「显示主窗口」）即可回到界面；托盘菜单里还有「下载中心」；只有菜单里的「<b>退出</b>」才真正结束程序。</p>
+
+        <div class="tip"><p><b>第一次使用建议：</b>先在「首页」看一眼常用入口，再到「纪年查询」随手输一个年份试试检索；需要编目时，从「公文书馆编目系统」检索原书，在阅读器右侧直接编目，并可随时用「学习整理手册」与细则对照。</p></div>
+      </section>
+
+      <!-- ===== 二、纪年查询 ===== -->
+      <section class="gsec" id="g2">
+        <h3 class="stitle lv0"><span class="sec-no">二、</span>纪年查询</h3>
+        <p>以公历年份为基准轴，同时给出<b>中国朝代、年号、君主、干支、生肖</b>，以及<b>日本、朝鲜半岛、渤海、南诏、大理、越南</b>等周边政权的年号与君主。打开即显示全部年份表，不必先输入年份。</p>
+
+        <h4 class="stitle lv1">能查什么</h4>
+        <ul>
+          <li><b>公历年份</b>：如 <code>1583</code>、<code>前841</code>（公元前）。</li>
+          <li><b>干支</b>：如 <code>癸未</code>，列出所有癸未年。</li>
+          <li><b>中国年号</b>：如 <code>万历</code>、<code>贞观</code>，或完整写法 <code>万历十一年</code>。</li>
+          <li><b>其他政权年号</b>：如 <code>明治</code>（日本）、<code>天授</code>（高丽）、<code>嘉隆</code>（阮朝）。</li>
+          <li><b>君主 / 天皇名</b>：如 <code>康熙</code>、<code>后醍醐</code>。</li>
+          <li><b>年号 + 干支</b>：如 <code>万历癸未</code>，直接定位到 1583 年。</li>
+          <li><b>拼音</b>：全拼或首字母，如 <code>jingtai</code>／<code>jt</code> → 景泰，<code>wuchen</code>／<code>jz</code> → 戊辰 / 甲子。</li>
+        </ul>
+        <p>简体、繁体输入等价（<code>万历</code> 与 <code>萬曆</code> 皆可）；按住输入会实时弹出搜索建议，点建议或按回车即可跳转。点搜索框右侧的「<b>清除</b>」可清空关键词并回到全量列表。</p>
+
+        <h4 class="stitle lv1">表格、筛选与小工具</h4>
+        <ul>
+          <li><b>表格</b>按年份分页（每页 50 年），列出区域、朝代·幕府、年号、君主、干支与公元起止；<b>点年号即可复制</b>。</li>
+          <li><b>快捷筛选</b>：按中国朝代与周边政区分区，点政权名即筛出该政权全部年号；右侧可按君主分组点选，可组合使用。</li>
+          <li><b>搜索历史</b>：点空搜索框可看最近 10 条记录，点击回填，可一键清空。</li>
+          <li><b>纪年小窗</b>（桌面版）：侧栏「纪年查询」行尾的小图标，打开一个可缩放、默认置顶的小窗，输年份 / 年号 / 干支即查，点结果即复制「万历十五年（1587）」这样的写法，适合边编目边查。</li>
+          <li><b>岁时落款常识</b>（右下角「歲」按钮）：干支别称、农历月份雅称、季令节令、书画落款规范、古代年龄称谓五节。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 三、古籍类目查询 ===== -->
+      <section class="gsec" id="g3">
+        <h3 class="stitle lv0"><span class="sec-no">三、</span>古籍类目查询</h3>
+        <p>以《中国古籍总目》全量著录（177,107 条）与「全球汉籍合璧工程」类目对照为基础：输入书名、著者、分类或合璧类目，即可看到某书在两套分类体系中的位置与对应关系。</p>
+        <ul>
+          <li><b>检索</b>：支持空格分词（多词按「且」匹配）、字段限定（<code>书:</code> <code>著:</code> <code>类:</code> <code>合:</code> <code>判:</code>）与<b>错字容错</b>（打错一两个字也能命中）。</li>
+          <li><b>结果</b>：每条给出部 / 类 / 属与合璧对应类目，并用三态色标提示判定：<b>完全相同</b>、<b>可对应</b>、<b>无对应</b>。</li>
+          <li><b>检索历史</b>：点检索框即显示最近检索词，可单条删除或清空；与纪年查询的历史分开保存。</li>
+          <li><b>批量查询</b>（桌面版）：每行一条（书名 / 著者 / 类目，<code>#</code> 开头为注释），逐条给出命中数、判定分布与前三条示例，结果可导出 CSV。</li>
+          <li><b>AI 复检</b>（桌面版）：选中某条或直接复检搜索框内容，把当前分类与网络查证资料交给 DeepSeek 复核，回答首行给出「一致 / 可能不一致 / 不一致」结论与修改建议。AI 结果仅供核对参考，最终以原目录与馆方著录为准。</li>
+        </ul>
+        <div class="tip"><p>AI 复检需要在设置窗口中配置 DeepSeek API Key，Key 只保存在本机；网页版受浏览器跨域限制，不提供该功能。</p></div>
+      </section>
+
+      <!-- ===== 四、汉籍检索（日本） ===== -->
+      <section class="gsec" id="g4">
+        <h3 class="stitle lv0"><span class="sec-no">四、</span>汉籍检索（日本）</h3>
+        <p><b>仅桌面版可用。</b>数据源为京都大学人文科学研究所运营的《全國漢籍データベース》，收录日本 76 家机构约 92.5 万条中文古籍记录。</p>
+        <ul>
+          <li><b>检索</b>：按書名 / 著者名 / 刊年 / 出版者 / 子目 / keyword 检索，并可多选<b>所藏机构</b>；主检索条常驻，其余条件收在可折叠的高级筛选里，检索后自动收起。</li>
+          <li><b>结果与详情</b>同屏、可全宽切换：点条目看详情，返回后原选中行保持高亮；详情含四部分类、索书号、册数、子目清单与卷头书影链接，书影可点开原站查看。</li>
+          <li>筛选开关带条件计数徽标，收起时显示一行条件摘要；摘要按提交瞬间的条件回显，避免与当前结果对不上。</li>
+        </ul>
+        <div class="tip"><p><b>注意：</b>原站只提供 http 且不返回 CORS 响应头，网页版无法直连，因此本功能只在桌面版提供，界面会明确说明而不是静默失败。原站按日文 / 繁体字形著录，检索时请用原字形（如 <code>論語</code> 而非 <code>论语</code>）；人名异称不归一（陶潛 与 陶淵明 需分别查）。原站偶发限流，中断时程序会自动重试，并保留已取到的部分结果、标注「不完整」。</p></div>
+      </section>
+
+      <!-- ===== 五、日本国立公文书馆检索 ===== -->
+      <section class="gsec" id="g5">
+        <h3 class="stitle lv0"><span class="sec-no">五、</span>日本国立公文书馆检索及阅读编目系统</h3>
+        <p><b>仅桌面版可用。</b>直连国立公文書館デジタルアーカイブ，检索其<b>内閣文庫</b>旧藏汉籍等数字档案；检索结果中的<b>簿册</b>行使用亮绿色底色，便于与件名·细目区分。</p>
+        <h4 class="stitle lv1">检索与结果</h4>
+        <ul>
+          <li>检索范围（全部 / 题名 / 作成者 / 件名·细目 / 参照代码）+ 关键词；详细检索可组合资料种别、利用限制、保存场所、年代、旧藏等条件。</li>
+          <li>检索结果每行有「阅读」「下载」；簿册行亮绿色底，点行查看详情，可复制引用例。</li>
+          <li>「下载」打开整册 PDF 下载面板，与下载中心共用队列、断点续传与历史记录。</li>
+        </ul>
+        <h4 class="stitle lv1">图像阅读器</h4>
+        <ul>
+          <li>检索结果点「阅读」进入软件内高清阅读器；整部书可切换册，支持翻页、页码跳转、缩略图、适宽/整页、缩放、高清 3000px。</li>
+          <li>左上角返回箭头收起到主界面，顶部<b>灵动岛</b>可随时切回阅读器 / 主页面；只有完全关闭阅读器后灵动岛才隐藏。</li>
+          <li>右上角「在日藏汉籍数据库检索」按书名/著者自动查京都大学《全國漢籍データベース》，以浮窗显示命中条目、馆藏与首条详情，方便核对。</li>
+          <li>「导出本页」导出当前页高清 JPEG；「下载本书」直接打开既有下载面板。</li>
+        </ul>
+        <h4 class="stitle lv1">阅读器内编目</h4>
+        <ul>
+          <li>右侧「编目」表单全部选填，每个字段均为可拉伸、可换行文本框；不弹「已保存」提示。</li>
+          <li>自动按 2025 编目细则置入著者、版本、函册、类目，索书号统一转半角数字，并自动规范「可以通改的异体字表」内的字形。</li>
+          <li>保存与复制前会检查不规范异体字，可选择「全部修正并保存/复制」或「保留原文」。</li>
+          <li>比例尺：默认已知长度 1 cm，点「设置比例尺」在图上量取；「矩形」量框高宽，「直线」量长度，「清除比例尺」恢复未设置状态。测量结果可填入版式。</li>
+          <li>类目右侧「AI 判断」结合《中国古籍总目》与 2025 细则类目表给出类目，可一键置入。</li>
+        </ul>
+        <h4 class="stitle lv1">存疑问题与 AI 阅读</h4>
+        <ul>
+          <li>「存疑」按页记录问题、粘贴截图、跳回原页；提问者可修改；每条问题可一键复制文字+图片到 Word。</li>
+          <li>导出 HTML 带软件 Logo、软件名与每条问题的「复制本问题」按钮，图片内嵌，离线可看。</li>
+          <li>「AI 阅读」可框选局部，选择「文字 + 版式 / 只识别文字 / 只判断版式」；识别文字可复制，版式可一键填入。</li>
+          <li>AI 识别与版式判断仅供复核参考，生僻字、行款与鱼尾仍建议人工核对；精确框高宽以测量工具为准。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 六、下载与下载中心 ===== -->
+      <section class="gsec" id="g6">
+        <h3 class="stitle lv0"><span class="sec-no">六、</span>下载与下载中心</h3>
+        <p><b>仅桌面版可用。</b>覆盖「日本国立公文书馆」的整册下载：单本、批量与下载中心。阅读器顶部也可直接「导出本页」高清 JPEG 或「下载本书」。</p>
+
+        <h4 class="stitle lv1">单本下载：三步</h4>
+        <ol class="steps">
+          <li>在检索结果里点某条目右侧的「<b>下载</b>」；</li>
+          <li>面板先解析「这本书一共有多少册」并给出粗略预估（册数、约多少页 / 多少 MB / 多久）；</li>
+          <li>确认下载位置（可「浏览…」自选文件夹，会记住上次选择）与命名方式，点「开始下载」。</li>
+        </ol>
+
+        <h4 class="stitle lv1">命名方式：三套模板各自独立</h4>
+        <ul>
+          <li><b>目录名 / 每册文件名 / 压缩包名</b>三套模板互不影响，改完会被记住，下次自动带出；</li>
+          <li>可用字段：<code>{书名}</code> <code>{分类}</code> <code>{册次}</code> <code>{册名}</code> <code>{册ID}</code> <code>{主册ID}</code> <code>{总册数}</code> <code>{日期}</code>，点面板上的字段按钮即可插入；</li>
+          <li>支持补零：<code>{册次:03}</code> → <code>001</code>；例：<code>{册次:03}_{册名}</code> → <code>001_古逸叢書叙目.pdf</code>；</li>
+          <li>内置三套预设，也有实时目录树预览；同名文件自动加序号，不会互相覆盖。</li>
+        </ul>
+
+        <h4 class="stitle lv1">超过 50 页的册自动合并</h4>
+        <p>站方一次最多提供 50 页，超过的册会先落成若干分卷；下载完自动<b>合并成一个完整 PDF</b>（不重新压缩，画质与原分卷一致），并核对页数无误后才删除分卷。万一合并失败会保留分卷并写明原因。</p>
+
+        <h4 class="stitle lv1">下载中心</h4>
+        <p>点标题栏右侧的「<b>下载情况</b>」进入下载中心视图：可看当前书名、第几册 / 共几册、实时速度、已下载大小、本册页数与整体进度，并可<b>暂停 / 继续 / 取消 / 打开文件夹</b>。下载在后台进行，切到其他功能查看不影响任务；右上角按钮带进度角标，完成或失败会弹通知与提示音。</p>
+
+        <h4 class="stitle lv1">批量下载</h4>
+        <ol class="steps">
+          <li>点检索条右侧的「<b>批量下载</b>」；</li>
+          <li>粘贴一批条目，每行一条，三种写法都支持：纯数字 ID（<code>591091</code>）、原站链接、<b>索书号</b>（<code>子046-0012</code>，全角也认）；<code>#</code> 开头是注释行，重复条目自动去重；</li>
+          <li>点「读取书目信息」，逐条读出书名与册数供核对；一个索书号命中多条时会出现下拉框供选择；</li>
+          <li>勾选要下的条目 →「加入队列并开始」：下完一本自动开始下一本；队列进度会写入输出目录，中断后可「恢复上次队列」续跑。</li>
+        </ol>
+
+        <h4 class="stitle lv1">失败处理与「零缺册」</h4>
+        <p>某一本或某一册失败时，右下角弹通知并响提示音，下载中心给出四个选择：<b>重试这一本 / 略过继续下一本 / 暂停整批（保留进度）/ 取消整批</b>。整个流程按「先定清单、再下数据」执行：册清单先写盘冻结，逐册下载并核对页数，<b>打包前还要过完整性门禁</b>（册数、序号连续、页数、文件名唯一）。任何一册没下完或页数不符，就不会生成压缩包，而是列出缺哪几册，可「只重试未完成册」补齐。</p>
+
+        <h4 class="stitle lv1">产物与合规</h4>
+        <p>最终每个书目目录里只保留 <b>PDF 与压缩包</b>；下载过程中会留有任务文件供断点续传，完成后自动清理。完成横幅上有「打开所在文件夹」。该馆 robots.txt 对 <code>/contentDownload/*</code> 设为 Disallow，因此本功能只在你逐次点选或逐条提交时发起，默认一次 1 册、册与册之间有间隔；请勿用于无人值守的整库抓取，整库需求请走正式渠道向馆方咨询。</p>
+      </section>
+
+      <!-- ===== 七、编目规范 ===== -->
+      <section class="gsec" id="g7">
+        <h3 class="stitle lv0"><span class="sec-no">七、</span>编目规范</h3>
+        <p>「资料」组下的三项内容：<b>细则查阅</b>、<b>分类表</b>、<b>整理手册</b>。三者都是内嵌页面，页头右上角的「章节树」可随时跳转。</p>
+
+        <h4 class="stitle lv1">细则查阅</h4>
+        <ul>
+          <li>提供 <b>2025.10 修订</b>与 <b>2023.09 修订</b>两版编目工作细则，页头右上角切换版本；两版采用同一套章节树与正文排版。</li>
+          <li>正文为一篇连续文档，支持<b>全文检索</b>：输入关键词后命中处高亮，可上下条定位。</li>
+          <li>章节树浮出按钮固定在页头，滚动阅读时始终可点，选中章节即跳转并自动收起。</li>
+        </ul>
+
+        <h4 class="stitle lv1">分类表</h4>
+        <p>按标准四部分类（经、史、子、集）加类丛部与附新学类组织，共 <b>66 类</b>。每一类给出收录说明与代表古籍举例，可按部筛选，也可直接搜类名、说明或书名；支持繁简通检（输入繁体同样命中）。分类表内容以《编目细则》与整理手册为准。</p>
+
+        <h4 class="stitle lv1">整理手册</h4>
+        <p>内嵌浏览《（修订）全球汉籍合璧工程精华编整理整理手册》PDF 原版，可直接翻页、缩放与打印。</p>
+      </section>
+
+      <!-- ===== 八、编目记录 ===== -->
+      <section class="gsec" id="g8">
+        <h3 class="stitle lv0"><span class="sec-no">八、</span>编目记录</h3>
+        <p>按「全球汉籍合璧工程」编目表格模板著录馆藏汉籍，数据保存在本机（IndexedDB），并可通过 WebDAV 同步备份。首页「在线编目」的本机条数按真实有效记录自动统计（不含已删除墓碑）。</p>
+        <ul>
+          <li><b>著录</b>：14 个字段按模板排列；必填项留空也能先保存，边编边补，界面会提示「还有 N 项带 * 的必填未填」。</li>
+          <li><b>导入</b>：支持一键导入 <code>.xlsx</code> / <code>.csv</code> / <code>.tsv</code> 编目表，表头按模板自动对应（简繁 label 与常见别名都能认），中文 GBK 编码的 CSV 也能读。</li>
+          <li><b>预览与导出</b>：卡片 / 表格（同模板 14 列）/ 文字（按著录格式成文）三种预览随时切换；可导出表格（CSV）或文字（TXT）。</li>
+          <li><b>阅读器直接编目</b>：在内阁文库阅读器右侧编目，保存后立即出现在「在线编目」；支持 2025 细则自动置入、异体字检查、复制行、导出与同步。</li>
+          <li><b>管理</b>：按書名 / 索書號 / 著者 / 類目搜索，可排序、编辑与删除；可随同步功能备份。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 九、快速跳转 ===== -->
+      <section class="gsec" id="g9">
+        <h3 class="stitle lv0"><span class="sec-no">九、</span>快速跳转</h3>
+        <p>把常用站点与检索入口收在一页，以卡片网格排列，点卡片即在新标签页打开目标网站。</p>
+        <ul>
+          <li><b>内置入口</b>：典津、识典古籍、国学大全、日本所藏中文古籍数据库、日本国立公文书馆、古籍觅宝、读秀学术搜索、PaddleOCR、GitHub、DeepSeek 网页版与桌面版下载页。</li>
+          <li><b>读秀</b>需用机构账号登录，可使用 <b>CARSI 烟台大学账号</b>。</li>
+          <li><b>自定义</b>：点右上角「添加标签」，填入名称与网址即可（网址会自动补全 <code>https://</code>）；自定义卡片悬停时出现 ✎（编辑）与 ×（删除）。</li>
+          <li>顶部筛选框可按名称或网址过滤。自定义链接保存在本机浏览器中，刷新、重开都还在。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 十、账号、同步与设置 ===== -->
+      <section class="gsec" id="g10">
+        <h3 class="stitle lv0"><span class="sec-no">十、</span>账号、同步与设置</h3>
+
+        <h4 class="stitle lv1">账号</h4>
+        <ul>
+          <li>桌面版侧栏底部是用户区：未登录显示「登录」，可在软件内完成登录与注册；登录后显示头像与昵称，菜单含个人中心、设置与退出登录。</li>
+          <li>个人中心可更换头像（上传图片并裁剪 / 颜色加文字 / 恢复默认）、修改昵称、查看邮箱。</li>
+          <li>网页版与桌面版共用同一套账号数据（同一浏览器 / 环境中登录一次即可）；未配置云端凭据时会自动进入本地演示模式，不影响其它功能。</li>
+        </ul>
+
+        <h4 class="stitle lv1">同步</h4>
+        <p>在设置窗口的「同步设置」中配置 WebDAV（如坚果云），即可把编目记录等本机数据备份到自己的网盘；侧栏底部的状态灯显示同步状态。凭据只保存在本机。</p>
+
+        <h4 class="stitle lv1">设置窗口</h4>
+        <p>点侧栏用户区菜单中的「<b>设置</b>」打开独立设置窗口，分区包括：个人中心、同步设置、API 管理、外观与快捷键、关于。其中：</p>
+        <ul>
+          <li><b>API 管理</b>：配置 DeepSeek 的 API Key、模型与接口地址，供「AI 复检」与「问问 AI」使用；Key 仅存本机，可一键清除。</li>
+          <li><b>外观与快捷键</b>：查看 / 调整与主题、快捷键相关的偏好。</li>
+          <li><b>关于</b>：查看程序版本、运行环境与窗口尺寸。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 十一、界面、主题与快捷键 ===== -->
+      <section class="gsec" id="g11">
+        <h3 class="stitle lv0"><span class="sec-no">十一、</span>界面、主题与快捷键</h3>
+        <ul>
+          <li><b>简 / 繁切换</b>：标题栏右侧的分段按钮，切换后作用于<b>整个界面</b>（外壳与所有内嵌页面）；查询结果不受字形影响，简繁输入都能命中。</li>
+          <li><b>明暗主题</b>：标题栏右侧的主题按钮，一键在浅色 / 深色间切换，偏好会保存。</li>
+          <li><b>GitHub</b>：标题栏右侧的 GitHub 按钮，可打开项目主页查看源码、更新与问题反馈。</li>
+          <li><b>收起侧栏</b>：标题栏最左侧按钮；收起后左下角出现浮出导航按钮。</li>
+          <li><b>快捷键</b>：<kbd>F11</kbd> 全屏；<kbd>Esc</kbd> 关闭浮层（详细检索、章节树、显示件数下拉、弹窗等）；纪年表格中点击年号即复制。</li>
+          <li><b>托盘</b>（桌面版）：关闭窗口即缩到托盘，下载继续；托盘菜单可显示主窗口、打开下载中心或退出。</li>
+        </ul>
+      </section>
+
+      <!-- ===== 十二、常见问题与反馈 ===== -->
+      <section class="gsec" id="g12">
+        <h3 class="stitle lv0"><span class="sec-no">十二、</span>常见问题与反馈</h3>
+
+        <p class="q">为什么「汉籍检索（日本）」「日本国立公文书馆」在网页版用不了？</p>
+        <p>这两个站点不返回 CORS 响应头（后者部分端点如此），浏览器受同源策略限制无法直接取数。桌面版内置网络桥直连原站，因此这两项检索与下载<b>仅桌面版可用</b>；界面会明确说明限制，不会静默失败。</p>
+
+        <p class="q">检索不到结果怎么办？</p>
+        <p>原站按日文 / 繁体字形著录，请按原字形输入（如 <code>論語</code> 而非 <code>论语</code>）；也可放宽条件：检索范围改为「全部」，取消资料种别、利用限制、作成年与分类限定。</p>
+
+        <p class="q">下载卡住、或某一册失败怎么办？</p>
+        <p>原站偶发限流与连接重置，程序会自动重试；仍失败时在下载中心选「重试 / 略过 / 暂停 / 取消」。下载进度写在输出目录的任务文件里，重开后可继续，已完成的册不会重下。</p>
+
+        <p class="q">下载的文件在哪里？为什么没有生成压缩包？</p>
+        <p>文件默认放在系统「下载」目录下、按你设定的目录名模板建文件夹；下载中心与完成横幅里都有「打开所在文件夹」。只要有<b>任何一册没下完或页数对不上</b>，完整性门禁就会拒绝打包并列出缺册——这是为了避免「缺册却看似完整」，补齐后即可打包。</p>
+
+        <p class="q">关闭窗口后程序去哪了？</p>
+        <p>去右下角托盘了，下载继续跑。点托盘图标即可回来；要真正退出请用托盘菜单的「退出」。</p>
+
+        <p class="q">数据存在哪里？换电脑怎么办？</p>
+        <p>编目记录与偏好存在本机（IndexedDB / 浏览器本地存储）；配置 WebDAV 同步后，编目记录可备份到自己的网盘。清理浏览器数据或更换设备前，请先确认同步已完成。</p>
+
+        <p class="q">更新日志与问题反馈在哪里？</p>
+        <p>历次版本的功能新增、调整与修复记录在「系统」组的「<b>更新日志</b>」中；如需反馈问题或建议，可通过标题栏的 GitHub 按钮进入项目主页提交。本工具为学术参考用途，纪年与馆藏数据来自各公开数据源，使用时请以原始文献与馆方著录为准；AI 生成内容仅供核对参考。</p>
+      </section>
+    </div>
+  </article>
+</main>
+
+<script>
+/* ===== 章节树浮出 + 滚动高亮 + sticky 页头状态（仿细则查阅页交互） ===== */
+(function () {
+  'use strict';
+  var head = document.getElementById('stickyHead');
+  var host = document.querySelector('.ph-actions .float-host');
+  var btn = document.getElementById('guideTreeBtn');
+  var panel = document.getElementById('guideTree');
+  var rows = Array.prototype.slice.call(panel.querySelectorAll('.fp-row'));
+  var sections = Array.prototype.slice.call(document.querySelectorAll('.doc-art section[id]'));
+
+  function setOpen(open) {
+    panel.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    host.classList.toggle('open', open);
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(panel.hidden);
+  });
+  panel.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('click', function (e) {
+    if (!host.contains(e.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !panel.hidden) { setOpen(false); btn.focus(); }
+  });
+
+  function markActive() {
+    var active = null;
+    for (var i = 0; i < sections.length; i++) {
+      if (sections[i].getBoundingClientRect().top <= 120) active = sections[i]; else break;
+    }
+    rows.forEach(function (r) {
+      r.classList.toggle('on', !!active && r.dataset.goto === active.id);
+    });
+    if (head) {
+      var rect = head.getBoundingClientRect();
+      head.classList.toggle('is-stuck', rect.top <= 0.5 && (window.scrollY || window.pageYOffset) > 8);
+    }
+  }
+
+  rows.forEach(function (row) {
+    row.addEventListener('click', function () {
+      var sec = document.getElementById(row.dataset.goto);
+      if (sec) {
+        sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (history.replaceState) { try { history.replaceState(null, '', '#' + row.dataset.goto); } catch (err) {} }
+      }
+      setOpen(false);
+      setTimeout(markActive, 320);
+    });
+  });
+
+  var timer = null;
+  window.addEventListener('scroll', function () {
+    if (timer) return;
+    timer = setTimeout(function () { timer = null; markActive(); }, 90);
+  }, { passive: true });
+
+  /* 深链：guide.html#g7 直接滚到对应章节 */
+  if (location.hash && /^#g\d+$/.test(location.hash)) {
+    var el = document.getElementById(location.hash.slice(1));
+    if (el) setTimeout(function () { el.scrollIntoView({ block: 'start' }); markActive(); }, 80);
+  } else {
+    markActive();
+  }
+})();
+</script>
+<script src="user-state.js"></script>
+<script src="mobile-nav.js"></script>
+<script src="site-nav.js" defer></script>
+</body>
+</html>

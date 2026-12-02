@@ -1,0 +1,2617 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<title>古籍类目查询 — Prof.Cat</title>
+<script>
+/* 桌面版用 iframe 承载本页（dist/pages/kanseki.html）：检测到被嵌入时，
+   隐藏与外壳重复的站点顶栏（网页版 standalone 打开时保留）。 */
+(function () {
+  try {
+    if (window.self !== window.top) {
+      document.documentElement.classList.add('is-embed');
+    }
+  } catch (e) {
+    document.documentElement.classList.add('is-embed');
+  }
+})();
+</script>
+<style>
+/* ============================================================
+   V9.0 古籍类目查询
+   以下变量块 / 基础样式 / header / 移动端抽屉 均「原样复制」自
+   catalog.html（编目规范），以保证全站风格一致，勿改。
+   ============================================================ */
+:root{--color-bg:#fafafa;--color-bg-alt:#f5f5f5;--color-surface:#fff;--color-surface-hover:#f5f5f5;--color-primary:#171717;--color-primary-light:#404040;--color-accent:#171717;--color-accent-light:#404040;--color-text:#0a0a0a;--color-text-secondary:#525252;--color-text-muted:#737373;--color-border:#e5e5e5;--color-border-light:#eee;--color-divider:#f0f0f0;--color-highlight:#f5f5f5;--color-highlight-text:#0a0a0a;--color-table-header:#171717;--color-table-header-text:#fafafa;--color-shadow:rgba(0,0,0,.05);--color-shadow-lg:rgba(0,0,0,.09);--font-display:'Noto Serif SC','SimSun','STSong',serif;--font-body:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;--transition-fast:150ms cubic-bezier(.16,1,.3,1);--ease-spring:cubic-bezier(.16,1,.3,1);--radius-sm:6px;--radius-md:8px;--radius-lg:10px;--radius-xl:12px;--shadow-sm:0 1px 2px var(--color-shadow);--shadow-md:0 2px 8px -2px var(--color-shadow),0 1px 3px rgba(0,0,0,.04);--shadow-lg:0 8px 30px -6px var(--color-shadow-lg),0 2px 8px rgba(0,0,0,.04)}
+[data-theme="dark"]{--color-bg:#0a0a0a;--color-bg-alt:#141414;--color-surface:#171717;--color-surface-hover:#262626;--color-primary:#e5e5e5;--color-primary-light:#fafafa;--color-accent:#fafafa;--color-text:#fafafa;--color-text-secondary:#d4d4d4;--color-text-muted:#a3a3a3;--color-border:rgba(255,255,255,.1);--color-border-light:rgba(255,255,255,.07);--color-divider:rgba(255,255,255,.07);--color-highlight:#262626;--color-highlight-text:#fafafa;--color-table-header:#0a0a0a;--color-table-header-text:#e5e5e5}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-body);font-size:.9375rem;line-height:1.65;color:var(--color-text);background:var(--color-bg);min-height:100dvh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;transition:background-color .3s ease,color .3s ease}
+::-webkit-scrollbar{width:7px;height:7px}::-webkit-scrollbar-thumb{background:var(--color-text-muted);border-radius:4px}
+:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+
+/* ===== Header (四页一致) ===== */
+.app-header{background:color-mix(in srgb,var(--color-bg) 80%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--color-text);padding:.8rem 0;position:sticky;top:0;z-index:100;border-bottom:1px solid var(--color-border-light);animation:hdrIn .5s var(--ease-spring)}
+@keyframes hdrIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.header-inner{max-width:1400px;margin:0 auto;padding:0 1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.header-brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;flex-shrink:0}
+.header-brand .bi{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--color-primary);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:1rem;color:var(--color-bg);font-weight:700}
+.header-brand h1{font-family:var(--font-display);font-size:1.1rem;color:var(--color-text);white-space:nowrap}
+.header-nav{display:flex;gap:.25rem;flex-shrink:0}
+.header-nav a{color:var(--color-text-muted);text-decoration:none;font-size:.85rem;font-weight:500;padding:.35rem .75rem;border-radius:var(--radius-sm);transition:all var(--transition-fast);white-space:nowrap}
+.header-nav a:hover{color:var(--color-text);background:var(--color-surface-hover)}
+.header-nav a.active{color:var(--color-text);background:var(--color-bg-alt);font-weight:600}
+.header-actions{margin-left:auto;display:flex;gap:.5rem}
+.btn-icon{width:34px;height:34px;border-radius:var(--radius-md);border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--transition-fast);font-size:1rem}
+.btn-icon:hover{background:var(--color-surface-hover);color:var(--color-text)}
+
+/* ===== 导航下拉菜单 (说明文档) ===== */
+.nav-dropdown{position:relative;flex-shrink:0}
+.nav-dropdown-btn{display:inline-flex;align-items:center;gap:.1rem;color:var(--color-text-muted);font-size:.85rem;font-weight:500;font-family:var(--font-body);padding:.35rem .75rem;border-radius:var(--radius-sm);transition:all var(--transition-fast);white-space:nowrap;border:none;background:none;cursor:pointer}
+.nav-dropdown-btn:hover{color:var(--color-text);background:var(--color-surface-hover)}
+.nav-dropdown-btn.active{color:var(--color-text);background:var(--color-bg-alt);font-weight:600}
+.nav-dropdown-btn svg{transition:transform var(--transition-fast)}
+.nav-dropdown:hover .nav-dropdown-btn svg,.nav-dropdown:focus-within .nav-dropdown-btn svg{transform:rotate(180deg)}
+.nav-dropdown-menu{position:absolute;top:100%;left:0;margin-top:6px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);min-width:132px;padding:.3rem;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s var(--ease-spring),visibility .18s var(--ease-spring),transform .18s var(--ease-spring);z-index:210}
+.nav-dropdown:hover .nav-dropdown-menu,.nav-dropdown:focus-within .nav-dropdown-menu{opacity:1;visibility:visible;transform:translateY(0)}
+.nav-dropdown-menu a{display:block;padding:.45rem .75rem;border-radius:var(--radius-sm);color:var(--color-text-secondary);font-size:.85rem;text-decoration:none;transition:all var(--transition-fast);white-space:nowrap}
+.nav-dropdown-menu a:hover{background:var(--color-surface-hover);color:var(--color-text)}
+/* 用户菜单（登录下拉，右对齐） */
+.user-dropdown{position:relative}
+.user-btn{display:inline-flex;align-items:center}
+.user-login-link{color:inherit;text-decoration:none}
+.user-menu{right:0;left:auto;min-width:120px}
+.user-menu-settings{border-top:1px solid var(--color-border);margin-top:.25rem;padding-top:.5rem !important;border-radius:0 0 var(--radius-sm) var(--radius-sm) !important}
+.nav-dropdown-menu a.active{color:var(--color-text);font-weight:600;background:var(--color-bg-alt)}
+
+/* ===== V8.2 移动端适配 ===== */
+.m-hamburger {
+  display: none; width: 40px; height: 40px; flex-shrink: 0;
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); cursor: pointer;
+  align-items: center; justify-content: center; color: var(--color-text);
+}
+.drawer-overlay {
+  display: none; position: fixed; inset: 0; z-index: 900;
+  background: rgba(0,0,0,0.45); opacity: 0; visibility: hidden;
+  transition: opacity var(--transition-md), visibility var(--transition-md);
+}
+.drawer-overlay.open { opacity: 1; visibility: visible; }
+.drawer {
+  display: none; position: fixed; top: 0; right: 0; bottom: 0; z-index: 950;
+  width: min(78vw, 320px); background: var(--color-surface);
+  border-left: 1px solid var(--color-border); box-shadow: var(--shadow-lg);
+  transform: translateX(105%); transition: transform var(--transition-md);
+  overflow-y: auto; padding: 1rem 0.9rem 2rem; flex-direction: column;
+}
+.drawer.open { transform: translateX(0); }
+.drawer-brand { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.4rem 1rem; border-bottom: 1px solid var(--color-border); margin-bottom: 0.8rem; }
+.drawer-brand .brand-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-bg); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.95rem; }
+.drawer-brand h2 { font-size: 0.92rem; font-weight: 600; margin: 0; }
+.drawer-nav { display: flex; flex-direction: column; gap: 0.1rem; }
+.drawer-nav-group { font-size: 0.72rem; color: var(--color-text-muted); padding: 0.8rem 0.4rem 0.3rem; letter-spacing: 0.03em; }
+.drawer-link { display: flex; align-items: center; gap: 0.55rem; padding: 0.65rem 0.6rem; border-radius: var(--radius-md); font-size: 0.92rem; color: var(--color-text); text-decoration: none; transition: all var(--transition-fast); }
+.drawer-link:hover { background: var(--color-surface-hover); }
+.drawer-link.active { background: var(--color-bg-alt); font-weight: 600; }
+.drawer-user { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--color-border); }
+@media (max-width: 768px) {
+  .m-hamburger { display: inline-flex; }
+  .drawer-overlay, .drawer { display: block; }
+  .header-inner .header-nav { display: none !important; }
+  .header-actions { display: none !important; }
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+
+/* ============================================================
+   页面专属（V9.0 新增；不引入新配色，仅用既有变量 + 判定三态色标）
+   ============================================================ */
+/* 补齐 catalog.html 中未定义、却被抽屉样式引用的 --transition-md（仅本页） */
+:root{--transition-md:200ms cubic-bezier(.16,1,.3,1)}
+/* 判定三态色标：完全相同=绿 / 可对应=黄 / 无对应=橙（与类目查找表一致） */
+:root{--ks-same-bg:#E2EFDA;--ks-same-fg:#375623;--ks-same-bd:#C6E0B4;--ks-ok-bg:#FFF2CC;--ks-ok-fg:#7F6000;--ks-ok-bd:#EFDFA8;--ks-none-bg:#FCE4D6;--ks-none-fg:#833C0C;--ks-none-bd:#F2C6AC}
+[data-theme="dark"]{--ks-same-bg:#1d2a1c;--ks-same-fg:#a9d18e;--ks-same-bd:#33472f;--ks-ok-bg:#2d2916;--ks-ok-fg:#e8d48b;--ks-ok-bd:#4a4326;--ks-none-bg:#2e2019;--ks-none-fg:#e5a978;--ks-none-bd:#4d362a}
+
+@keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ksSpin{to{transform:rotate(360deg)}}
+
+.ks-main{max-width:1400px;margin:0 auto;padding:1.25rem 1.5rem 2.5rem;width:100%;flex:1;display:flex;flex-direction:column;gap:1rem;animation:pageIn .45s var(--ease-spring) .08s backwards}
+
+/* ---------- 加载态 ---------- */
+.ks-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;min-height:52vh;color:var(--color-text-secondary);font-size:.92rem;text-align:center}
+.ks-loading[hidden]{display:none}
+.ks-spinner{width:34px;height:34px;border:3px solid var(--color-border);border-top-color:var(--color-primary);border-radius:50%;animation:ksSpin .9s linear infinite}
+.ks-app[hidden]{display:none}
+
+/* ---------- 页头 ---------- */
+.ks-head h2{font-family:var(--font-display);font-size:1.18rem;font-weight:700;color:var(--color-text)}
+.ks-head p{font-size:.8rem;color:var(--color-text-muted);margin-top:.18rem}
+
+/* ---------- 卡片 / 工具栏 ---------- */
+.ks-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);box-shadow:var(--shadow-sm);overflow:hidden}
+.ks-toolbar{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.85rem 1.1rem;border-bottom:1px solid var(--color-divider)}
+.ks-search{flex:1 1 280px;min-width:190px;padding:.5rem .8rem;border:1px solid var(--color-border);border-radius:var(--radius-md);font-family:var(--font-body);font-size:.86rem;background:var(--color-bg-alt);color:var(--color-text);transition:all var(--transition-fast)}
+.ks-search:focus{outline:none;border-color:var(--color-primary);background:var(--color-surface)}
+.ks-btn{padding:.5rem .9rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font-family:var(--font-body);font-size:.82rem;cursor:pointer;transition:all var(--transition-fast);white-space:nowrap}
+.ks-btn:hover{background:var(--color-surface-hover);border-color:var(--color-primary)}
+.ks-btn.primary{background:var(--color-primary);color:var(--color-bg);border-color:var(--color-primary);font-weight:600}
+.ks-btn.primary:hover{background:var(--color-primary-light);border-color:var(--color-primary-light)}
+.ks-lang{display:inline-flex;border:1px solid var(--color-border);border-radius:var(--radius-md);overflow:hidden;background:var(--color-surface)}
+.ks-lang button{padding:.5rem .85rem;border:none;background:transparent;color:var(--color-text-secondary);font-family:var(--font-body);font-size:.82rem;cursor:pointer;transition:all var(--transition-fast)}
+.ks-lang button+button{border-left:1px solid var(--color-border)}
+.ks-lang button:hover{background:var(--color-surface-hover);color:var(--color-text)}
+.ks-lang button.active{background:var(--color-primary);color:var(--color-bg);font-weight:600}
+
+/* ---------- 筛选器 ---------- */
+.ks-filters{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;padding:.7rem 1.1rem;border-bottom:1px solid var(--color-divider);background:var(--color-bg-alt)}
+.ks-flabel{font-size:.78rem;color:var(--color-text-muted);font-weight:600}
+.ks-sel{padding:.42rem .6rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface);color:var(--color-text);font-family:var(--font-body);font-size:.8rem;cursor:pointer;max-width:190px}
+.ks-sel:focus{outline:none;border-color:var(--color-primary)}
+
+/* ---------- 统计 / 提示 ---------- */
+.ks-stats{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.6rem 1.1rem;font-size:.82rem;color:var(--color-text-secondary);border-bottom:1px solid var(--color-divider)}
+.ks-badge{padding:.08rem .55rem;border-radius:999px;background:var(--color-bg-alt);border:1px solid var(--color-border);font-size:.74rem;color:var(--color-text-secondary)}
+.ks-badge[hidden]{display:none}
+.ks-time{margin-left:auto;font-size:.74rem;color:var(--color-text-muted);font-family:ui-monospace,'SF Mono','Cascadia Mono',monospace}
+.ks-hint{display:none;padding:.55rem 1.1rem;font-size:.8rem;color:var(--color-text-secondary);background:var(--color-bg-alt);border-bottom:1px solid var(--color-divider)}
+.ks-hint.show{display:block}
+
+/* ---------- 结果表 ---------- */
+.ks-tablewrap{overflow-x:auto}
+.ks-tbl{width:100%;border-collapse:collapse;font-size:.84rem}
+.ks-tbl th{background:var(--color-surface);color:var(--color-text-secondary);padding:.5rem .55rem;text-align:left;font-weight:600;font-size:.75rem;white-space:nowrap;border-bottom:1px solid var(--color-border);position:sticky;top:0;z-index:5}
+.ks-tbl td{padding:.42rem .55rem;border-bottom:1px solid var(--color-divider);vertical-align:top;line-height:1.6}
+.ks-tbl tbody tr:hover td{background:var(--color-surface-hover)}
+.ks-seq{font-family:ui-monospace,'SF Mono','Cascadia Mono',monospace;color:var(--color-text-muted);font-size:.78rem;text-align:right}
+/* 部/類/屬 与合璧列不折行（否则单字竖排） */
+.ks-tbl td:nth-child(2),.ks-tbl td:nth-child(3),.ks-tbl td:nth-child(4),.ks-tbl td:nth-child(8),.ks-tbl td:nth-child(9){white-space:nowrap}
+.c-book{min-width:210px}
+.c-author{white-space:nowrap}
+.c-path{white-space:nowrap;color:var(--color-text-secondary);font-size:.8rem}
+.ks-dash{color:var(--color-text-muted)}
+.vd{display:inline-block;padding:.08rem .5rem;border-radius:var(--radius-sm);font-size:.76rem;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.vd-same{background:var(--ks-same-bg);color:var(--ks-same-fg);border-color:var(--ks-same-bd)}
+.vd-ok{background:var(--ks-ok-bg);color:var(--ks-ok-fg);border-color:var(--ks-ok-bd)}
+.vd-none{background:var(--ks-none-bg);color:var(--ks-none-fg);border-color:var(--ks-none-bd)}
+
+/* ---------- 空态 / 分页 / 提示 ---------- */
+.ks-empty{padding:2.6rem 1rem;text-align:center;color:var(--color-text-muted);font-size:.86rem}
+.ks-empty[hidden]{display:none}
+.ks-pager{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;padding:.7rem 1.1rem;font-size:.82rem;color:var(--color-text-secondary);border-top:1px solid var(--color-divider)}
+.ks-pgbtn{min-width:34px;padding:.35rem .55rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text);font-family:var(--font-body);font-size:.8rem;cursor:pointer;transition:all var(--transition-fast)}
+.ks-pgbtn:hover:not(:disabled){background:var(--color-surface-hover);border-color:var(--color-primary)}
+.ks-pgbtn:disabled{opacity:.4;cursor:default}
+.ks-range{margin-left:auto;font-size:.76rem;color:var(--color-text-muted)}
+.ks-tips{padding:.6rem 1.1rem;border-top:1px solid var(--color-divider);font-size:.75rem;color:var(--color-text-muted);line-height:1.85}
+
+@media(max-width:820px){
+  .ks-main{padding:1rem .9rem 2rem}
+  .ks-toolbar,.ks-filters,.ks-stats,.ks-pager,.ks-tips,.ks-hint{padding-left:.8rem;padding-right:.8rem}
+  .ks-search{flex:1 1 100%}
+  .ks-sel{max-width:100%}
+  .c-book{min-width:160px}
+}
+
+/* ============================================================
+   AI 复检（V9.2）
+   ⚠️ 凡用 display:flex 的容器，必须显式补 [hidden]{display:none}——
+      否则会压过浏览器对 [hidden] 自带的 display:none（项目文档记载过的同一陷阱）。
+   ============================================================ */
+/* 表格行选中态（AI 单条复检的目标） */
+.ks-tbl tbody tr{cursor:pointer}
+.ks-tbl tbody tr:hover{background:var(--color-surface-hover)}
+.ks-tbl tbody tr.sel{background:var(--color-highlight)}
+.ks-tbl tbody tr.sel td:first-child{font-weight:700}
+
+/* 结果区：紧贴搜索栏下方 */
+.ks-aio{display:flex;flex-direction:column;border-bottom:1px solid var(--color-divider);background:var(--color-bg-alt)}
+.ks-aio[hidden]{display:none !important}
+.ks-aio-head{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.6rem 1.1rem;border-bottom:1px solid var(--color-divider)}
+.ks-aio-title{font-weight:600;font-size:.88rem;color:var(--color-text)}
+.ks-aio-spacer{flex:1 1 auto}
+.ks-aio-body{padding:.7rem 1.1rem;font-size:.85rem;line-height:1.8;color:var(--color-text);white-space:pre-wrap;word-break:break-word;max-height:34vh;overflow:auto}
+.ks-aio-warn{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 1.1rem .7rem;padding:.55rem .75rem;border:1px solid #e0b400;border-radius:var(--radius-md);background:#FFF4CC;color:#6b4e00;font-size:.82rem;line-height:1.7}
+[data-theme="dark"] .ks-aio-warn{background:#3a2f10;color:#f0d998;border-color:#6b5518}
+.ks-aio-warn[hidden]{display:none !important}
+/* 检索历史（V9.3.1） */
+.ks-hist-wrap{position:relative;display:inline-flex}
+.ks-hist-n{display:inline-block;margin-left:.3rem;padding:0 .3rem;border-radius:999px;
+  background:var(--color-bg-alt);border:1px solid var(--color-border);
+  font-size:.68rem;color:var(--color-text-muted);line-height:1.5}
+.ks-hist{position:absolute;top:calc(100% + 6px);left:0;z-index:70;width:min(340px,80vw);
+  background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-md);
+  box-shadow:var(--shadow-lg);padding:.4rem;animation:ksAiIn .14s ease}
+.ks-hist[hidden]{display:none !important}
+.ks-hist-head{display:flex;align-items:center;justify-content:space-between;
+  padding:.25rem .45rem .35rem;font-size:.74rem;color:var(--color-text-muted);
+  border-bottom:1px solid var(--color-divider)}
+.ks-hist-clear{border:none;background:none;color:var(--color-text-muted);cursor:pointer;
+  font-family:var(--font-body);font-size:.74rem;padding:.1rem .3rem;border-radius:4px}
+.ks-hist-clear:hover{background:var(--color-surface-hover);color:var(--color-text)}
+.ks-hist-list{list-style:none;margin:0;padding:.15rem 0 0;max-height:260px;overflow:auto}
+.ks-hist-list li{display:flex;align-items:center;gap:.3rem}
+.ks-hist-item{flex:1 1 auto;text-align:left;border:none;background:none;cursor:pointer;
+  font-family:var(--font-body);font-size:.82rem;color:var(--color-text);
+  padding:.35rem .45rem;border-radius:var(--radius-sm);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.ks-hist-item:hover{background:var(--color-surface-hover)}
+.ks-hist-del{border:none;background:none;color:var(--color-text-muted);cursor:pointer;
+  font-size:.95rem;line-height:1;padding:.15rem .35rem;border-radius:4px}
+.ks-hist-del:hover{background:var(--color-surface-hover);color:#c0392b}
+.ks-hist-empty{font-size:.78rem;color:var(--color-text-muted);padding:.6rem .45rem}
+    /* V10.2：检索框包一层，历史浮层挂在它下面（点击检索框即显示，不再用「历史」按钮） */
+    .ks-search-wrap{position:relative;flex:1 1 280px;min-width:190px;display:flex}
+    .ks-search-wrap .ks-search{flex:1 1 auto;width:100%;min-width:0}
+    /* V10.2：批量查询面板 */
+    .ks-batch{margin:.7rem 1.1rem 0;padding:.85rem 1rem;border:1px solid var(--color-border);
+      border-radius:var(--radius-md);background:var(--color-surface);box-shadow:var(--shadow-sm)}
+    .ks-batch[hidden]{display:none !important}
+    .ks-batch-head{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.55rem}
+    .ks-batch-title{font-size:.9rem;font-weight:600;color:var(--color-text)}
+    .ks-batch-hint{font-size:.74rem;color:var(--color-text-muted)}
+    .ks-batch-spacer{flex:1 1 auto}
+    .ks-batch-input{width:100%;min-height:86px;resize:vertical;font-family:var(--font-mono,var(--font-body));
+      font-size:.82rem;line-height:1.6;padding:.5rem .7rem;border:1px solid var(--color-border);
+      border-radius:var(--radius-md);background:var(--color-bg-alt);color:var(--color-text)}
+    .ks-batch-input:focus{outline:none;border-color:var(--color-primary);background:var(--color-surface)}
+    .ks-batch-actions{display:flex;align-items:center;gap:.5rem;margin:.55rem 0 .2rem}
+    .ks-batch-status{font-size:.76rem;color:var(--color-text-muted)}
+    .ks-batch-body{margin-top:.5rem;max-height:340px;overflow:auto}
+    .ks-batch-table{width:100%;border-collapse:collapse;font-size:.8rem}
+    .ks-batch-table th,.ks-batch-table td{border-bottom:1px solid var(--color-divider);
+      padding:.32rem .45rem;text-align:left;vertical-align:top}
+    .ks-batch-table th{position:sticky;top:0;background:var(--color-surface);font-weight:600;
+      color:var(--color-text-secondary);white-space:nowrap}
+    .ks-batch-table td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+    .ks-batch-q{font-weight:600}
+    .ks-batch-zero{color:#c0392b}
+    .ks-batch-sample{color:var(--color-text-muted)}
+/* 联网查证状态行（V9.3） */
+.ks-aio-src{padding:.45rem 1.1rem;border-bottom:1px solid var(--color-divider);
+  font-size:.75rem;color:var(--color-text-secondary);line-height:1.7;word-break:break-all}
+.ks-aio-src[hidden]{display:none !important}
+.ks-aio-src a{color:var(--color-primary);text-decoration:none;margin-right:.2rem}
+.ks-aio-src a:hover{text-decoration:underline}
+/* v1.14 多 API：AI 结果区 / AI 弹窗的「选用 AI」下拉（沿用 ks- 风格） */
+/* 用 .ks-sel.ks-*-pick 提高优先级：v3 的 .ks-sel 会覆盖后声明的 max-width */
+.ks-sel.ks-aio-pick{max-width:276px;font-size:.76rem;padding:.3rem .5rem}
+.ks-sel.ks-ai-pick{max-width:252px;font-size:.78rem;padding:.36rem .55rem}
+.ks-sel.ks-aio-pick:disabled,.ks-sel.ks-ai-pick:disabled{opacity:.55;cursor:not-allowed}
+.ks-aio-cfg{max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:.74rem;color:var(--color-text-muted)}
+/* 网页版自带轻提示（V9.3）：不在 APP 外壳里时，导出后用右下角小条提示 */
+.ks-ltoast{position:fixed;right:20px;bottom:20px;z-index:900;max-width:min(420px,80vw);
+  background:#1f2329;color:#fff;padding:.6rem .9rem;border-radius:8px;font-size:.82rem;
+  line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;pointer-events:none}
+.ks-ltoast.show{opacity:1;transform:none}
+.ks-ltoast.err{background:#7a1a22}
+.ks-aio-fb{display:flex;flex-direction:column;gap:.5rem;margin:0 1.1rem .8rem;padding:.7rem;border:1px dashed var(--color-border);border-radius:var(--radius-md)}
+.ks-aio-fb[hidden]{display:none !important}
+/* 判定徽标 */
+.ks-vd{display:inline-block;padding:.12rem .5rem;border-radius:999px;font-size:.74rem;font-weight:600;border:1px solid transparent}
+.ks-vd-keep{background:#E2EFDA;color:#1e4620;border-color:#b7d7a8}
+.ks-vd-overturn{background:#F8D7DA;color:#7a1a22;border-color:#f0a9b1}
+.ks-vd-doubt{background:#FFF2CC;color:#6b4e00;border-color:#e0c675}
+[data-theme="dark"] .ks-vd-keep{background:#1e3320;color:#b7d7a8;border-color:#2f4f33}
+[data-theme="dark"] .ks-vd-overturn{background:#3a1c20;color:#f0a9b1;border-color:#5c2a31}
+[data-theme="dark"] .ks-vd-doubt{background:#3a2f10;color:#e0c675;border-color:#5c4a18}
+/* 推翻时的加粗标红（用户要求） */
+.ks-overturn{color:#c0392b;font-weight:700}
+[data-theme="dark"] .ks-overturn{color:#ff8a80}
+.ks-aio-body b,.ks-aio-body strong{font-weight:700}
+.ks-aio-body .ks-md-h{display:block;font-weight:700;margin:.45rem 0 .15rem}
+.ks-aio-body .ks-md-li{display:block;padding-left:.9rem}
+
+/* 弹窗（长按「AI 复检」打开） */
+.ks-aiov{position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:1rem}
+.ks-aiov[hidden]{display:none !important}
+.ks-aimodal{width:min(760px,96vw);max-height:88vh;display:flex;flex-direction:column;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:ksAiIn .18s var(--ease-spring)}
+@keyframes ksAiIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.ks-aihead{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding:.7rem 1rem;border-bottom:1px solid var(--color-divider)}
+.ks-ait{font-weight:600;font-size:.95rem}
+.ks-ais{font-size:.76rem;color:var(--color-text-muted)}
+.ks-aisp{flex:1 1 auto}
+.ks-aitabs{display:flex;gap:.4rem;padding:.6rem 1rem 0}
+.ks-aitab{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text-secondary);border-radius:var(--radius-sm);padding:.32rem .8rem;font-size:.82rem;cursor:pointer;font-family:var(--font-body)}
+.ks-aitab.active{background:var(--color-primary);color:var(--color-bg);border-color:var(--color-primary);font-weight:600}
+.ks-aipane{display:flex;flex-direction:column;gap:.5rem;padding:.7rem 1rem}
+.ks-aipane[hidden]{display:none !important}
+.ks-airow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ks-ailabel{font-size:.8rem;color:var(--color-text-secondary);white-space:nowrap}
+.ks-aibody{flex:1 1 auto;overflow:auto;padding:.6rem 1rem;display:flex;flex-direction:column;gap:.6rem;min-height:120px}
+.ks-aibody:empty{display:none}
+.ks-aifoot{display:flex;align-items:center;gap:.5rem;padding:.55rem 1rem;border-top:1px solid var(--color-divider);flex-wrap:wrap}
+.ks-aicfg{margin-right:auto;font-size:.75rem;color:var(--color-text-muted)}
+.ks-ai-msg{border:1px solid var(--color-border);border-radius:var(--radius-md);padding:.6rem .8rem;font-size:.83rem;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.ks-ai-msg.user{background:var(--color-bg-alt);color:var(--color-text-secondary)}
+.ks-ai-msg.ai{background:var(--color-surface);color:var(--color-text)}
+.ks-ai-msg.err{border-color:#d9a800;background:#FFF2CC;color:#5c4600}
+[data-theme="dark"] .ks-ai-msg.err{background:#3a2f10;color:#f0d998;border-color:#6b5518}
+.ks-ai-msg .ks-ai-meta{display:block;font-size:.72rem;color:var(--color-text-muted);margin-bottom:.3rem;font-weight:500}
+.ks-ai-textarea{width:100%;min-height:52px;resize:vertical;padding:.5rem .65rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);color:var(--color-text);font-family:var(--font-body);font-size:.83rem;line-height:1.6}
+.ks-ai-textarea:focus{outline:none;border-color:var(--color-primary)}
+.ks-ai-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.ks-ai-cost{margin-left:auto;font-size:.75rem;color:var(--color-text-muted)}
+.ks-ai-busy{display:inline-block;width:.72rem;height:.72rem;border-radius:50%;border:2px solid var(--color-border);border-top-color:var(--color-primary);animation:ksAiSpin .8s linear infinite;vertical-align:-1px;margin-right:.3rem}
+@keyframes ksAiSpin{to{transform:rotate(360deg)}}
+.ks-btn[disabled]{opacity:.5;cursor:not-allowed}
+.ks-btn-tiny{padding:.28rem .62rem;font-size:.76rem}
+@media (max-width:768px){
+  .ks-aio-head,.ks-aio-body,.ks-aihead,.ks-aipane,.ks-aibody,.ks-aifoot{padding-left:.8rem;padding-right:.8rem}
+  .ks-aio-warn,.ks-aio-fb{margin-left:.8rem;margin-right:.8rem}
+  .ks-aio-body{max-height:none}
+}
+
+/* ============================================================
+   v3 版式 —— 古籍类目查询（kanseki 视图）
+   依据 设计原型\桌面版-v3.html：灰底白卡 / 圆角 24·18 / 字阶 20·13.5·12.5·11.5
+   —— 判定三态色标保留（完全相同=绿 / 可对应=黄 / 无对应=橙）
+   ============================================================ */
+:root{
+  --v3-bg-page:#F2F3F5; --v3-card:#FFFFFF; --v3-fill:#F2F3F5; --v3-hover:#F7F8F9; --v3-badge:#EDEEF0;
+  --v3-t1:#171A1F; --v3-t2:#5F6672; --v3-t3:#8F959E; --v3-t4:#C2C6CC; --v3-divider:#F0F1F3;
+  --v3-r-card:24px; --v3-r-mid:18px; --v3-r-pill:999px;
+  --v3-shadow-card:0 6px 20px rgba(0,0,0,.06);
+  --v3-shadow-float:0 20px 50px rgba(0,0,0,.18);
+}
+[data-theme="dark"]{
+  --v3-bg-page:#0A0A0A; --v3-card:#171717; --v3-fill:#1F1F1F; --v3-hover:#262626; --v3-badge:#262626;
+  --v3-t1:#FAFAFA; --v3-t2:#D4D4D4; --v3-t3:#A3A3A3; --v3-t4:#737373; --v3-divider:rgba(255,255,255,.08);
+  --v3-shadow-card:0 6px 20px rgba(0,0,0,.5);
+  --v3-shadow-float:0 20px 50px rgba(0,0,0,.65);
+}
+body{ background:var(--v3-bg-page); }
+
+/* ---- 桌面内嵌：站点顶栏完全不出现（网页版保留） ---- */
+html.is-embed .app-header{ display:none !important; }
+
+/* ---- 网页版精简顶栏：仅品牌 + 简繁（导航/登录/主题已移除） ---- */
+.app-header{ background:var(--v3-card); border-bottom:1px solid var(--v3-divider); padding:0; backdrop-filter:none; -webkit-backdrop-filter:none; animation:none; }
+.header-inner{ max-width:none; padding:0 28px; height:56px; display:flex; align-items:center; gap:12px; flex-wrap:nowrap; }
+.header-brand{ display:flex; align-items:center; gap:10px; flex-shrink:0; text-decoration:none; color:inherit; }
+.header-brand .bi{ width:28px; height:28px; border-radius:8px; background:transparent; }
+.header-brand h1{ font-family:var(--font-body); font-size:13.5px; font-weight:600; color:var(--v3-t1); letter-spacing:-.01em; margin:0; }
+.web-topbar-sep{ width:1px; height:16px; background:var(--v3-divider); flex:0 0 1px; }
+.web-topbar-page{ font-size:12px; color:var(--v3-t3); white-space:nowrap; }
+.header-inner .ks-lang{ margin-left:auto; display:inline-flex; align-items:center; gap:0; padding:3px; border:0; border-radius:var(--v3-r-pill); background:var(--v3-badge); overflow:visible; }
+.header-inner .ks-lang button{ border:0; background:none; color:var(--v3-t2); border-radius:var(--v3-r-pill); font-family:var(--font-body); font-size:11.5px; font-weight:500; padding:4px 11px; line-height:1.2; cursor:pointer; }
+.header-inner .ks-lang button.active{ background:var(--v3-card); color:var(--v3-t1); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+
+/* ---- 页头（v3 phead） ---- */
+.ks-main{ max-width:1400px; padding:0 28px 24px; gap:16px; animation:none; }
+.page-head{ display:flex; align-items:flex-start; gap:16px; padding:24px 2px 18px; margin:0; flex-wrap:wrap; }
+.page-head .ph-text{ flex:1 1 320px; min-width:0; }
+.page-head h2{ font-size:20px; font-weight:700; color:var(--v3-t1); margin:0 0 4px; line-height:1.35; letter-spacing:-.01em; font-family:var(--font-display); }
+.page-head p{ font-size:12px; color:var(--v3-t3); line-height:1.7; max-width:880px; margin:0; }
+.page-head .ph-actions{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end; flex:0 0 auto; }
+
+/* ---- v3 按钮 / 选择器 ---- */
+.ks-btn{
+  height:36px; padding:0 16px; border:0; border-radius:var(--v3-r-pill);
+  background:var(--v3-badge); color:var(--v3-t1); font-family:var(--font-body);
+  font-size:13.5px; font-weight:500; cursor:pointer; white-space:nowrap;
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  transition:background .18s var(--ease-spring);
+}
+.ks-btn:hover{ background:#E2E4E8; border:0; }
+.ks-btn.primary{ background:var(--v3-t1); color:var(--v3-bg-page); font-weight:600; }
+.ks-btn.primary:hover{ background:var(--v3-t2); border:0; }
+.ks-btn-tiny{ height:28px; padding:0 11px; font-size:11.5px; font-weight:500; }
+[data-theme="dark"] .ks-btn{ background:var(--v3-badge); color:var(--v3-t1); }
+[data-theme="dark"] .ks-btn:hover{ background:#33363C; }
+[data-theme="dark"] .ks-btn.primary{ background:var(--v3-t1); color:#0A0A0A; }
+.ks-sel{
+  height:32px; padding:0 12px; border:0; border-radius:var(--v3-r-pill);
+  background:var(--v3-fill); color:var(--v3-t2); font-family:var(--font-body);
+  font-size:12px; cursor:pointer; max-width:200px;
+}
+.ks-sel:focus{ outline:none; box-shadow:0 0 0 2px var(--v3-t4); }
+[data-theme="dark"] .ks-sel{ background:#1F1F1F; color:var(--v3-t2); }
+
+/* ---- 检索行（v3 searchrow） ---- */
+.ks-searchrow{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:var(--v3-card); border-radius:var(--v3-r-card);
+  box-shadow:var(--v3-shadow-card); padding:14px 16px;
+  margin-bottom:16px; /* V2a：与下方结果白卡留一小段缝隙 */
+}
+.ks-field{
+  position:relative; display:flex; align-items:center; gap:9px;
+  height:40px; flex:1 1 300px; min-width:0; padding:0 14px;
+  background:var(--v3-fill); border-radius:var(--v3-r-mid);
+}
+.ks-field-ic{ width:16px; height:16px; flex:0 0 16px; fill:none; stroke:var(--v3-t3); stroke-width:1.9; }
+.ks-field .ks-search-wrap{ position:relative; flex:1 1 auto; min-width:0; display:flex; }
+.ks-field .ks-search{
+  flex:1 1 auto; width:100%; min-width:0; height:100%; padding:0;
+  border:0; background:none; outline:none;
+  font-family:var(--font-body); font-size:13.5px; color:var(--v3-t1);
+}
+.ks-field .ks-search::placeholder{ color:var(--v3-t3); }
+.ks-field .ks-search:focus{ border:0; background:none; }
+.ks-searchrow .ks-btn{ height:40px; padding:0 20px; }
+[data-theme="dark"] .ks-field{ background:#1F1F1F; }
+
+/* 检索历史浮层 → v3 卡片 */
+.ks-hist{ border:0; border-radius:var(--v3-r-mid); background:var(--v3-card); box-shadow:var(--v3-shadow-float); }
+.ks-hist-head{ border-bottom:1px solid var(--v3-divider); color:var(--v3-t3); }
+.ks-hist-clear{ color:var(--v3-t3); }
+.ks-hist-item{ color:var(--v3-t1); }
+.ks-hist-item:hover{ background:var(--v3-hover); }
+.ks-hist-empty{ color:var(--v3-t3); }
+
+/* ---- 结果白卡 + 卡头（命中 N 条 + 三态分布） ---- */
+.ks-card{
+  background:var(--v3-card); border:0; border-radius:var(--v3-r-card);
+  box-shadow:var(--v3-shadow-card); padding:20px; overflow:visible;
+}
+.ks-card .card-h{ display:flex; align-items:baseline; justify-content:space-between; gap:10px 16px; margin-bottom:12px; flex-wrap:wrap; }
+.ks-card .ch-left{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; min-width:0; }
+.ks-card .card-title{ font-size:15px; font-weight:600; color:var(--v3-t1); }
+.ks-card .card-sub{ font-size:11.5px; color:var(--v3-t3); }
+.ks-card .ch-right{ display:flex; align-items:center; gap:10px; font-size:11.5px; color:var(--v3-t3); }
+.ks-card .ks-badge{ background:var(--v3-fill); border:0; border-radius:6px; color:var(--v3-t2); font-size:11px; padding:2px 8px; }
+.ks-card .ks-time{ font-size:11px; color:var(--v3-t4); }
+
+/* ---- 筛选行 ---- */
+.ks-filters{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:0 0 12px; border-bottom:1px solid var(--v3-divider); background:transparent;
+}
+.ks-flabel{ font-size:11.5px; color:var(--v3-t3); font-weight:400; }
+
+/* ---- 提示 / 降级提示 ---- */
+.ks-hint{
+  padding:10px 14px; font-size:11.5px; color:var(--v3-t2);
+  background:var(--v3-fill); border:0; border-radius:var(--v3-r-mid);
+  margin:12px 0 0;
+}
+.ks-hint.show{ display:block; }
+.ks-hint:not(.show){ display:none; }
+
+/* ---- 结果表（v3 表格规范：12.5 / 表头 11.5 t3 / 细线分隔） ---- */
+.ks-tablewrap{ overflow-x:auto; margin-top:12px; }
+.ks-tbl{ width:100%; border-collapse:collapse; font-size:12.5px; }
+.ks-tbl th{
+  background:var(--v3-card); color:var(--v3-t3); padding:0 12px 10px;
+  text-align:left; font-weight:500; font-size:11.5px; white-space:nowrap;
+  border-bottom:1px solid var(--v3-divider); position:static;
+}
+.ks-tbl th:first-child, .ks-tbl td:first-child{ padding-left:2px; }
+.ks-tbl td{
+  padding:11px 12px; border-bottom:1px solid var(--v3-divider);
+  vertical-align:middle; line-height:1.6; color:var(--v3-t1);
+}
+.ks-tbl tbody tr:last-child td{ border-bottom:0; }
+.ks-tbl tbody tr:hover td{ background:var(--v3-hover); }
+.ks-tbl tbody tr.sel td{ background:var(--v3-hover); }
+/* V2a：AI 复检点击条目时不再出现焦点/选中粗线条 */
+.ks-tbl tbody tr.sel, .ks-tbl tbody tr.sel td{ box-shadow:none; outline:none; }
+.ks-tbl tbody tr.sel td:first-child{ font-weight:700; }
+.ks-tbl .c-book{ font-weight:600; color:var(--v3-t1); min-width:200px; }
+.ks-tbl .c-author{ color:var(--v3-t2); white-space:nowrap; }
+.ks-tbl .c-path{ color:var(--v3-t2); white-space:nowrap; font-size:12px; }
+.ks-tbl .c-vd{ white-space:nowrap; }
+.ks-tbl .ks-dash{ color:var(--v3-t3); }
+/* 判定三态色标（保留原色，只统一圆角与字重） */
+.ks-tbl .vd{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:600; border:1px solid transparent; line-height:1.6; }
+
+/* ---- 分页条 ---- */
+.ks-pager{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding-top:12px; margin-top:4px; border-top:1px solid var(--v3-divider);
+  font-size:11.5px; color:var(--v3-t3);
+}
+.ks-pager-summary{ font-size:11.5px; color:var(--v3-t3); font-variant-numeric:tabular-nums; }
+.ks-range{ margin-left:0; font-size:11.5px; color:var(--v3-t4); font-variant-numeric:tabular-nums; }
+.ks-pager-sp{ flex:1; }
+.ks-pgbtn{
+  min-width:28px; height:28px; padding:0 9px; border:0; border-radius:8px;
+  background:var(--v3-fill); color:var(--v3-t2); font-family:var(--font-body);
+  font-size:11.5px; cursor:pointer;
+}
+.ks-pgbtn:hover:not(:disabled){ background:var(--v3-badge); color:var(--v3-t1); }
+.ks-pgbtn:disabled{ opacity:.45; cursor:default; }
+[data-theme="dark"] .ks-pgbtn{ background:#262626; color:var(--v3-t2); }
+
+/* ---- 空态 / 加载态 ---- */
+.ks-empty{ color:var(--v3-t3); font-size:12.5px; padding:2.2rem 1rem; }
+.ks-loading{ color:var(--v3-t3); gap:1rem; }
+.ks-spinner{ border-color:var(--v3-divider); border-top-color:var(--v3-t1); }
+
+/* ---- 说明条（三态 / 检索语法） ---- */
+.v3-note{
+  padding:11px 14px; margin-top:0; border-radius:var(--v3-r-mid);
+  background:var(--v3-badge); color:var(--v3-t2); font-size:11.5px; line-height:1.7;
+}
+
+/* ---- 批量查询 / AI 复检面板 → v3 卡片内嵌块 ---- */
+.ks-batch{
+  margin:0 0 14px; padding:14px 16px; border:0; border-radius:var(--v3-r-mid);
+  background:var(--v3-fill); box-shadow:none;
+}
+.ks-batch-input{ border:0; border-radius:12px; background:var(--v3-card); color:var(--v3-t1); }
+.ks-batch-input:focus{ border:0; box-shadow:0 0 0 2px var(--v3-t4); background:var(--v3-card); }
+.ks-batch-table th{ background:var(--v3-card); color:var(--v3-t2); }
+.ks-batch-title{ color:var(--v3-t1); }
+.ks-batch-hint, .ks-batch-status, .ks-batch-sample{ color:var(--v3-t3); }
+.ks-aio{ border-bottom:1px solid var(--v3-divider); background:var(--v3-fill); border-radius:var(--v3-r-mid); margin-bottom:14px; overflow:hidden; }
+.ks-aio-head{ border-bottom:1px solid var(--v3-divider); }
+.ks-aio-title{ color:var(--v3-t1); }
+.ks-aio-body{ color:var(--v3-t1); }
+
+/* ---- 窄屏（390px 不溢出） ---- */
+@media (max-width: 768px){
+  .header-inner{ padding:0 16px; height:52px; }
+  .ks-main{ padding:0 16px 16px; }
+  .page-head{ padding:16px 0 14px; gap:10px; }
+  .page-head h2{ font-size:18px; }
+  .page-head p{ font-size:11.5px; }
+  .page-head .ph-actions{ width:100%; justify-content:flex-start; }
+  .ks-searchrow{ padding:12px; border-radius:var(--v3-r-mid); }
+  .ks-field{ flex:1 1 100%; }
+  .ks-searchrow .ks-btn{ height:36px; padding:0 14px; }
+  .ks-card{ padding:14px; border-radius:var(--v3-r-mid); }
+  .ks-tbl{ min-width:660px; }
+  .ks-tbl th, .ks-tbl td{ padding:9px 10px; }
+  .ks-card .card-title{ font-size:14px; }
+}
+
+
+/* V2：点选行去掉焦点粗线（AI 复检点条目时不再出现粗线条） */
+.ks-tbl tbody tr:focus, .ks-tbl tbody tr:focus-visible,
+.ks-tbl tbody td:focus, .ks-tbl tbody td:focus-visible,
+#ksBody tr:focus, #ksBody tr:focus-visible,
+#ksBody td:focus, #ksBody td:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ks-tbl tbody tr:focus-visible td { background: var(--color-surface-hover); }
+
+/* v1.6：批量查询结果 —— 类目 / AI 复检 / 操作 */
+.ks-batch-body{ max-height:min(56vh, 520px); }
+.ks-batch-table td{ vertical-align:top; }
+.ks-batch-table .c-q{ width:16%; }
+.ks-batch-table .c-n{ width:6%; }
+.ks-batch-table .c-cat{ width:46%; }
+.ks-batch-table .c-ai{ width:10%; }
+.ks-batch-table .c-op{ width:12%; }
+.ks-batch-hit{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; padding:2px 0; }
+.ks-batch-book{ font-weight:600; }
+.ks-batch-author{ color:var(--v3-t3); font-size:.92em; }
+.ks-batch-cat{ padding:1px 7px; border-radius:999px; background:rgba(23,26,31,.06); color:var(--v3-t2); font-size:.92em; }
+.ks-batch-he{ padding:1px 7px; border-radius:999px; background:rgba(200,241,105,.28); color:#4a5f10; font-size:.92em; }
+.ks-batch-vd{ color:var(--v3-t3); font-size:.92em; }
+.ks-batch-more{ color:var(--v3-t3); font-size:.86em; padding:1px 0 2px; }
+.ks-batch-ops{ white-space:nowrap; }
+.ks-batch-op{ margin:0 4px 4px 0; padding:3px 9px; border:1px solid var(--v3-t4); border-radius:999px; background:var(--v3-card); color:var(--v3-t2); font-family:inherit; font-size:.84em; cursor:pointer; }
+.ks-batch-op:hover{ border-color:var(--v3-t1); color:var(--v3-t1); }
+.ks-batch-op.primary{ background:var(--v3-t1); border-color:var(--v3-t1); color:#fff; }
+.ks-batch-ai-res.ok{ color:#2e7d32; font-weight:600; }
+.ks-batch-ai-res.warn{ color:#c0392b; font-weight:600; }
+.ks-batch-ai-busy{ color:var(--v3-t3); }
+[data-theme="dark"] .ks-batch-cat{ background:rgba(255,255,255,.1); color:#d7dbe0; }
+[data-theme="dark"] .ks-batch-he{ background:rgba(200,241,105,.22); color:#d6f28a; }
+[data-theme="dark"] .ks-batch-op{ background:#1c1f24; border-color:#3a3f47; color:#d7dbe0; }
+[data-theme="dark"] .ks-batch-op.primary{ background:var(--v3-t1); color:#14161a; }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#fafafa">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="汉籍工具">
+</head>
+<body>
+
+
+
+
+
+<main class="ks-main">
+
+  <!-- 加载态：数据 9.6MB，解析需数百毫秒 -->
+  <div class="ks-loading" id="ksLoading">
+    <div class="ks-spinner" aria-hidden="true"></div>
+    <p data-cn="正在载入古籍类目数据…">正在载入古籍类目数据…</p>
+  </div>
+
+  <div class="ks-app" id="ksApp" hidden>
+
+    <!-- v3 页头：标题 + 右侧动作区（AI 复检 / 批量查询）。小字说明与导出入口按 V2a 要求移除。 -->
+    <div class="page-head" id="pageHead">
+      <div class="ph-text">
+        <h2 data-cn="古籍类目查询">古籍类目查询</h2>
+      </div>
+      <div class="ph-actions">
+        <button class="ks-btn" id="ksAiBtn" type="button" data-cn="AI 复检"
+                title="单击＝复检选中的那一条；未选中则复检搜索框内容。长按＝整页复检 / 提问">AI 复检</button>
+        <button class="ks-btn primary" id="ksBatchBtn" type="button" aria-haspopup="true" aria-expanded="false"
+                title="一次查多条：每行一条书名/著者/类目">批量查询</button>
+      </div>
+    </div>
+
+    <!-- v3 检索行：圆角大输入框 + 检索（检索历史仍挂在输入框下方） -->
+    <div class="ks-searchrow" id="ksSearchRow">
+      <div class="ks-field" role="search">
+        <svg class="ks-field-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <div class="ks-search-wrap" id="ksSearchWrap">
+          <input type="text" id="ksSearch" class="ks-search" autocomplete="off" spellcheck="false"
+                 data-cn-ph="输入书名 / 著者 / 分类 / 合璧类目，支持空格分词与错字容错"
+                 placeholder="输入书名 / 著者 / 分类 / 合璧类目，支持空格分词与错字容错"
+                 aria-label="检索">
+          <div class="ks-hist" id="ksHistPanel" hidden role="menu" aria-label="检索历史">
+            <div class="ks-hist-head">
+              <span data-cn="最近检索">最近检索</span>
+              <button class="ks-hist-clear" id="ksHistClear" type="button" data-cn="清空">清空</button>
+            </div>
+            <ul class="ks-hist-list" id="ksHistList"></ul>
+          </div>
+        </div>
+      </div>
+      <button class="ks-btn primary ks-go" id="ksGo" type="button" data-cn="检索">检索</button>
+      <button class="ks-btn" id="ksClear" type="button" data-cn="清空">清空</button>
+    </div>
+
+    <!-- v3 结果白卡：筛选 / 结果表 / 分页条（卡头统计按 V2a 要求移除） -->
+    <div class="ks-card" role="region" aria-label="类目对照结果">
+      <!-- ============================================================
+           批量查询（V10.2）
+           每行一条查询词，逐条给出命中数、判定分布与前几条示例。
+           ============================================================ -->
+      <div class="ks-batch" id="ksBatchPanel" hidden>
+        <div class="ks-batch-head">
+          <span class="ks-batch-title" data-cn="批量查询">批量查询</span>
+          <span class="ks-batch-hint" data-cn="每行一条（书名／著者／类目，写法同检索框；# 开头为注释），最多 200 条。查询后给出匹配的类目与判定；有异议可逐条或批量 AI 复检">每行一条（书名／著者／类目，写法同检索框；# 开头为注释），最多 200 条</span>
+          <span class="ks-batch-spacer"></span>
+          <button class="ks-btn ks-btn-tiny" id="ksBatchClose" type="button" data-cn="收起">收起</button>
+        </div>
+        <textarea class="ks-batch-input" id="ksBatchInput" spellcheck="false"
+                  data-cn-ph="每行一条，例如：&#10;周易&#10;論語 朱熹&#10;經部 易類"
+                  placeholder="每行一条，例如：&#10;周易&#10;論語 朱熹&#10;經部 易類"></textarea>
+        <div class="ks-batch-actions">
+          <button class="ks-btn primary" id="ksBatchRun" type="button" data-cn="开始查询">开始查询</button>
+          <button class="ks-btn" id="ksBatchAi" type="button" data-cn="批量 AI 复检" title="对每条的首个匹配逐条做 AI 复检，结果写入该行">批量 AI 复检</button>
+          <button class="ks-btn" id="ksBatchClear" type="button" data-cn="清空">清空</button>
+          <span class="ks-batch-status" id="ksBatchStatus"></span>
+        </div>
+        <div class="ks-batch-body" id="ksBatchBody"></div>
+      </div>
+
+      <!-- ============================================================
+           AI 单条复检结果区（V9.2）
+           点击表格某行选中 → 点「AI 复检」→ 结果展开于此（紧贴搜索栏下方）。
+           如需整页复检或提问：**长按**「AI 复检」按钮打开弹窗。
+           ============================================================ -->
+      <div class="ks-aio" id="ksAiOut" hidden>
+        <div class="ks-aio-head">
+          <span class="ks-aio-title" data-cn="AI 复检结果">AI 复检结果</span>
+          <span id="ksAiVerdict"></span>
+          <span class="ks-aio-spacer"></span>
+          <label class="ks-ailabel" for="ksAiProfile" data-cn="选用 AI">选用 AI</label>
+          <select id="ksAiProfile" class="ks-sel ks-aio-pick" aria-label="选用 AI"></select>
+          <span class="ks-aio-cfg" id="ksAiCfgTx"></span>
+          <button class="ks-btn ks-btn-tiny" id="ksAiMd" type="button" data-cn="导出 Markdown">导出 Markdown</button>
+          <button class="ks-btn ks-btn-tiny" id="ksAiClose" type="button" data-cn="收起">收起</button>
+        </div>
+        <div class="ks-aio-src" id="ksAiSrc" hidden></div>
+        <div class="ks-aio-body" id="ksAiOutBody"></div>
+        <div class="ks-aio-warn" id="ksAiWarn" hidden>
+          <span id="ksAiWarnTx" data-cn="复检结论与本表分类不一致。请截图此结果并联系软件开发者修改条目内容。">复检结论与本表分类不一致。请截图此结果并联系软件开发者修改条目内容。</span>
+          <button class="ks-btn ks-btn-tiny" id="ksAiReportBtn" type="button" data-cn="反馈错误结果">反馈错误结果</button>
+        </div>
+        <div class="ks-aio-fb" id="ksAiFb" hidden>
+          <textarea class="ks-ai-textarea" id="ksAiFbNote" rows="2"
+                    data-cn-ph="可补充说明（选填）" placeholder="可补充说明（选填）"></textarea>
+          <div class="ks-ai-actions">
+            <button class="ks-btn primary" id="ksAiFbMail" type="button" data-cn="邮件发送">邮件发送</button>
+            <button class="ks-btn" id="ksAiFbCopy" type="button" data-cn="复制报告">复制报告</button>
+            <button class="ks-btn" id="ksAiFbClose" type="button" data-cn="关闭">关闭</button>
+            <span class="ks-ai-cost" id="ksAiFbTip"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ks-filters">
+        <span class="ks-flabel" data-cn="部">部</span>
+        <select id="ksBu" class="ks-sel" aria-label="部"></select>
+        <span class="ks-flabel" data-cn="类">类</span>
+        <select id="ksLei" class="ks-sel" aria-label="类"></select>
+        <span class="ks-flabel" data-cn="判定">判定</span>
+        <select id="ksVerdict" class="ks-sel" aria-label="判定"></select>
+        <span class="ks-flabel" data-cn="每页">每页</span>
+        <select id="ksPerPage" class="ks-sel" aria-label="每页"></select>
+      </div>
+
+      <div class="ks-hint" id="ksHint"></div>
+
+      <div class="ks-tablewrap">
+        <table class="ks-tbl">
+          <thead>
+            <tr>
+              <th data-cn="书名">书名</th>
+              <th data-cn="著者">著者</th>
+              <th data-cn="总目分类">总目分类</th>
+              <th data-cn="合璧分类">合璧分类</th>
+              <th data-cn="判定">判定</th>
+            </tr>
+          </thead>
+          <tbody id="ksBody"></tbody>
+        </table>
+      </div>
+
+      <div class="ks-empty" id="ksEmpty" hidden></div>
+
+      <div class="ks-pager">
+        <span class="ks-pager-summary" id="ksPageInfo"></span>
+        <span class="ks-range" id="ksRange"></span>
+        <span class="ks-pager-sp"></span>
+        <button class="ks-pgbtn" id="ksPrev" type="button" aria-label="上一页">‹</button>
+        <button class="ks-pgbtn" id="ksNext" type="button" aria-label="下一页">›</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         AI 弹窗（V9.2）—— 长按工具条上的「AI 复检」打开
+         · 「整页复检」：把当前筛选结果按范围取样交给 DeepSeek 复核
+         · 「提问」：针对当前筛选结果自由追问（同一会话携带历史）
+         · API 不在此处配置 —— 桌面版在「设置」独立窗口的「API 管理」，
+           网页版在「个人中心」的「API 管理」。两处共用 ai-config.js。
+         ============================================================ -->
+    <div class="ks-aiov" id="ksAiModal" hidden>
+      <div class="ks-aimodal" role="dialog" aria-modal="true" aria-label="AI 复检与提问">
+        <div class="ks-aihead">
+          <span class="ks-ait" data-cn="AI 复检与提问">AI 复检与提问</span>
+          <span class="ks-ais" id="ksAiSub"></span>
+          <span class="ks-aisp"></span>
+          <label class="ks-ailabel" for="ksAiProfile2" data-cn="选用 AI">选用 AI</label>
+          <select id="ksAiProfile2" class="ks-sel ks-ai-pick" aria-label="选用 AI"></select>
+          <button class="ks-btn ks-btn-tiny" id="ksAiModalX" type="button" data-cn="关闭">关闭</button>
+        </div>
+
+        <div class="ks-aitabs">
+          <button class="ks-aitab active" id="ksAiTabPage" type="button" data-cn="整页复检">整页复检</button>
+          <button class="ks-aitab" id="ksAiTabAsk" type="button" data-cn="提问">提问</button>
+        </div>
+
+        <div class="ks-aipane" id="ksAiPanePage">
+          <div class="ks-airow">
+            <label class="ks-ailabel" for="ksAiScope" data-cn="送审范围">送审范围</label>
+            <select id="ksAiScope" class="ks-sel">
+              <option value="page" selected data-cn="当前页">当前页</option>
+              <option value="sample" data-cn="当前结果抽样 100 条">当前结果抽样 100 条</option>
+              <option value="all" data-cn="全库抽样 100 条">全库抽样 100 条</option>
+            </select>
+            <button class="ks-btn primary" id="ksAiRecheck" type="button" data-cn="开始整页复检">开始整页复检</button>
+          </div>
+        </div>
+
+        <div class="ks-aipane" id="ksAiPaneAsk" hidden>
+          <textarea id="ksAiInput" class="ks-ai-textarea" rows="2"
+                    data-cn-ph="针对当前筛选结果提问，例如：这些「无对应」的条目按内容应归入哪个合璧类目？"
+                    placeholder="针对当前筛选结果提问，例如：这些「无对应」的条目按内容应归入哪个合璧类目？"></textarea>
+          <div class="ks-ai-actions">
+            <button class="ks-btn primary" id="ksAiAsk" type="button" data-cn="发送">发送</button>
+            <button class="ks-btn" id="ksAiReset" type="button" data-cn="清空对话">清空对话</button>
+          </div>
+        </div>
+
+        <div class="ks-aibody" id="ksAiBody"></div>
+
+        <div class="ks-aifoot">
+          <span class="ks-aicfg" id="ksAiCfg"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- 数据与依赖：顺序固定
+     kanseki_data.js → kanseki_conv.js → conv_tables.js → ai-config.js → user-state.js → mobile-nav.js
+     ai-config.js：DeepSeek 配置与调用（与桌面版「设置」窗口、网页版个人中心共用同一份配置） -->
+<script src="kanseki_data.js"></script>
+<script src="kanseki_conv.js"></script>
+<script src="conv_tables.js"></script>
+<script src="ai-config.js"></script>
+<script src="user-state.js"></script>
+<script src="mobile-nav.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   主题（复制自 catalog.html，一字不改）
+   ============================================================ */
+function initTheme(){const t=localStorage.getItem('theme')||'light';document.documentElement.setAttribute('data-theme',t);syncThemeIcons(t)}
+function syncThemeIcons(t){['themeToggle','themeToggleSide'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=t==='dark'?'☾':'☀'})}
+function setTheme(){const c=document.documentElement.getAttribute('data-theme'),n=c==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',n);localStorage.setItem('theme',n);syncThemeIcons(n)}
+initTheme(); // 主题由桌面外壳统一控制（localStorage 'theme' + 外壳 data-theme 同步）；页内不再保留切换按钮
+
+/* ============================================================
+   调试/测试探针（页面逻辑不依赖）
+   ============================================================ */
+var KSDBG = window.__ks = { ready:false, bootMs:0, lastMs:0, seq:0, version:'10.4.1' };
+
+/* ============================================================
+   繁简转换
+   ------------------------------------------------------------
+   · UI 文案以简体书写，lang==='t' 时走 conv_tables.js 的 S2T_MAP（同 index.html）
+   · 记录字段（書名/著者/分类）本身为繁体：lang==='t' 原样，lang==='s' 用 k2s()
+   ============================================================ */
+var LANG_KEY = 'kanseki_lang';
+var displayLang = 't';                 // 默认繁体（无 localStorage 记录时）
+var langListeners = [];
+
+function s2tMap(){ return (typeof S2T_MAP !== 'undefined' && S2T_MAP) ? S2T_MAP : {}; }
+var _s2tKeys = null;
+function s2tKeys(){
+  if (!_s2tKeys) _s2tKeys = Object.keys(s2tMap()).sort(function(a,b){ return b.length - a.length || a.localeCompare(b,'zh'); });
+  return _s2tKeys;
+}
+// 最长匹配优先（与 index.html convertText 同一套语义）
+function convertText(text, mapObj, keys){
+  if (!text || !mapObj) return text;
+  if (!keys || !keys.length) return text;
+  var result = '', i = 0, n = text.length;
+  while (i < n) {
+    var matched = false;
+    for (var k = 0; k < keys.length; k++) {
+      var key = keys[k];
+      if (text.startsWith(key, i)) { result += mapObj[key]; i += key.length; matched = true; break; }
+    }
+    if (!matched) { result += text[i]; i++; }
+  }
+  return result;
+}
+function toTraditional(text){ return convertText(text, s2tMap(), s2tKeys()); }
+
+// 繁→简：词组优先、长度降序，再逐字查表（规格 §1.2 给定算法；首个字符快筛不改变语义）
+var T2S = (typeof KANSEKI_T2S !== 'undefined' && KANSEKI_T2S) ? KANSEKI_T2S : {};
+var T2S_PHRASE = (typeof KANSEKI_T2S_PHRASE !== 'undefined' && KANSEKI_T2S_PHRASE) ? KANSEKI_T2S_PHRASE : {};
+var T2S_KEYS = Object.keys(T2S_PHRASE).sort(function(a,b){ return b.length - a.length; });
+var T2S_FIRST = T2S_KEYS.map(function(k){ return k.charCodeAt(0); });
+function k2s(s){
+  if (!s) return s;
+  var out = '', i = 0, n = s.length;
+  while (i < n) {
+    var cc = s.charCodeAt(i), hit = null;
+    for (var k = 0; k < T2S_KEYS.length; k++) {
+      if (cc === T2S_FIRST[k] && s.startsWith(T2S_KEYS[k], i)) { hit = T2S_KEYS[k]; break; }
+    }
+    if (hit) { out += T2S_PHRASE[hit]; i += hit.length; }
+    else { var c = s[i]; var m = T2S[c]; out += (m || c); i++; }
+  }
+  return out;
+}
+
+// UI 文案转换
+function toLang(text, lang){ return lang === 't' ? toTraditional(text) : text; }
+function toDisplay(text){ return toLang(text, displayLang); }
+// 记录字段字形（繁体原样 / 简体 k2s）
+function fmtRec(text){ return displayLang === 't' ? String(text == null ? '' : text) : k2s(String(text == null ? '' : text)); }
+
+function getSavedLang(){ try { return localStorage.getItem(LANG_KEY) === 's' ? 's' : 't'; } catch (e) { return 't'; } }
+
+/* ============================================================
+   工具
+   ============================================================ */
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function $(id){ return document.getElementById(id); }
+
+/* ============================================================
+   数据（启动时构建一次，约 0.3–0.8s）
+   ============================================================ */
+var META = {}, CATS = [], PATHS = [], HEL = [], PATHS_S = [], HEL_S = [], VD_S = [];
+var N = 0;
+var catIdx = null, books = null, authors = null, keys = null, catCounts = null;
+var normBook = null, normAuthor = null;   // 字段限定检索用的惰性简体缓存
+
+function initData(){
+  META = window.KANSEKI_META || {};
+  CATS = window.KANSEKI_CATS || [];
+  PATHS = CATS.map(function(c){ return c[2] ? c[0] + '/' + c[1] + '/' + c[2] : c[0] + '/' + c[1]; });
+  // 合璧类目 = 合璧部/合璧类；无对应时用判定值（「無對應」）
+  // 注：V9.0 数据契约已统一字形 —— 合璧侧（合璧部/合璧类/判定/备注）与古籍侧一样为繁体，
+  //     因此繁模式「整条记录原样输出」、简模式「整条记录经 k2s()」，不再按列分向转换。
+  HEL = CATS.map(function(c){ return (c[3] && c[4]) ? (c[3] + '/' + c[4]) : (c[5] || ''); });
+  PATHS_S = PATHS.map(k2s);
+  HEL_S = HEL.map(k2s);
+  // 判定取值可能被输入为简体（无对应）或繁体（無對應）：两边都 k2s 归一后再比较，不硬编码任一字形
+  VD_S = CATS.map(function(c){ return k2s(c[5] || ''); });
+
+  var str = window.KANSEKI_ROWS || '';
+  var lines = str.split('\n');
+  var n = lines.length;
+  if (n && !lines[n - 1]) n--;          // 容错：忽略末尾空行
+  N = n;
+
+  catIdx = new Uint16Array(N);
+  books = new Array(N);
+  authors = new Array(N);
+  keys = new Array(N);
+  catCounts = new Uint32Array(CATS.length);
+
+  for (var i = 0; i < N; i++) {
+    var f = lines[i].split('\t');
+    var ci = (+f[0]) || 0;
+    catIdx[i] = ci;
+    books[i] = f[1] || '';
+    authors[i] = f[2] || '';
+    // 检索归一化键：书名 + 著者 + 分类路径 + 合璧类目（全部转简体，使简体输入也能命中繁体原文）
+    keys[i] = k2s(books[i] + ' ' + authors[i] + ' ' + PATHS[ci] + ' ' + HEL[ci]);
+    if (ci < catCounts.length) catCounts[ci]++;
+  }
+}
+
+function ensureNorm(kind){
+  if (kind === 'book' && !normBook) {
+    normBook = new Array(N);
+    for (var i = 0; i < N; i++) normBook[i] = k2s(books[i]);
+  }
+  if (kind === 'author' && !normAuthor) {
+    normAuthor = new Array(N);
+    for (var j = 0; j < N; j++) normAuthor[j] = k2s(authors[j]);
+  }
+}
+
+/* ============================================================
+   查询语法
+   ------------------------------------------------------------
+   空格分词 = AND；引号内整体不分词；字段限定 书:/著:/类:/合:/判:
+   ============================================================ */
+var FIELD_ALIAS = {
+  '书':'book','書':'book','名':'book','书名':'book','書名':'book',
+  '著':'author','人':'author','作者':'author','著者':'author',
+  '类':'cat','類':'cat','分类':'cat','分類':'cat',
+  '合':'he','合璧':'he',
+  '判':'verdict','判定':'verdict'
+};
+var CAT_FIELDS = { cat:1, he:1, verdict:1 };
+var L3_LIMIT = 5000;      // L3 累计扫描上限
+var L3_GATE = 200;        // 仅当 L1+L2 命中 < 200 才启用 L3
+
+function parseQuery(raw){
+  var tokens = [], cur = '', inQ = false, text = String(raw || '');
+  for (var i = 0; i < text.length; i++) {
+    var ch = text.charAt(i);
+    if (ch === '"') { inQ = !inQ; continue; }
+    if (!inQ && /\s/.test(ch)) { if (cur) { tokens.push(cur); cur = ''; } continue; }
+    cur += ch;
+  }
+  if (cur) tokens.push(cur);
+
+  var terms = [];
+  for (var t = 0; t < tokens.length; t++) {
+    var tok = tokens[t], field = 'all', q = tok;
+    var m = /^([^:：]{1,3})[:：]([\s\S]*)$/.exec(tok);
+    if (m && FIELD_ALIAS[m[1]]) { field = FIELD_ALIAS[m[1]]; q = m[2]; }
+    q = q.trim();
+    if (!q) continue;
+    var nq = k2s(q);                       // 查询词先归一为简体
+    var len = nq.length;
+    terms.push({
+      field: field,
+      raw: q,
+      q: nq,
+      len: len,
+      thr: len <= 2 ? 0 : (len <= 4 ? 1 : 2),   // 编辑距离阈值
+      lv: null, isCat: false, count12: 0, allowL3: false
+    });
+  }
+  return terms;
+}
+
+function textAtRow(term, i){
+  var ci = catIdx[i];
+  switch (term.field) {
+    case 'book': return normBook[i];
+    case 'author': return normAuthor[i];
+    case 'cat': return PATHS_S[ci];
+    case 'he': return HEL_S[ci];
+    case 'verdict': return VD_S[ci];
+    default: return keys[i];
+  }
+}
+function textAtCat(term, ci){
+  switch (term.field) {
+    case 'cat': return PATHS_S[ci];
+    case 'he': return HEL_S[ci];
+    case 'verdict': return VD_S[ci];
+    default: return keys[ci];
+  }
+}
+
+function isSubseq(q, t){
+  if (!q || !t || q.length > t.length) return false;
+  var j = 0;
+  for (var i = 0; i < t.length && j < q.length; i++) {
+    if (t.charCodeAt(i) === q.charCodeAt(j)) j++;
+  }
+  return j === q.length;
+}
+
+/* ---------- L3：有界编辑距离（滑窗） ---------- */
+var ED_A = new Int32Array(512), ED_B = new Int32Array(512);
+function boundedEdit(a, b, off, len, thr){
+  if (len <= 0 || len >= 512 || a.length > 64) return false;
+  var prev = ED_A, cur = ED_B, i, j;
+  for (j = 0; j <= len; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur[0] = i;
+    var rowMin = i, ac = a.charCodeAt(i - 1);
+    for (j = 1; j <= len; j++) {
+      var cost = (ac === b.charCodeAt(off + j - 1)) ? 0 : 1;
+      var v = prev[j] + 1;
+      var v2 = cur[j - 1] + 1; if (v2 < v) v = v2;
+      var v3 = prev[j - 1] + cost; if (v3 < v) v = v3;
+      cur[j] = v;
+      if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > thr) return false;          // 下界剪枝
+    var tmp = prev; prev = cur; cur = tmp;
+  }
+  return prev[len] <= thr;
+}
+function editHit(text, q, thr){
+  var m = q.length;
+  if (m < 3 || !text || text.length < m) return false;
+  var last = text.length - m;
+  for (var s = 0; s <= last; s++) {
+    if (boundedEdit(q, text, s, m, thr)) return true;
+  }
+  return false;
+}
+
+/* ---------- 第一阶段：L1 精确子串 / L2 子序列（渲染回调之外，全库扫描一次） ---------- */
+function matchBase(text, term){
+  if (!text) return 0;
+  if (text.indexOf(term.q) >= 0) return 1;
+  if (term.len >= 2 && isSubseq(term.q, text)) return 2;
+  return 0;
+}
+function computeTerm(term){
+  var i, l;
+  if (CAT_FIELDS[term.field]) {
+    // 分类/合璧/判定按「分类组合」聚合（349 条），行数用预算好的 catCounts 折算
+    term.isCat = true;
+    var lvC = new Uint8Array(CATS.length), countC = 0;
+    for (var ci = 0; ci < CATS.length; ci++) {
+      l = matchBase(textAtCat(term, ci), term);
+      if (l) { lvC[ci] = l; countC += catCounts[ci]; }
+    }
+    term.lv = lvC;
+    term.count12 = countC;
+  } else {
+    if (term.field === 'book') ensureNorm('book');
+    if (term.field === 'author') ensureNorm('author');
+    var lv = new Uint8Array(N), count = 0;
+    for (i = 0; i < N; i++) {
+      l = matchBase(textAtRow(term, i), term);
+      if (l) { lv[i] = l; count++; }
+    }
+    term.lv = lv;
+    term.count12 = count;
+  }
+  term.allowL3 = (term.len >= 3) && (term.count12 < L3_GATE);
+}
+
+/* ---------- 相关性：L 级别 + 命中位置 + 匹配长度；同级按 seq 升序 ---------- */
+var LEVEL_BONUS = [0, 3000, 2000, 1200, 400];
+function levelScore(lv, term, text){
+  var pos = text ? text.indexOf(term.q) : -1;
+  var posB = pos < 0 ? 0 : Math.max(0, 300 - pos);
+  return (LEVEL_BONUS[lv] || 0) + posB + Math.min(term.len, 30) * 6;
+}
+function sortByScore(rows, scores){
+  var idx = new Array(rows.length), k;
+  for (k = 0; k < idx.length; k++) idx[k] = k;
+  idx.sort(function(a, b){ return scores[b] - scores[a] || (rows[a] - rows[b]); });
+  var out = new Array(rows.length);
+  for (k = 0; k < idx.length; k++) out[k] = rows[idx[k]];
+  for (k = 0; k < out.length; k++) rows[k] = out[k];
+}
+
+/* ============================================================
+   状态与筛选
+   ============================================================ */
+var state = { raw:'', terms:[], rows:[], level:0, hint:'', page:1, perPage:100, ms:0, sel:null };
+var LEVEL_TEXT = { 1:'精确匹配', 2:'模糊匹配', 3:'容错匹配（含错字）', 4:'单字降级' };
+var termCacheKey = null, termCacheTerms = null;
+
+function getTerms(raw){
+  var key = String(raw || '').trim();
+  if (key === termCacheKey && termCacheTerms) return termCacheTerms;
+  var terms = parseQuery(raw);
+  for (var i = 0; i < terms.length; i++) computeTerm(terms[i]);
+  termCacheKey = key;
+  termCacheTerms = terms;
+  return terms;
+}
+function passFilter(i){
+  var ci = catIdx[i], c = CATS[ci];
+  if (fBu && c[0] !== fBu) return false;
+  if (fLei && c[1] !== fLei) return false;
+  if (fVerdict && c[5] !== fVerdict) return false;
+  return true;
+}
+var fBu = '', fLei = '', fVerdict = '';
+
+/* ============================================================
+   检索主流程（两阶段全部在渲染之外完成）
+   ============================================================ */
+function runSearch(raw){
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  state.raw = raw == null ? '' : String(raw);
+  state.page = 1;
+  state.sel = null;          // 重新检索后清空行选中（V9.2）
+
+  var terms = state.raw.trim() ? getTerms(state.raw) : [];
+  state.terms = terms;
+
+  var rows = [], level = 0, hint = '', i, t;
+
+  if (!terms.length) {
+    // 无查询词：全部记录（仅受筛选器限制），seq 升序
+    for (i = 0; i < N; i++) if (passFilter(i)) rows.push(i);
+  } else {
+    var scores = [], budget = 0;
+    for (i = 0; i < N; i++) {
+      if (!passFilter(i)) continue;
+      var ok = true, sc = 0, worst = 1, ci = catIdx[i];
+      for (t = 0; t < terms.length; t++) {
+        var term = terms[t];
+        var text = term.isCat ? textAtCat(term, ci) : textAtRow(term, i);
+        var lv = term.isCat ? term.lv[ci] : term.lv[i];
+        if (!lv && term.allowL3 && budget < L3_LIMIT) {
+          budget++;
+          if (editHit(text, term.q, term.thr)) lv = 3;
+        }
+        if (!lv) { ok = false; break; }
+        if (lv > worst) worst = lv;
+        sc += levelScore(lv, term, text);
+      }
+      if (!ok) continue;
+      rows.push(i);
+      scores.push(sc);
+      if (worst > level) level = worst;
+    }
+    if (rows.length) {
+      sortByScore(rows, scores);
+    } else {
+      /* ---------- L4 单字降级 ---------- */
+      var chars = [], seen = {}, best = 0;
+      for (t = 0; t < terms.length; t++) {
+        var qq = terms[t].q;
+        for (var c = 0; c < qq.length; c++) {
+          var ch = qq.charAt(c);
+          if (!seen[ch]) { seen[ch] = 1; chars.push(ch); }
+        }
+      }
+      var sc4 = [];
+      for (i = 0; i < N; i++) {
+        if (!passFilter(i)) continue;
+        var kk = keys[i], mm = 0;
+        for (var c2 = 0; c2 < chars.length; c2++) if (kk.indexOf(chars[c2]) >= 0) mm++;
+        if (mm > 0) { rows.push(i); sc4.push(mm * 10000); if (mm > best) best = mm; }
+      }
+      if (rows.length) {
+        sortByScore(rows, sc4);
+        level = 4;
+        hint = '未找到「' + state.raw.trim() + '」，已为你列出包含其中 ' + best + ' 个字的条目';
+      }
+    }
+  }
+
+  state.rows = rows;
+  state.level = level;
+  state.hint = hint;
+  state.ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+  KSDBG.lastMs = state.ms;
+  KSDBG.seq++;
+  render();
+}
+
+/* ============================================================
+   渲染（只渲染当前页 ≤200 行）
+   ============================================================ */
+// 判定三态色标：完全相同=绿 / 可對應=黄 / 無對應=橙
+// 用 k2s 归一后比较，兼容源数据任一字形（契约变更前后均可）
+function vdClass(v){
+  var s = k2s(v || '');
+  if (s === '完全相同') return 'vd-same';
+  if (s === '可对应') return 'vd-ok';
+  return 'vd-none';
+}
+function render(){
+  if (batchMode) return;            // 批量查询期间不重绘（跑完统一重绘一次）
+  var rows = state.rows || [], total = rows.length;
+  var perPage = state.perPage || 100;
+  var pages = Math.max(1, Math.ceil(total / perPage));
+  if (state.page > pages) state.page = pages;
+  if (state.page < 1) state.page = 1;
+  var start = (state.page - 1) * perPage;
+  var end = Math.min(start + perPage, total);
+
+  var html = '', k;
+  for (k = start; k < end; k++) {
+    var i = rows[k], ci = catIdx[i], c = CATS[ci] || [];
+    var note = c[6] || '', vd = c[5] || '';
+    // data-i = 记录索引；data-seq = 显示用序号。点击行即「选中」，供 AI 单条复检使用。
+    html += '<tr data-i="' + i + '" data-seq="' + (i + 1) + '"' + (state.sel === i ? ' class="sel"' : '') + '>'
+      + '<td class="c-book">' + esc(fmtRec(books[i])) + '</td>'
+      + '<td class="c-author">' + esc(fmtRec(authors[i])) + '</td>'
+      + '<td class="c-path">' + esc(fmtRec(PATHS[ci])) + '</td>'
+      + '<td class="c-path c-hel">' + esc(fmtRec(HEL[ci])) + '</td>'
+      + '<td class="c-vd"><span class="vd ' + vdClass(vd) + '"' + (note ? ' title="' + esc(fmtRec(note)) + '"' : '') + '>' + esc(fmtRec(vd)) + '</span></td>'
+      + '</tr>';
+  }
+  $('ksBody').innerHTML = html;
+
+  // V2a：结果卡头统计行已移除（命中数 / 判定分布 / 级别 / 耗时不再展示）
+
+  // 降级提示
+  var hintEl = $('ksHint');
+  if (state.hint) { hintEl.textContent = toDisplay(state.hint); hintEl.classList.add('show'); }
+  else { hintEl.textContent = ''; hintEl.classList.remove('show'); }
+
+  // 空态
+  var emptyEl = $('ksEmpty');
+  if (!total) { emptyEl.hidden = false; emptyEl.textContent = toDisplay('未找到匹配的记录'); }
+  else { emptyEl.hidden = true; emptyEl.textContent = ''; }
+
+  // 分页
+  $('ksPageInfo').textContent = toDisplay('第') + ' ' + state.page + ' / ' + pages + ' ' + toDisplay('页');
+  $('ksRange').textContent = total ? (toDisplay('显示') + ' ' + (start + 1) + '-' + end + ' / ' + fmtNum(total)) : '';
+  $('ksPrev').disabled = state.page <= 1;
+  $('ksNext').disabled = state.page >= pages;
+}
+
+/* ============================================================
+   下拉选项（依赖当前字形）
+   ============================================================ */
+function allLabel(){ return esc(toDisplay('全部')); }
+function buildBuOptions(){
+  var sel = $('ksBu'), cur = sel.value, seen = {}, opts = ['<option value="">' + allLabel() + '</option>'];
+  for (var i = 0; i < CATS.length; i++) {
+    var bu = CATS[i][0];
+    if (!seen[bu]) { seen[bu] = 1; opts.push('<option value="' + esc(bu) + '">' + esc(fmtRec(bu)) + '</option>'); }
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = (cur && seen[cur]) ? cur : '';
+  fBu = sel.value;
+}
+function buildLeiOptions(){
+  var sel = $('ksLei'), cur = sel.value, seen = {}, opts = ['<option value="">' + allLabel() + '</option>'];
+  for (var i = 0; i < CATS.length; i++) {
+    var c = CATS[i];
+    if (fBu && c[0] !== fBu) continue;
+    if (!seen[c[1]]) { seen[c[1]] = 1; opts.push('<option value="' + esc(c[1]) + '">' + esc(fmtRec(c[1])) + '</option>'); }
+  }
+  sel.innerHTML = opts.join('');
+  sel.value = (cur && seen[cur]) ? cur : '';
+  fLei = sel.value;
+}
+function buildVerdictOptions(){
+  var sel = $('ksVerdict'), cur = sel.value;
+  // 判定选项取自数据本身（不硬编码字形）：完全相同 / 可对应|可對應 / 无对应|無對應
+  var rank = { '完全相同': 0, '可对应': 1, '无对应': 2 };
+  var seen = {}, list = [];
+  for (var i = 0; i < CATS.length; i++) {
+    var v = CATS[i][5] || '';
+    if (v && !seen[v]) { seen[v] = 1; list.push(v); }
+  }
+  list.sort(function(a, b){
+    var ra = rank[k2s(a)], rb = rank[k2s(b)];
+    return (ra === undefined ? 9 : ra) - (rb === undefined ? 9 : rb);
+  });
+  var opts = ['<option value="">' + allLabel() + '</option>'];
+  for (var j = 0; j < list.length; j++) opts.push('<option value="' + esc(list[j]) + '">' + esc(fmtRec(list[j])) + '</option>');
+  sel.innerHTML = opts.join('');
+  sel.value = (cur && seen[cur]) ? cur : '';
+  fVerdict = sel.value;
+}
+function buildPerPageOptions(){
+  var sel = $('ksPerPage'), cur = sel.value;
+  var list = [50, 100, 200];
+  var opts = [];
+  for (var i = 0; i < list.length; i++) opts.push('<option value="' + list[i] + '">' + list[i] + '</option>');
+  sel.innerHTML = opts.join('');
+  sel.value = cur || String(state.perPage || 100);
+}
+
+/* ============================================================
+   字形：UI 文案 / 记录字段 / 下拉标签 全部跟随
+   ============================================================ */
+function applyLangAll(){
+  var lang = displayLang;
+  var nodes = document.querySelectorAll('[data-cn]');
+  for (var i = 0; i < nodes.length; i++) nodes[i].textContent = toLang(nodes[i].getAttribute('data-cn'), lang);
+  var phs = document.querySelectorAll('[data-cn-ph]');
+  for (var j = 0; j < phs.length; j++) phs[j].setAttribute('placeholder', toLang(phs[j].getAttribute('data-cn-ph'), lang));
+  document.documentElement.setAttribute('lang', lang === 't' ? 'zh-HK' : 'zh-CN');
+  buildBuOptions(); buildVerdictOptions(); buildPerPageOptions(); buildLeiOptions();
+}
+function setDisplayLang(lang, force, fromStorage){
+  var next = (lang === 's') ? 's' : 't';
+  if (!force && displayLang === next) return displayLang;
+  displayLang = next;
+  if (!fromStorage) { try { localStorage.setItem(LANG_KEY, next); } catch (e) { /* 隐私模式忽略 */ } }
+
+  var bs = $('langBtnS'), bt = $('langBtnT');
+  if (bs) bs.classList.toggle('active', next === 's');
+  if (bt) bt.classList.toggle('active', next === 't');
+
+  applyLangAll();
+  if (N) render();
+
+  for (var i = 0; i < langListeners.length; i++) {
+    try { langListeners[i](next); } catch (e) { /* 订阅者异常不影响主流程 */ }
+  }
+  return displayLang;
+}
+
+/* ============================================================
+   交互
+   ============================================================ */
+/* ============================================================
+   检索历史（V9.3.1；V10.2 改版）
+   ------------------------------------------------------------
+   · 记录最近检索过的关键词（本机 localStorage，最多 20 条），可一键回填重查；
+   · **与「纪年查询」的历史分开存储**：本页用 kanseki_cat_search_history，
+     纪年查询页用 kanseki_search_history，两边互不干扰（用户要求）。
+   · 不再有「历史」按钮：**点击检索框即显示**历史浮层。
+   记录时机：按 Enter / 点「检索」/ 输入停顿 1.2 秒（即真正执行过的检索）。
+   ============================================================ */
+var HIST_KEY = 'kanseki_cat_search_history';
+var HIST_MAX = 20;
+function histLoad(){
+  try {
+    var a = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string' && x.trim(); }) : [];
+  } catch(e){ return []; }
+}
+function histSave(a){
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(a.slice(0, HIST_MAX))); } catch(e){ /* 忽略 */ }
+  renderHist();
+}
+function histPush(q){
+  q = String(q == null ? '' : q).trim();
+  if (!q) return;
+  var a = histLoad().filter(function(x){ return x !== q; });   // 去重后置顶
+  a.unshift(q);
+  histSave(a);
+}
+function histRemoveAt(i){
+  var a = histLoad();
+  if (i < 0 || i >= a.length) return;
+  a.splice(i, 1);
+  histSave(a);
+}
+function histClear(){ histSave([]); }
+function histAttr(s){ return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function histIsOpen(){ var p = $('ksHistPanel'); return !!p && !p.hidden; }
+function histPanel(open){
+  var p = $('ksHistPanel'), b = $('ksHistBtn');
+  if (!p) return;
+  p.hidden = !open;
+  if (b) b.setAttribute('aria-expanded', String(!!open));
+}
+function renderHist(){
+  var list = $('ksHistList');
+  if (!list) return;
+  var a = histLoad();
+  var n = $('ksHistN');
+  if (n) { n.hidden = !a.length; n.textContent = String(a.length); }
+  if (!a.length) {
+    list.innerHTML = '<li class="ks-hist-empty">' + esc(toDisplay('暂无检索历史')) + '</li>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < a.length; i++) {
+    html += '<li>'
+      + '<button class="ks-hist-item" type="button" data-i="' + i + '" title="' + histAttr(a[i]) + '">'
+      + esc(a[i]) + '</button>'
+      + '<button class="ks-hist-del" type="button" data-di="' + i + '" title="' + esc(toDisplay('删除')) + '" aria-label="' + esc(toDisplay('删除')) + '">×</button>'
+      + '</li>';
+  }
+  list.innerHTML = html;
+}
+function histInit(){
+  var panel = $('ksHistPanel'), list = $('ksHistList'), input = $('ksSearch');
+  if (!panel || !list || !input) return;
+  var clearBtn = $('ksHistClear');
+  if (clearBtn) clearBtn.addEventListener('click', function(e){ e.stopPropagation(); histClear(); });
+  list.addEventListener('click', function(e){
+    var t = e.target;
+    var del = t && t.closest ? t.closest('[data-di]') : null;
+    if (del) { e.stopPropagation(); histRemoveAt(+(del.getAttribute('data-di'))); return; }
+    var it = t && t.closest ? t.closest('[data-i]') : null;
+    if (!it) return;
+    var i = +(it.getAttribute('data-i'));
+    var q = histLoad()[i];
+    if (!q) return;
+    var inp = $('ksSearch');
+    inp.value = q;
+    runSearch(q);
+    histPush(q);          // 重新置顶
+    histPanel(false);
+  });
+  panel.addEventListener('click', function(e){ e.stopPropagation(); });
+  // V10.2：点击/聚焦检索框即显示历史（有历史才显示，避免空白浮层）
+  function maybeShow(){ if (histLoad().length) histPanel(true); }
+  input.addEventListener('click', function(e){ e.stopPropagation(); maybeShow(); });
+  input.addEventListener('focus', function(){ maybeShow(); });
+  document.addEventListener('click', function(){ if (histIsOpen()) histPanel(false); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && histIsOpen()) histPanel(false); });
+  renderHist();
+}
+
+/* ============================================================
+   批量查询（V10.2）
+   ------------------------------------------------------------
+   每行一条查询词，复用与「检索」完全相同的匹配逻辑（runSearch），
+   逐条给出命中数、判定分布与前几条示例。
+   实现要点：批量期间把 render() 短路（batchMode），跑完再按原状态重绘一次，
+   因此批量查询不会打乱当前列表/筛选/分页。
+   ============================================================ */
+var batchMode = false;
+var batchResults = [];
+
+function batchQueryOnly(q){
+  var snap = { raw: state.raw, page: state.page, sel: state.sel, terms: state.terms, rows: state.rows, level: state.level, hint: state.hint, ms: state.ms };
+  batchMode = true;
+  try { runSearch(q); } finally { batchMode = false; }
+  var rows = (state.rows || []).slice();
+  var level = state.level, hint = state.hint;
+  state.raw = snap.raw; state.page = snap.page; state.sel = snap.sel;
+  state.terms = snap.terms; state.rows = snap.rows; state.level = snap.level;
+  state.hint = snap.hint; state.ms = snap.ms;
+  return { rows: rows, level: level, hint: hint };
+}
+
+function batchVerdictCounts(rows){
+  var out = {};
+  for (var k = 0; k < rows.length; k++) {
+    var ci = catIdx[rows[k]];
+    var v = (CATS[ci] || [])[5] || '（未标）';
+    out[v] = (out[v] || 0) + 1;
+  }
+  return out;
+}
+
+function batchSampleLine(i){
+  var ci = catIdx[i], c = CATS[ci] || [];
+  return fmtRec(books[i]) + (authors[i] ? '（' + fmtRec(authors[i]) + '）' : '');
+}
+
+function runBatch(){
+  var box = $('ksBatchInput'), body = $('ksBatchBody'), st = $('ksBatchStatus');
+  if (!box || !body) return;
+  var lines = String(box.value || '').split(/\r?\n/).map(function(s){ return s.trim(); })
+    .filter(function(s){ return s && s.charAt(0) !== '#'; });
+  // 去重
+  var seen = {}, qs = [];
+  for (var i = 0; i < lines.length; i++) { if (!seen[lines[i]]) { seen[lines[i]] = 1; qs.push(lines[i]); } }
+  var MAXQ = 200;
+  var truncated = false;
+  if (qs.length > MAXQ) { qs = qs.slice(0, MAXQ); truncated = true; }
+  if (!qs.length) { if (st) st.textContent = toDisplay('请先粘贴要查询的条目（每行一条）'); return; }
+  if (st) st.textContent = toDisplay('查询中…') + ' 0/' + qs.length;
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  batchResults = qs.map(function(q){
+    var r = batchQueryOnly(q);
+    var rows = r.rows || [];
+    var matches = rows.slice(0, 5).map(function(i){
+      var ci = catIdx[i], c = CATS[ci] || [];
+      return {
+        i: i,
+        book: books[i] || '',
+        author: authors[i] || '',
+        path: PATHS[ci] || '',
+        he: HEL[ci] || '',
+        verdict: c[5] || ''
+      };
+    });
+    return { q: q, n: rows.length, level: r.level, hint: r.hint, counts: batchVerdictCounts(rows),
+      sample: rows.slice(0, 3).map(batchSampleLine), matches: matches, top: matches[0] || null, ai: null, aiState: '' };
+  });
+  // 收尾：按原状态重绘一次（批量期间的 render 被短路了）
+  render();
+  var ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+  renderBatch();
+  var hit = batchResults.filter(function(r){ return r.n > 0; }).length;
+  if (st) st.textContent = toDisplay('完成') + '：' + qs.length + ' ' + toDisplay('条查询，') + hit + ' ' + toDisplay('条有命中') +
+    (truncated ? toDisplay('（仅前 200 条）') : '') + '　' + ms.toFixed(0) + ' ms';
+}
+
+function batchCatCell(r){
+  if (!r.matches || !r.matches.length) return '<span class="ks-dash">—</span>';
+  var out = [];
+  for (var k = 0; k < r.matches.length; k++) {
+    var m = r.matches[k];
+    var line = '<div class="ks-batch-hit">'
+      + '<span class="ks-batch-book">' + esc(fmtRec(m.book)) + '</span>'
+      + (m.author ? '<span class="ks-batch-author">' + esc(fmtRec(m.author)) + '</span>' : '')
+      + '<span class="ks-batch-cat">' + esc(fmtRec(m.path || '')) + '</span>'
+      + (m.he ? '<span class="ks-batch-he">' + esc(fmtRec(m.he)) + '</span>' : '')
+      + (m.verdict ? '<span class="ks-batch-vd">' + esc(fmtRec(m.verdict)) + '</span>' : '')
+      + '</div>';
+    out.push(line);
+    if (k >= 2 && r.matches.length > 3) {
+      out.push('<div class="ks-batch-more">' + esc(toDisplay('等 ' + r.n + ' 条')) + '</div>');
+      break;
+    }
+  }
+  return out.join('');
+}
+
+function batchAiCell(r){
+  if (r.aiState === 'busy') return '<span class="ks-batch-ai-busy">' + esc(toDisplay('复检中…')) + '</span>';
+  if (r.ai && r.ai.consistency) {
+    var v = r.ai.consistency;
+    var cls = (v === '一致') ? 'ok' : 'warn';
+    return '<span class="ks-batch-ai-res ' + cls + '" title="' + esc(String(r.ai.text || '').slice(0, 300)) + '">'
+      + esc(toDisplay(v)) + '</span>';
+  }
+  return '<span class="ks-dash">—</span>';
+}
+
+function renderBatch(){
+  var body = $('ksBatchBody');
+  if (!body) return;
+  if (!batchResults.length) { body.innerHTML = ''; return; }
+  var html = '<table class="ks-batch-table"><thead><tr>'
+    + '<th>#</th><th class="c-q">' + esc(toDisplay('查询词')) + '</th><th class="c-n">' + esc(toDisplay('命中')) + '</th>'
+    + '<th class="c-cat">' + esc(toDisplay('匹配类目（古籍分类 / 合璧类目 / 判定）')) + '</th>'
+    + '<th class="c-ai">' + esc(toDisplay('AI 复检')) + '</th>'
+    + '<th class="c-op">' + esc(toDisplay('操作')) + '</th>'
+    + '</tr></thead><tbody>';
+  for (var i = 0; i < batchResults.length; i++) {
+    var r = batchResults[i];
+    html += '<tr>'
+      + '<td class="n">' + (i + 1) + '</td>'
+      + '<td class="ks-batch-q">' + esc(r.q) + '</td>'
+      + '<td class="n' + (r.n ? '' : ' ks-batch-zero') + '">' + r.n + '</td>'
+      + '<td class="ks-batch-cats">' + batchCatCell(r) + '</td>'
+      + '<td class="ks-batch-ai">' + batchAiCell(r) + '</td>'
+      + '<td class="ks-batch-ops">'
+      + '<button class="ks-batch-op" type="button" data-view-q="' + esc(r.q) + '" title="查看该条完整结果">查看</button>'
+      + (r.top ? '<button class="ks-batch-op primary" type="button" data-ai-row="' + r.top.i + '" data-ai-qi="' + i + '" title="对首个匹配做 AI 复检">AI 复检</button>' : '')
+      + '</td>'
+      + '</tr>';
+  }
+  html += '</tbody></table>';
+  body.innerHTML = html;
+}
+
+/* ---- 批量 AI 复检：逐条复用 aiRecheckRow，结果回写表格 ---- */
+var batchAiRunning = false;
+function batchAiReview(){
+  if (batchAiRunning) return;
+  var tasks = [];
+  for (var i = 0; i < batchResults.length; i++) {
+    if (batchResults[i].top) tasks.push({ qi: i, row: batchResults[i].top.i });
+  }
+  if (!tasks.length) { var st0 = $('ksBatchStatus'); if (st0) st0.textContent = toDisplay('没有可复检的条目'); return; }
+  if (!aiHasKey()) { aiNeedKeyOut(); return; }
+  batchAiRunning = true;
+  var k = 0;
+  var st = $('ksBatchStatus');
+  function finishAll() {
+    batchAiRunning = false;
+    if (st) st.textContent = toDisplay('批量 AI 复检完成') + '（' + tasks.length + ' 条）';
+    renderBatch();
+  }
+  function step() {
+    if (k >= tasks.length) return finishAll();
+    var t = tasks[k++];
+    batchResults[t.qi].aiState = 'busy';
+    if (st) st.textContent = toDisplay('批量 AI 复检中…') + ' ' + k + '/' + tasks.length + '（第 ' + (t.qi + 1) + ' 条）';
+    renderBatch();
+    try {
+      var ret = aiRecheckRow(t.row);
+      if (ret) { /* aiRecheckRow 内部异步 */ }
+    } catch (e) { /* 忽略 */ }
+    var waited = 0;
+    var timer = setInterval(function () {
+      waited += 400;
+      if (!aiBusy) {
+        clearInterval(timer);
+        batchResults[t.qi].aiState = '';
+        batchResults[t.qi].ai = { consistency: aiCtx.consistency, text: aiCtx.answer, at: aiCtx.at };
+        renderBatch();
+        step();
+      } else if (waited > 90000) {
+        clearInterval(timer);
+        batchResults[t.qi].aiState = '';
+        batchResults[t.qi].ai = { consistency: '', text: '复检超时' };
+        renderBatch();
+        step();
+      }
+    }, 400);
+  }
+  step();
+}
+
+function batchPanel(open){
+  var p = $('ksBatchPanel'), b = $('ksBatchBtn');
+  if (!p) return;
+  p.hidden = !open;
+  if (b) b.setAttribute('aria-expanded', String(!!open));
+  if (open) { var t = $('ksBatchInput'); if (t) t.focus(); }
+}
+
+function batchInit(){
+  var btn = $('ksBatchBtn'), panel = $('ksBatchPanel');
+  if (!btn || !panel) return;
+  btn.addEventListener('click', function(e){ e.stopPropagation(); batchPanel(panel.hidden); });
+  var run = $('ksBatchRun'); if (run) run.addEventListener('click', runBatch);
+  var batchAi = $('ksBatchAi'); if (batchAi) batchAi.addEventListener('click', batchAiReview);
+  var bodyEl = $('ksBatchBody');
+  if (bodyEl) bodyEl.addEventListener('click', function(e){
+    var t = e.target;
+    var ai = t && t.closest ? t.closest('[data-ai-row]') : null;
+    if (ai) {
+      var qi = Number(ai.getAttribute('data-ai-qi'));
+      if (qi >= 0 && batchResults[qi]) batchResults[qi].aiState = 'busy';
+      renderBatch();
+      aiRecheckRow(Number(ai.getAttribute('data-ai-row')));
+      return;
+    }
+    var v = t && t.closest ? t.closest('[data-view-q]') : null;
+    if (v) {
+      var q = v.getAttribute('data-view-q');
+      var inp = $('ksSearch');
+      if (inp) { inp.value = q; }
+      batchPanel(false);
+      runSearch(q);
+    }
+  });
+  var clr = $('ksBatchClear'); if (clr) clr.addEventListener('click', function(){
+    var t = $('ksBatchInput'); if (t) t.value = '';
+    batchResults = []; renderBatch();
+    var st = $('ksBatchStatus'); if (st) st.textContent = '';
+  });
+  var cl = $('ksBatchClose'); if (cl) cl.addEventListener('click', function(){ batchPanel(false); });
+  panel.addEventListener('click', function(e){ e.stopPropagation(); });
+}
+
+function clearAll(){
+  $('ksSearch').value = '';
+  // 注意：必须先置空 select.value，再重建选项 ——
+  // buildLeiOptions 会「尽量保留当前值」，若保留旧值则 類 筛选不会被清掉
+  $('ksBu').value = '';
+  $('ksLei').value = '';
+  $('ksVerdict').value = '';
+  fBu = ''; fLei = ''; fVerdict = '';
+  buildLeiOptions();
+  state.page = 1;
+  runSearch('');
+}
+function bindEvents(){
+  var input = $('ksSearch'), timer = null, histTimer = null;
+  // 检索稳定后再记历史：按 Enter / 点「检索」立即记；纯打字则停顿 1.2 秒后记，
+  // 避免把「周」「周易」这种半截输入都记进去
+  function settle(q){
+    if (histTimer) clearTimeout(histTimer);
+    histTimer = setTimeout(function(){ histPush(q); }, 1200);
+  }
+  function commit(){ if (timer) clearTimeout(timer); if (histTimer) clearTimeout(histTimer); }
+  input.addEventListener('input', function(){
+    if (timer) clearTimeout(timer);
+    var v = input.value;
+    timer = setTimeout(function(){ runSearch(v); settle(v); }, 250);   // debounce 250ms
+  });
+  input.addEventListener('keydown', function(e){
+    if (e.key === 'Enter') { commit(); runSearch(input.value); histPush(input.value); }
+  });
+  $('ksGo').addEventListener('click', function(){ commit(); runSearch(input.value); histPush(input.value); });
+  $('ksClear').addEventListener('click', clearAll);
+  histInit();
+  batchInit();
+
+  $('ksBu').addEventListener('change', function(){ fBu = this.value; buildLeiOptions(); state.page = 1; runSearch(input.value); });
+  $('ksLei').addEventListener('change', function(){ fLei = this.value; state.page = 1; runSearch(input.value); });
+  $('ksVerdict').addEventListener('change', function(){ fVerdict = this.value; state.page = 1; runSearch(input.value); });
+  $('ksPerPage').addEventListener('change', function(){ state.perPage = (+this.value) || 100; state.page = 1; render(); });
+
+  $('ksPrev').addEventListener('click', function(){ if (state.page > 1) { state.page--; render(); } });
+  $('ksNext').addEventListener('click', function(){
+    var pages = Math.max(1, Math.ceil(((state.rows || []).length) / state.perPage));
+    if (state.page < pages) { state.page++; render(); }
+  });
+
+  var _ls = $('langBtnS'), _lt = $('langBtnT');
+  if (_ls) _ls.addEventListener('click', function(){ setDisplayLang('s'); });
+  if (_lt) _lt.addEventListener('click', function(){ setDisplayLang('t'); });
+
+  // 桌面外壳（标题栏「简/繁」）在同一 iframe 内直接调用 KansekiLang；
+  // 其它已打开页面经 storage 事件跟随
+  window.addEventListener('storage', function(e){
+    if (e && e.key === LANG_KEY) setDisplayLang(e.newValue === 's' ? 's' : 't', false, true);
+  });
+}
+
+/* ============================================================
+   对外字形接口（桌面版标题栏「简/繁」按钮依赖，与 index.html 一致）
+   ============================================================ */
+if (typeof window !== 'undefined') window.KansekiLang = {
+  get: function(){ return displayLang; },
+  set: function(lang){ setDisplayLang(lang === 's' ? 's' : 't'); },
+  toggle: function(){ setDisplayLang(displayLang === 't' ? 's' : 't'); return displayLang; },
+  KEY: LANG_KEY,
+  onChange: function(fn){
+    if (typeof fn !== 'function') return function(){};
+    langListeners.push(fn);
+    return function(){
+      var i = langListeners.indexOf(fn);
+      if (i >= 0) langListeners.splice(i, 1);
+    };
+  },
+  ready: true
+};
+
+/* ============================================================
+   AI 复检（V9.3）
+   ------------------------------------------------------------
+   交互：
+     · 单击工具条「AI 复检」
+         – 表格里**选中了某行** → 复检该条
+         – 否则 → **复检搜索框里的内容**（书不在本表里也能查）
+     · 长按（≥650ms）→ 弹窗：整页复检 / 提问
+   输出契约：
+     · 第一行必须是 【一致性】一致 | 可能不一致 | 不一致
+     · 不再限制篇幅；要求独立判断、不得默认本表正确
+     · 不一致 / 可能不一致 一律**标红**
+   联网查证：
+     · 桌面版由 Rust 检索 Bing（无跨域限制），把真实网页标题/摘要/链接
+       作为「网络查证资料」注入提示词，要求模型据此交叉核对
+     · 网页版受浏览器跨域限制无法检索，会在结果区明确说明
+   ============================================================ */
+var AI_LONGPRESS_MS = 650;
+var aiBusy = false;
+var aiHistory = [];
+var aiCtx = {
+  mode: '', idx: null, query: '', consistency: '',
+  answer: '', model: '', at: '', via: '',
+  searchHits: [], searchErr: '', fromReasoning: false
+};
+
+function aiLib(){ return window.KansekiAI; }
+
+/* ---------- v1.14 多 API：本功能（古籍类目查询）选用 AI ---------- */
+var AI_PROFILE_SELECTS = ['ksAiProfile', 'ksAiProfile2'];
+
+function aiProfilesList(){
+  var lib = aiLib();
+  if (!lib || typeof lib.listProfiles !== 'function') return [];
+  try { var ps = lib.listProfiles(); return Array.isArray(ps) ? ps : []; } catch (e) { return []; }
+}
+/* 本功能实际使用的配置（getFeatureConfig 不存在时回退旧 getConfig，兼容旧版 ai-config.js） */
+function aiFeatureConfig(){
+  var lib = aiLib();
+  if (!lib) return null;
+  try {
+    if (typeof lib.getFeatureConfig === 'function') return lib.getFeatureConfig('kanseki');
+    if (typeof lib.getConfig === 'function') return lib.getConfig();
+  } catch (e) { /* 忽略 */ }
+  return null;
+}
+function aiFeatureProfileId(){
+  var lib = aiLib();
+  try {
+    if (lib && typeof lib.getFeatureProfileId === 'function') return String(lib.getFeatureProfileId('kanseki') || '');
+  } catch (e) { /* 忽略 */ }
+  var c = aiFeatureConfig();
+  return (c && c.profileId) ? String(c.profileId) : '';
+}
+function aiHasKey(){ var c = aiFeatureConfig(); return !!(c && c.hasKey); }
+function aiProfileName(){
+  var c = aiFeatureConfig();
+  if (!c) return 'AI';
+  return String(c.profileName || c.providerName || 'AI');
+}
+function aiCfgText(){
+  var c = aiFeatureConfig();
+  if (!c) return '';
+  if (!c.hasKey) return toDisplay('未配置 API');
+  var t = toDisplay('模型') + '：' + (c.model || '');
+  if (c.profileName) t += ' · ' + c.profileName;
+  return t;
+}
+function aiNeedKeyMsg(){
+  var c = aiFeatureConfig();
+  var who = (c && (c.profileName || c.providerName)) || '';
+  return toDisplay(who ? ('尚未配置「' + who + '」的 API Key。') : '尚未配置 AI API Key。');
+}
+function aiAttr(s){ return aiEsc(s).replace(/"/g, '&quot;'); }
+function aiProfileOptionHtml(ps, cur){
+  if (!ps.length) return '<option value="">' + aiEsc(toDisplay('尚未配置 AI')) + '</option>';
+  return ps.map(function(p){
+    var label = p.name || p.providerName || p.id;
+    if (p.model) label += ' · ' + p.model;
+    if (!p.hasKey) label += toDisplay('（未配置 Key）');
+    return '<option value="' + aiAttr(p.id) + '"' + (p.id === cur ? ' selected' : '') + '>' +
+      aiEsc(toDisplay(label)) + '</option>';
+  }).join('');
+}
+/* 同步两处下拉（结果区 + 弹窗）、「设置」旁文案、弹窗底部配置文案 */
+function aiRefreshProfileUi(){
+  var ps = aiProfilesList();
+  var cur = aiFeatureProfileId();
+  var valid = ps.some(function(p){ return p.id === cur; });
+  var selected = valid ? cur : (ps.length ? ps[0].id : '');
+  AI_PROFILE_SELECTS.forEach(function(id){
+    var el = $(id);
+    if (!el) return;
+    el.innerHTML = aiProfileOptionHtml(ps, selected);
+    el.disabled = !ps.length;
+    if (ps.length) el.value = selected;
+  });
+  var c = aiFeatureConfig();
+  var tx = $('ksAiCfgTx');
+  if (tx) {
+    tx.textContent = (c && c.hasKey)
+      ? (toDisplay('当前') + '：' + ((c.profileName || c.providerName || '') + (c.model ? ' · ' + c.model : '')))
+      : toDisplay('尚未配置 API Key');
+  }
+  if ($('ksAiCfg')) $('ksAiCfg').textContent = aiCfgText();
+}
+function aiOnProfileChange(ev){
+  var el = ev && ev.target;
+  if (!el || AI_PROFILE_SELECTS.indexOf(el.id) < 0) return;
+  var lib = aiLib();
+  if (!lib || typeof lib.setFeatureProfile !== 'function') return;
+  try { lib.setFeatureProfile('kanseki', String(el.value || '') || null); } catch (e) { /* 忽略 */ }
+  aiRefreshProfileUi();
+  var c = aiFeatureConfig();
+  var nm = (c && (c.profileName || c.providerName)) || 'AI';
+  if (c && !c.hasKey) aiLocalToast('已切换为「' + nm + '」，该 API 尚未配置 Key，请到设置填写', true);
+  else aiLocalToast('已切换为「' + nm + '」', false);
+}
+function aiGlyphWord(){ return displayLang === 't' ? '繁体中文' : '简体中文'; }
+function aiStamp(){
+  var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+
+/* ---------- 送审文本 ---------- */
+function aiRowLine(i){
+  var ci = catIdx[i], c = CATS[ci] || [];
+  return (i + 1) + '. ' + (c[0] || '') + '／' + (c[1] || '') + (c[2] ? '／' + c[2] : '') +
+    ' ｜《' + (books[i] || '') + '》 ｜' + (authors[i] || '（原著者空缺）') +
+    ' ｜合璧中是否有相同类目：' + (HEL[ci] || '（无）') + ' ｜是否一致：' + (c[5] || '');
+}
+function aiItemText(i){
+  var ci = catIdx[i], c = CATS[ci] || [];
+  return '序列号：' + (i + 1) + '\n' +
+    '书名：《' + (books[i] || '') + '》\n' +
+    '著者：' + (authors[i] || '（原著者空缺）') + '\n' +
+    '《中国古籍总目》分类（部/类/属）：' + (PATHS[ci] || '') + '\n' +
+    '本表给出的合璧类目：' + (HEL[ci] || '（无对应）') + '\n' +
+    '本表判定：' + (c[5] || '') + (c[6] ? '（备注：' + c[6] + '）' : '');
+}
+function aiSummary(idxs){
+  var byVd = {}, byBu = {}, k, c, key;
+  for (k = 0; k < idxs.length; k++) {
+    c = CATS[catIdx[idxs[k]]] || [];
+    key = c[5] || '（空）'; byVd[key] = (byVd[key] || 0) + 1;
+    key = c[0] || '（空）'; byBu[key] = (byBu[key] || 0) + 1;
+  }
+  function fmt(o){
+    var a = [];
+    for (var x in o) if (Object.prototype.hasOwnProperty.call(o, x)) a.push(x + ' ' + o[x]);
+    return a.join('、');
+  }
+  return '【总体统计】\n本次送审 ' + idxs.length + ' 条；当前筛选共 ' +
+    fmtNum((state.rows || []).length) + ' 条，全库 ' + fmtNum(META.total || N) + ' 条。\n' +
+    '判定分布：' + fmt(byVd) + '\n部别分布：' + fmt(byBu) + '\n';
+}
+function aiPick(scope){
+  var rows = state.rows || [];
+  function spreadFrom(list, want){
+    var out = [], n = list.length, i;
+    if (n <= 0) return out;
+    want = Math.min(want, n);
+    for (i = 0; i < want; i++) out.push(list[Math.floor(i * n / want)]);
+    return out;
+  }
+  if (scope === 'page') {
+    var per = state.perPage || 100, start = (state.page - 1) * per;
+    return rows.slice(start, start + per).slice(0, 100);
+  }
+  if (scope === 'all') {
+    var want = Math.min(100, N), out = [], i;
+    for (i = 0; i < want; i++) out.push(Math.floor(i * N / want));
+    return out;
+  }
+  return spreadFrom(rows, 100);
+}
+function aiScopeLabel(){
+  var s = $('ksAiScope') ? $('ksAiScope').value : 'page';
+  if (s === 'sample') return toDisplay('当前结果抽样');
+  if (s === 'all') return toDisplay('全库抽样');
+  return toDisplay('当前页');
+}
+
+/* ---------- 网络查证资料 ---------- */
+function aiSearchBlock(hits, err){
+  var L = [];
+  if (hits && hits.length) {
+    L.push('【网络查证资料】（由本程序联网检索所得，可能与主题无关或不可靠，请自行甄别采信）');
+    for (var i = 0; i < hits.length; i++) {
+      L.push((i + 1) + '. ' + hits[i].title);
+      if (hits[i].snippet) L.push('   摘要：' + hits[i].snippet);
+      if (hits[i].url) L.push('   来源：' + hits[i].url);
+    }
+  } else {
+    L.push('【网络查证资料】未能取得（' + (err || '未检索到结果') + '）。');
+    L.push('注意：本次没有网络资料可参考，请仅凭你自身的知识判断，并在回答中说明这一限制。');
+  }
+  return L.join('\n');
+}
+function aiSearchQueriesForRow(i){
+  var ci = catIdx[i], c = CATS[ci] || [];
+  var b = books[i] || '', a = authors[i] || '';
+  var qs = [];
+  if (b) qs.push('《' + b + '》' + (a ? ' ' + a : ''));
+  if (b) qs.push(b + ' 古籍 分类 四部');
+  return qs.slice(0, 2);
+}
+function aiSearchQueriesForText(t){
+  var q = String(t || '').replace(/^[书著类合判]:/, '').trim();
+  if (!q) return [];
+  return [q + ' 古籍', q + ' 中国古籍总目 分类'].slice(0, 2);
+}
+/* 依次执行若干检索词，合并去重，最多 max 条 */
+function aiRunSearches(queries, max){
+  var lib = aiLib();
+  if (!lib || !lib.search) return Promise.resolve({ hits: [], err: '检索不可用' });
+  max = max || 5;
+  var all = [], seen = {}, errors = [];
+  var chain = Promise.resolve();
+  queries.forEach(function (q) {
+    chain = chain.then(function () {
+      if (all.length >= max) return null;
+      return lib.search(q, Math.max(3, max - all.length)).then(function (r) {
+        if (r && r.ok && r.hits) {
+          r.hits.forEach(function (h) {
+            if (all.length < max && h && h.url && !seen[h.url]) { seen[h.url] = 1; all.push(h); }
+          });
+        } else if (r && r.error) {
+          errors.push(r.error);
+        }
+        return null;
+      });
+    });
+  });
+  return chain.then(function () {
+    return { hits: all, err: all.length ? '' : (errors[0] || '未检索到结果') };
+  });
+}
+
+/* ---------- 提示词 ---------- */
+function aiHeaderCommon(){
+  return [
+    '你是中国古籍编目与版本目录学专家，熟悉《中国古籍总目》与山东大学《全球汉籍合璧工程》分类体系。',
+    '',
+    '【最重要的前提】不要把用户提供的「本表分类」当作正确无误 —— 它是人工整理的，可能存在错漏。',
+    '请**独立判断**，并以你自身的知识 + 用户提供的网络查证资料为依据，再与本表核对。',
+    '',
+    '【输出格式】第一行必须且只能是下列三者之一（不要加任何其它字符）：',
+    '【一致性】一致',
+    '【一致性】可能不一致',
+    '【一致性】不一致',
+    '含义：一致＝你的判断与本表相同；可能不一致＝有疑点、证据不足、或本表虽可接受但并非最佳；不一致＝本表分类明显有误。',
+    '',
+    '第一行之后可自由作答，篇幅不限，但应包含：',
+    '一、你的判断：该书在《全球汉籍合璧工程》中应归的类目；在《中国古籍总目》中应归的部/类/属。',
+    '二、依据：书名、著者、内容性质、成书年代、版本、历代书目著录等。',
+    '三、网络资料的使用：明确指出哪些结论有网络资料支持、哪些仅凭你自身知识；若网络资料与你的判断冲突，要点明。',
+    '四、若与本表不一致，请给出具体修改建议（应改成什么）。',
+    '',
+    '回答使用' + aiGlyphWord() + '。'
+  ].join('\n');
+}
+function aiItemMessages(i, search){
+  var L = [];
+  L.push('【待复核条目】');
+  L.push(aiItemText(i));
+  L.push('');
+  L.push(aiSearchBlock(search && search.hits, search && search.err));
+  return [
+    { role: 'system', content: aiHeaderCommon() },
+    { role: 'user', content: L.join('\n') }
+  ];
+}
+/* 搜索框内容复检：这本书可能根本不在本表里 */
+function aiQueryMessages(q, candidates, search){
+  var L = [];
+  L.push('【用户要查的书】');
+  L.push(String(q || '').trim());
+  L.push('');
+  L.push('【本表中书名相近的记录】（用于核对；若为空说明本表没有收录）');
+  if (candidates && candidates.length) {
+    for (var i = 0; i < candidates.length; i++) L.push(aiRowLine(candidates[i]));
+  } else {
+    L.push('（本表中未找到书名相近的记录 —— 请按你的知识判断该书应归何类，并说明本表未收录）');
+  }
+  L.push('');
+  L.push(aiSearchBlock(search && search.hits, search && search.err));
+  L.push('');
+  L.push('请判断这本书的正确归类，并按格式先给出与本表的一致性判定。若本表未收录该书，一致性请判为「不一致」，并在回答中说明本表缺少该条。');
+  return [
+    { role: 'system', content: aiHeaderCommon() },
+    { role: 'user', content: L.join('\n') }
+  ];
+}
+/* 整页复检 */
+function aiPageMessages(idxs){
+  return [
+    {
+      role: 'system',
+      content: [
+        '你是中国古籍编目专家，熟悉《中国古籍总目》与山东大学《全球汉籍合璧工程》分类体系。',
+        '用户给出若干已著录古籍（含部／类／属、书名、著者、本表给出的合璧类目与判定）。',
+        '**不要默认本表分类正确**，请独立核对。',
+        '输出：先一句总体判断，然后列出可疑条目（序号 + 问题 + 建议类目），再列需人工确认的边界情形。篇幅不限。',
+        '回答使用' + aiGlyphWord() + '。'
+      ].join('\n')
+    },
+    { role: 'user', content: aiSummary(idxs) + '\n【待复核条目】\n' + idxs.map(aiRowLine).join('\n') }
+  ];
+}
+function aiAskMessages(q){
+  var sys = [
+    '你是中国古籍编目专家，熟悉《中国古籍总目》与山东大学《全球汉籍合璧工程》分类体系。',
+    '**不要默认用户提供的分类正确**；有疑问就直说。回答用' + aiGlyphWord() + '，详略自定。'
+  ].join('\n');
+  if (!aiHistory.length) {
+    var idxs = aiPick($('ksAiScope') ? $('ksAiScope').value : 'page');
+    aiHistory = [{ role: 'system', content: sys }];
+    if (idxs.length) {
+      aiHistory.push({ role: 'user', content: aiSummary(idxs) + '\n【当前结果】\n' + idxs.map(aiRowLine).join('\n') });
+      aiHistory.push({ role: 'assistant', content: '已了解这批条目，请提问。' });
+    }
+  }
+  aiHistory.push({ role: 'user', content: q });
+  return aiHistory;
+}
+
+/* ---------- 判定解析与渲染 ---------- */
+function aiEsc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function aiParseConsistency(text){
+  var t = String(text || '');
+  var m = /【\s*一致性\s*】\s*(可能不一致|不一致|一致)/.exec(t);
+  if (m) return m[1];
+  var head = t.slice(0, 200);
+  if (/可能不一致/.test(head)) return '可能不一致';
+  if (/不一致/.test(head)) return '不一致';
+  if (/一致/.test(head)) return '一致';
+  return '不一致';   // 解析不出时按最需提醒的一档处理
+}
+function aiRenderMd(text, red){
+  var lines = String(text || '').split('\n'), out = [], i, ln;
+  for (i = 0; i < lines.length; i++) {
+    ln = aiEsc(lines[i]);
+    ln = ln.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    if (/^#{1,4}\s+/.test(lines[i])) { out.push('<span class="ks-md-h">' + ln.replace(/^#{1,4}\s+/, '') + '</span>'); continue; }
+    if (/^\s*[-*]\s+/.test(lines[i])) { out.push('<span class="ks-md-li">• ' + ln.replace(/^\s*[-*]\s+/, '') + '</span>'); continue; }
+    out.push(ln);
+  }
+  var html = out.join('\n');
+  return red ? '<span class="ks-overturn">' + html + '</span>' : html;
+}
+function aiConsistencyBadge(v){
+  var cls = v === '一致' ? 'ks-vd-keep' : 'ks-vd-overturn';
+  return '<span class="ks-vd ' + cls + '">' + esc(toDisplay(v)) + '</span>';
+}
+function aiIsRed(v){ return v !== '一致'; }
+
+/* ---------- 结果区 ---------- */
+function aiResetOut(){
+  var o = $('ksAiOut'); if (o) o.hidden = true;
+  if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = '';
+  if ($('ksAiVerdict')) $('ksAiVerdict').innerHTML = '';
+  if ($('ksAiSrc')) { $('ksAiSrc').innerHTML = ''; $('ksAiSrc').hidden = true; }
+  if ($('ksAiWarn')) $('ksAiWarn').hidden = true;
+  if ($('ksAiFb')) $('ksAiFb').hidden = true;
+}
+function aiHintOut(msg){
+  var o = $('ksAiOut');
+  if (!o) return;
+  o.hidden = false;
+  if ($('ksAiVerdict')) $('ksAiVerdict').innerHTML = '';
+  if ($('ksAiSrc')) $('ksAiSrc').hidden = true;
+  if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = '<span style="color:var(--color-text-muted)">' + aiEsc(toDisplay(msg)) + '</span>';
+  if ($('ksAiWarn')) $('ksAiWarn').hidden = true;
+  if ($('ksAiFb')) $('ksAiFb').hidden = true;
+}
+/* 未配置 API 时的提示：API 设置统一在设置页进行，本页不提供入口 */
+function aiNeedKeyOut(){
+  var o = $('ksAiOut');
+  if (!o) return;
+  o.hidden = false;
+  if ($('ksAiVerdict')) $('ksAiVerdict').innerHTML = '';
+  if ($('ksAiSrc')) $('ksAiSrc').hidden = true;
+  if ($('ksAiOutBody')) {
+    $('ksAiOutBody').innerHTML =
+      '<span style="color:var(--color-text-muted)">' + aiEsc(aiNeedKeyMsg()) +
+      aiEsc(toDisplay(' 请到「设置 → API 管理」中配置。')) + '</span>';
+  }
+}
+function aiBusyOut(msg){
+  var o = $('ksAiOut'); if (!o) return;
+  o.hidden = false;
+  if ($('ksAiVerdict')) $('ksAiVerdict').innerHTML = '';
+  if ($('ksAiSrc')) $('ksAiSrc').hidden = true;
+  if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = '<span class="ks-ai-busy"></span>' + aiEsc(toDisplay(msg || '正在请求…'));
+  if ($('ksAiWarn')) $('ksAiWarn').hidden = true;
+  if ($('ksAiFb')) $('ksAiFb').hidden = true;
+}
+function aiShowSearch(srcEl, search){
+  if (!srcEl) return;
+  srcEl.hidden = false;
+  if (search && search.hits && search.hits.length) {
+    var links = search.hits.slice(0, 3).map(function (h, i) {
+      return '<a href="' + aiEsc(h.url) + '" target="_blank" rel="noopener">[' + (i + 1) + ']</a>';
+    }).join(' ');
+    srcEl.innerHTML = esc(toDisplay('已联网查证')) + '：' + search.hits.length + ' ' + esc(toDisplay('条网络资料')) + ' ' + links;
+  } else {
+    srcEl.innerHTML = '<span style="color:var(--color-text-muted)">' +
+      esc(toDisplay('未能联网查证：' + ((search && search.err) || '未检索到结果'))) + '</span>';
+  }
+}
+function aiFinish(result, search, ctxBase){
+  var v = aiParseConsistency(result.content);
+  var red = aiIsRed(v);
+  aiCtx = {
+    mode: ctxBase.mode, idx: ctxBase.idx === undefined ? null : ctxBase.idx,
+    query: ctxBase.query || '',
+    consistency: v, answer: result.content,
+    model: result.model || '', profileName: aiProfileName(), at: aiStamp(), via: result.via || '',
+    searchHits: (search && search.hits) || [], searchErr: (search && search.err) || '',
+    fromReasoning: !!result.from_reasoning
+  };
+  var o = $('ksAiOut'); if (o) o.hidden = false;
+  if ($('ksAiVerdict')) $('ksAiVerdict').innerHTML = aiConsistencyBadge(v);
+  aiShowSearch($('ksAiSrc'), search);
+  if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = aiRenderMd(result.content, red);
+  if ($('ksAiWarn')) $('ksAiWarn').hidden = !red;
+  if ($('ksAiFb')) $('ksAiFb').hidden = true;
+  if (red && $('ksAiWarnTx')) {
+    $('ksAiWarnTx').innerHTML = v === '不一致'
+      ? esc(toDisplay('复检结论与本表分类不一致。请截图此结果并联系软件开发者修改条目内容。'))
+      : esc(toDisplay('复检结论与本表分类可能不一致，请人工复核后再决定是否修改条目。'));
+  }
+}
+
+/* ---------- 复检入口：选中行优先，否则复检搜索框内容 ---------- */
+function aiRecheck(){
+  if (aiBusy) return;
+  if (state.sel !== null && state.sel !== undefined) return aiRecheckRow(state.sel);
+  var q = ($('ksSearch') ? String($('ksSearch').value || '') : '').trim();
+  if (q) return aiRecheckQuery(q);
+  aiHintOut('请先在搜索框输入书名，或在表格中点击选中一条记录，再点「AI 复检」。（长按本按钮可整页复检或提问）');
+}
+function aiRecheckRow(i){
+  if (!aiHasKey()) { aiNeedKeyOut(); return; }
+  aiBusy = true;
+  aiBusyOut('正在联网查证并复检第 ' + (i + 1) + ' 条…');
+  aiRunSearches(aiSearchQueriesForRow(i), 5).then(function (search) {
+    if (!search.hits.length) aiBusyOut('未取得网络资料，改为凭模型知识复检第 ' + (i + 1) + ' 条…');
+    return aiLib().chat(aiItemMessages(i, search), { temperature: 0.2, feature: 'kanseki' }).then(function (r) {
+      aiBusy = false;
+      if (r.from_reasoning) r.content = r.content;
+      aiFinish(r, search, { mode: 'row', idx: i });
+    });
+  }).catch(function (e) {
+    aiBusy = false;
+    if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = '<span style="color:#c0392b">' + aiEsc(String(e && e.message || e)) + '</span>';
+  });
+}
+function aiRecheckQuery(q){
+  if (!aiHasKey()) { aiNeedKeyOut(); return; }
+  // 本表中的候选（用当前检索结果的前几条）
+  var cands = (state.rows || []).slice(0, 5);
+  aiBusy = true;
+  aiBusyOut('正在联网查证并复检「' + q + '」…');
+  aiRunSearches(aiSearchQueriesForText(q), 5).then(function (search) {
+    if (!search.hits.length) aiBusyOut('未取得网络资料，改为凭模型知识复检「' + q + '」…');
+    return aiLib().chat(aiQueryMessages(q, cands, search), { temperature: 0.2, feature: 'kanseki' }).then(function (r) {
+      aiBusy = false;
+      aiFinish(r, search, { mode: 'query', query: q });
+    });
+  }).catch(function (e) {
+    aiBusy = false;
+    if ($('ksAiOutBody')) $('ksAiOutBody').innerHTML = '<span style="color:#c0392b">' + aiEsc(String(e && e.message || e)) + '</span>';
+  });
+}
+
+/* ---------- 导出 Markdown ---------- */
+function aiReportMd(){
+  if (!aiCtx.answer) return '';
+  var T = toDisplay, D = fmtRec;
+  var L = [];
+  L.push('# ' + T('古籍类目复检报告'));
+  L.push('');
+  if (aiCtx.mode === 'row' && aiCtx.idx !== null) {
+    var i = aiCtx.idx, ci = catIdx[i], c = CATS[ci] || [];
+    L.push('- ' + T('复检对象') + '：' + T('本表第') + ' ' + (i + 1) + ' ' + T('条'));
+    L.push('- ' + T('书名') + '：《' + D(books[i] || '') + '》');
+    L.push('- ' + T('著者') + '：' + (authors[i] ? D(authors[i]) : T('（原著者空缺）')));
+    L.push('- ' + T('《中国古籍总目》分类') + '：' + D(PATHS[ci] || ''));
+    L.push('- ' + T('本表合璧类目') + '：' + (HEL[ci] ? D(HEL[ci]) : T('（无对应）')));
+    L.push('- ' + T('本表判定') + '：' + D(c[5] || ''));
+  } else {
+    L.push('- ' + T('复检对象') + '：' + T('搜索框内容') + '「' + (aiCtx.query || '') + '」');
+  }
+  L.push('- ' + T('一致性判定') + '：**' + T(aiCtx.consistency) + '**');
+  L.push('- ' + T('模型') + '：' + (aiCtx.model || ''));
+  L.push('- ' + T('AI 配置') + '：' + (aiCtx.profileName || ''));
+  L.push('- ' + T('时间') + '：' + aiCtx.at);
+  L.push('- ' + T('通道') + '：' + (aiCtx.via === 'tauri' ? T('桌面版（Rust 桥）') : T('网页版（直连）')));
+  L.push('- ' + T('网络查证') + '：' + (aiCtx.searchHits.length
+    ? aiCtx.searchHits.length + ' ' + T('条资料')
+    : T('未能取得') + '（' + (aiCtx.searchErr || '') + '）'));
+  if (aiCtx.searchHits.length) {
+    L.push('');
+    L.push('## ' + T('网络查证资料来源'));
+    L.push('');
+    aiCtx.searchHits.forEach(function (h, k) {
+      L.push((k + 1) + '. [' + h.title + '](' + h.url + ')');
+      if (h.snippet) L.push('   ' + h.snippet);
+    });
+  }
+  L.push('');
+  L.push('## ' + T('复检意见'));
+  L.push('');
+  L.push(aiCtx.answer);
+  L.push('');
+  return L.join('\n');
+}
+function aiExportMd(){
+  var md = aiReportMd();
+  if (!md) return;
+  var ts = aiCtx.at.replace(/[-: ]/g, '');
+  var name = '古籍类目复检_' + (aiCtx.mode === 'row' && aiCtx.idx !== null ? (aiCtx.idx + 1) : '搜索') + '_' + ts + '.md';
+  aiLib().saveExport(name, md).then(function (r) {
+    if (!r.ok) { aiLocalToast('导出失败：' + (r.error || ''), true); return; }
+    if (!aiLib().notifyExport({ name: r.name, path: r.path, kind: 'Markdown', size: md.length })) {
+      aiLocalToast('已导出 Markdown：' + r.name + '（请查看浏览器下载）', false);
+    }
+  });
+}
+
+/* 网页版（不在外壳 iframe 内）自带的轻提示 */
+function aiLocalToast(msg, isErr){
+  var el = document.getElementById('ksLocalToast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'ksLocalToast';
+    el.className = 'ks-ltoast';
+    document.body.appendChild(el);
+  }
+  el.textContent = toDisplay(msg);
+  el.className = 'ks-ltoast' + (isErr ? ' err' : '') + ' show';
+  clearTimeout(el._t);
+  el._t = setTimeout(function () { el.className = 'ks-ltoast' + (isErr ? ' err' : ''); }, 5000);
+}
+
+/* ---------- 反馈错误结果 ---------- */
+function aiFeedbackText(){
+  var note = $('ksAiFbNote') ? String($('ksAiFbNote').value || '').trim() : '';
+  var md = aiReportMd();
+  var head = '【古籍编目工具 · 类目错误反馈】\n' +
+    '复检结论与本表分类' + aiCtx.consistency + '，需核对条目内容。\n\n';
+  return head + md + (note ? '\n## 补充说明\n\n' + note + '\n' : '');
+}
+function aiFeedbackMail(){
+  var txt = aiFeedbackText();
+  if (!txt) return;
+  var to = (aiLib() && aiLib().getConfig().email) || '';
+  var subject = '【古籍类目复检】' + aiCtx.consistency + ' 第' + (aiCtx.idx === null ? '（搜索）' : (aiCtx.idx + 1)) + '条';
+  var url = 'mailto:' + encodeURIComponent(to) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(txt);
+  if (!to) {
+    // 无收件邮箱 → 回落为复制；把「为什么没发邮件」一并带上（否则提示会被复制结果覆盖）
+    aiFeedbackCopy('未填收件邮箱，已改为复制报告');
+    return;
+  }
+  if ($('ksAiFbTip')) $('ksAiFbTip').textContent = toDisplay('已调用系统邮件客户端');
+  if (aiLib() && aiLib().openExternal) aiLib().openExternal(url);
+  else try { window.open(url, '_blank'); } catch (e) { /* 忽略 */ }
+}
+function aiFeedbackCopy(prefix){
+  var txt = aiFeedbackText();
+  if (!txt) return;
+  function done(ok){
+    var base = ok ? '报告已复制到剪贴板' : '复制失败，请手动选择文本';
+    if ($('ksAiFbTip')) $('ksAiFbTip').textContent = toDisplay(prefix ? (prefix + '；' + base) : base);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+    return;
+  }
+  var ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  done(ok);
+}
+
+/* ---------- 弹窗（整页复检 / 提问） ---------- */
+function aiPush(kind, text, meta){
+  var body = $('ksAiBody');
+  if (!body) return null;
+  var d = document.createElement('div');
+  d.className = 'ks-ai-msg ' + kind;
+  if (meta) {
+    var m = document.createElement('span');
+    m.className = 'ks-ai-meta';
+    m.textContent = meta;
+    d.appendChild(m);
+  }
+  d.appendChild(document.createTextNode(String(text)));
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  return d;
+}
+function aiSetBusy(on, label){
+  aiBusy = !!on;
+  ['ksAiRecheck', 'ksAiAsk'].forEach(function (id) {
+    var el = $(id); if (el) el.disabled = !!on;
+  });
+  var sub = $('ksAiSub');
+  if (sub) {
+    sub.textContent = '';
+    if (on) {
+      var sp = document.createElement('span');
+      sp.className = 'ks-ai-busy';
+      sub.appendChild(sp);
+      sub.appendChild(document.createTextNode(toDisplay(label || '正在请求…')));
+    }
+  }
+}
+function aiTab(which){
+  var page = $('ksAiPanePage'), ask = $('ksAiPaneAsk');
+  var bp = $('ksAiTabPage'), ba = $('ksAiTabAsk');
+  if (!page || !ask) return;
+  var isAsk = (which === 'ask');
+  page.hidden = isAsk;
+  ask.hidden = !isAsk;
+  if (bp) bp.classList.toggle('active', !isAsk);
+  if (ba) ba.classList.toggle('active', isAsk);
+}
+function aiOpenModal(which){
+  var m = $('ksAiModal');
+  if (!m) return;
+  m.hidden = false;
+  aiTab(which || 'page');
+  aiRefreshProfileUi();
+  if (!aiHasKey()) {
+    aiPush('err', aiNeedKeyMsg() + toDisplay('请到「设置 → API 管理」填写。'), toDisplay('提示'));
+  }
+  var t = $('ksAiInput'); if (t) setTimeout(function () { t.focus(); }, 50);
+}
+function aiCloseModal(){
+  var m = $('ksAiModal');
+  if (m) m.hidden = true;
+}
+function aiPageRecheck(){
+  if (aiBusy) return;
+  if (!aiHasKey()) { aiPush('err', aiNeedKeyMsg() + toDisplay('请到「设置 → API 管理」填写。'), toDisplay('提示')); return; }
+  var idxs = aiPick($('ksAiScope') ? $('ksAiScope').value : 'page');
+  if (!idxs.length) { aiPush('err', toDisplay('当前结果为空，没有可送审的条目。'), toDisplay('提示')); return; }
+  $('ksAiBody').innerHTML = '';
+  aiPush('user', toDisplay('整页复检：送审 ') + idxs.length + toDisplay(' 条（') + aiScopeLabel() + '）', toDisplay('我'));
+  aiSetBusy(true, '正在整页复检…');
+  var t0 = Date.now();
+  aiLib().chat(aiPageMessages(idxs), { temperature: 0.2, feature: 'kanseki' })
+    .then(function (r) {
+      aiSetBusy(false);
+      aiPush('ai', r.content, aiProfileName() + ' · ' + r.model + ' · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's · tokens ' + r.total_tokens);
+    }, function (e) {
+      aiSetBusy(false);
+      aiPush('err', String(e && e.message || e), toDisplay('错误'));
+    });
+}
+function aiAsk(){
+  if (aiBusy) return;
+  var el = $('ksAiInput'), q = el ? String(el.value || '').trim() : '';
+  if (!q) return;
+  if (!aiHasKey()) { aiPush('err', aiNeedKeyMsg() + toDisplay('请到「设置 → API 管理」填写。'), toDisplay('提示')); return; }
+  aiPush('user', q, toDisplay('我'));
+  el.value = '';
+  aiSetBusy(true, '正在回答…');
+  var t0 = Date.now();
+  aiLib().chat(aiAskMessages(q), { temperature: 0.2, feature: 'kanseki' })
+    .then(function (r) {
+      aiSetBusy(false);
+      aiHistory.push({ role: 'assistant', content: r.content });
+      aiPush('ai', r.content, aiProfileName() + ' · ' + r.model + ' · ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    }, function (e) {
+      aiSetBusy(false);
+      if (aiHistory.length && aiHistory[aiHistory.length - 1].role === 'user') aiHistory.pop();
+      aiPush('err', String(e && e.message || e), toDisplay('错误'));
+    });
+}
+
+/* ---------- 初始化 ---------- */
+function aiInit(){
+  var btn = $('ksAiBtn');
+  if (!btn) return;
+
+  var lpTimer = null, lpFired = false;
+  function pressStart(){
+    lpFired = false;
+    if (lpTimer) clearTimeout(lpTimer);
+    lpTimer = setTimeout(function () {
+      lpTimer = null; lpFired = true;
+      aiOpenModal('page');
+    }, AI_LONGPRESS_MS);
+  }
+  function pressEnd(){ if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }
+  btn.addEventListener('mousedown', pressStart);
+  btn.addEventListener('mouseup', pressEnd);
+  btn.addEventListener('mouseleave', pressEnd);
+  btn.addEventListener('touchstart', function () { pressStart(); }, { passive: true });
+  btn.addEventListener('touchend', pressEnd);
+  btn.addEventListener('touchcancel', pressEnd);
+  btn.addEventListener('click', function () {
+    if (lpFired) { lpFired = false; return; }
+    aiRecheck();
+  });
+
+  var body = $('ksBody');
+  if (body) body.addEventListener('click', function (e) {
+    var tr = e.target && e.target.closest ? e.target.closest('tr') : null;
+    if (!tr) return;
+    var i = +(tr.getAttribute('data-i'));
+    if (isNaN(i)) return;
+    state.sel = (state.sel === i) ? null : i;
+    var sels = body.querySelectorAll('tr.sel');
+    for (var k = 0; k < sels.length; k++) sels[k].classList.remove('sel');
+    if (state.sel !== null) tr.classList.add('sel');
+    aiResetOut();
+  });
+
+  var B = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
+  B('ksAiClose', function () { aiResetOut(); });
+  B('ksAiMd', aiExportMd);
+  B('ksAiReportBtn', function () { var f = $('ksAiFb'); if (f) f.hidden = !f.hidden; });
+  B('ksAiFbMail', aiFeedbackMail);
+  B('ksAiFbCopy', aiFeedbackCopy);
+  B('ksAiFbClose', function () { var f = $('ksAiFb'); if (f) f.hidden = true; });
+  B('ksAiModalX', aiCloseModal);
+  B('ksAiTabPage', function () { aiTab('page'); });
+  B('ksAiTabAsk', function () { aiTab('ask'); });
+  B('ksAiRecheck', aiPageRecheck);
+  B('ksAiAsk', aiAsk);
+  B('ksAiReset', function () {
+    aiHistory = [];
+    if ($('ksAiBody')) $('ksAiBody').innerHTML = '';
+    aiPush('ai', toDisplay('对话已清空。'), toDisplay('提示'));
+  });
+  var modal = $('ksAiModal');
+  if (modal) modal.addEventListener('click', function (e) { if (e.target === modal) aiCloseModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') aiCloseModal(); });
+  var ta = $('ksAiInput');
+  if (ta) ta.addEventListener('keydown', function (ev) {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === 'Enter') { ev.preventDefault(); aiAsk(); }
+  });
+
+  /* v1.14 多 API：两处「选用 AI」下拉 + 配置变化监听 */
+  AI_PROFILE_SELECTS.forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('change', aiOnProfileChange);
+  });
+  window.addEventListener('kanseki-ai-profiles', aiRefreshProfileUi);
+  window.addEventListener('storage', function (e) {
+    var k = e && e.key;
+    if (!k) return;
+    if (k === 'kanseki_ai_provider' || k.indexOf('kanseki_deepseek_') === 0 ||
+        k === 'kanseki_ai_profiles_v2' || k === 'kanseki_ai_active_v2' || k === 'kanseki_ai_feature_v2') {
+      aiRefreshProfileUi();
+    }
+  });
+  aiRefreshProfileUi();
+
+  aiResetOut();
+}
+
+/* 供自动化测试使用（页面侧；共享配置接口是 window.KansekiAI，来自 ai-config.js） */
+window.KansekiAIPage = {
+  hasKey: aiHasKey,
+  // 繁→简 归一化（k2s 原本在 IIFE 内，仅供测试把繁体输出归一后再断言）
+  k2s: function (s) { return k2s(String(s == null ? '' : s)); },
+  pick: aiPick,
+  scopeLabel: aiScopeLabel,
+  itemText: aiItemText,
+  itemMessages: aiItemMessages,
+  queryMessages: aiQueryMessages,
+  pageMessages: aiPageMessages,
+  parseConsistency: aiParseConsistency,
+  isRed: aiIsRed,
+  reportMd: function () { return aiReportMd(); },
+  feedbackText: aiFeedbackText,
+  searchQueriesForRow: aiSearchQueriesForRow,
+  searchQueriesForText: aiSearchQueriesForText,
+  runSearches: aiRunSearches,
+  openModal: aiOpenModal,
+  closeModal: aiCloseModal,
+  recheck: aiRecheck,
+  // v1.14 多 API（供自动化测试 / 控制台排查）
+  featureConfig: aiFeatureConfig,
+  featureProfileId: aiFeatureProfileId,
+  profiles: aiProfilesList,
+  refreshProfileUi: aiRefreshProfileUi,
+  selectProfile: function (id) {
+    var lib = aiLib();
+    if (lib && typeof lib.setFeatureProfile === 'function') lib.setFeatureProfile('kanseki', id || null);
+    aiRefreshProfileUi();
+  },
+  selectRow: function (i) { state.sel = i; render(); },
+  selected: function () { return state.sel; },
+  ctx: function () { return aiCtx; },
+  setCtx: function (c) { aiCtx = c; },
+  busy: function () { return aiBusy; },
+  // 检索历史（V9.3.1）—— 供自动化测试驱动
+  hist: {
+    load: histLoad,
+    push: histPush,
+    clear: histClear,
+    removeAt: histRemoveAt,
+    open: histPanel,
+    isOpen: histIsOpen,
+    count: function () { return histLoad().length; }
+  }
+};
+
+/* ============================================================
+   启动
+   ============================================================ */
+function boot(){
+  var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+  try {
+    initData();
+    bindEvents();
+    var all = new Array(N);
+    for (var i = 0; i < N; i++) all[i] = i;
+    state.rows = all;
+    state.perPage = 100;
+    setDisplayLang(getSavedLang(), true);     // 应用字形（含下拉标签）并渲染首屏
+  } catch (err) {
+    $('ksLoading').innerHTML = '<p>数据载入失败：' + esc(String((err && err.message) || err)) + '</p>';
+    return;
+  }
+  $('ksLoading').hidden = true;
+  $('ksApp').hidden = false;
+  // AI 复检（V9.1）：非桌面环境会自动隐藏入口；失败不影响主功能
+  try { aiInit(); } catch (e) { /* 忽略：AI 面板异常不得阻断检索 */ }
+  KSDBG.bootMs = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+  KSDBG.ready = true;
+  window.KANSEKI_QUERY_READY = true;
+}
+// 先让浏览器画出加载态，再解析 9.6MB 数据（避免首屏空白）
+function deferBoot(fn){
+  var run = function(){ requestAnimationFrame(function(){ setTimeout(fn, 0); }); };
+  if (document.readyState === 'complete') run();
+  else window.addEventListener('load', run, { once: true });
+}
+deferBoot(boot);
+
+})();
+</script>
+<script defer src="pwa.js"></script>
+<script src="site-nav.js" defer></script>
+</body>
+</html>

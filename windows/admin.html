@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理员工作台 · Juvenile</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+:root {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f5f5f5;
+  --color-accent: #171717;
+  --color-text: #0a0a0a;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
+  --color-border: #e5e5e5;
+  --color-input-bg: #fafafa;
+  --color-input-border: #d4d4d4;
+  --color-input-focus: #171717;
+  --color-placeholder: #a3a3a3;
+  --color-shadow: rgba(0, 0, 0, 0.05);
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+}
+[data-theme="dark"] {
+  --color-bg: #0a0a0a;
+  --color-surface: #171717;
+  --color-surface-hover: #262626;
+  --color-accent: #fafafa;
+  --color-text: #fafafa;
+  --color-text-secondary: #d4d4d4;
+  --color-text-muted: #a3a3a3;
+  --color-border: rgba(255,255,255,0.1);
+  --color-input-bg: #1f1f1f;
+  --color-input-border: rgba(255,255,255,0.14);
+  --color-input-focus: #fafafa;
+  --color-placeholder: #6b6b6b;
+  --color-shadow: rgba(0, 0, 0, 0.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+}
+/* 顶部右上角 */
+.top-actions {
+  position: fixed; top: 1rem; right: 1rem; z-index: 50;
+  display: flex; gap: 0.5rem; align-items: center;
+}
+.btn-ghost, .theme-toggle {
+  padding: 0.4rem 0.75rem; font-size: 0.75rem; color: var(--color-text-muted);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 999px; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.btn-ghost:hover, .theme-toggle:hover { color: var(--color-text); background: var(--color-surface-hover); }
+
+/* ===== 登录门 ===== */
+.gate {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; padding: 2rem 1rem;
+}
+.gate-card {
+  width: 100%; max-width: 380px; background: var(--color-surface);
+  border: 1px solid var(--color-border); border-radius: var(--radius-xl);
+  padding: 2rem 1.75rem; box-shadow: 0 1px 2px var(--color-shadow);
+}
+.gate-title { text-align: center; font-size: 1.2rem; font-weight: 600; margin-bottom: 0.35rem; }
+.gate-sub { text-align: center; font-size: 0.8rem; color: var(--color-text-muted); margin-bottom: 1.6rem; }
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.4rem; }
+.field input {
+  width: 100%; padding: 0.7rem 0.85rem; font-size: 0.88rem; color: var(--color-text);
+  background: var(--color-input-bg); border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-lg); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input:focus { border-color: var(--color-input-focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-input-focus) 12%, transparent); }
+.btn-primary {
+  width: 100%; padding: 0.8rem; font-size: 0.9rem; font-weight: 600;
+  color: var(--color-bg); background: var(--color-accent); border: none;
+  border-radius: var(--radius-lg); cursor: pointer; margin-top: 0.5rem;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.form-error {
+  display: none; font-size: 0.78rem; color: #dc2626; background: #fef2f2;
+  border: 1px solid #fecaca; border-radius: var(--radius-md);
+  padding: 0.6rem 0.85rem; margin-bottom: 1rem;
+}
+[data-theme="dark"] .form-error { color: #fca5a5; background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.3); }
+.form-error.show { display: block; }
+.gate-hint { text-align: center; font-size: 0.72rem; color: var(--color-text-muted); margin-top: 1.1rem; line-height: 1.7; }
+
+/* ===== 工作台 ===== */
+.dash { display: none; max-width: 1200px; margin: 0 auto; padding: 4.5rem 1.5rem 3rem; }
+.dash.show { display: block; }
+.dash-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.75rem; flex-wrap: wrap; gap: 0.75rem; }
+.dash-header h1 { font-size: 1.45rem; font-weight: 600; }
+.dash-header .dash-user { font-size: 0.82rem; color: var(--color-text-muted); }
+.btn-logout {
+  padding: 0.4rem 0.85rem; font-size: 0.78rem; color: var(--color-text-secondary);
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); cursor: pointer;
+}
+.btn-logout:hover { color: #dc2626; border-color: #dc2626; }
+
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.85rem; margin-bottom: 1.75rem; }
+.metric-card {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 1.1rem 1.25rem;
+}
+.metric-label { font-size: 0.75rem; color: var(--color-text-muted); margin-bottom: 0.4rem; }
+.metric-value { font-size: 1.6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.metric-sub { font-size: 0.72rem; color: var(--color-text-muted); margin-top: 0.25rem; }
+
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 820px) { .dash-grid { grid-template-columns: 1fr; } }
+.panel {
+  background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg); padding: 1.25rem 1.4rem;
+}
+.panel h2 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.9rem; }
+.stat-row { display: flex; justify-content: space-between; align-items: center; padding: 0.45rem 0; border-bottom: 1px dashed var(--color-border); font-size: 0.84rem; }
+.stat-row:last-child { border-bottom: none; }
+.stat-row .k { color: var(--color-text-secondary); }
+.stat-row .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-wrap { height: 6px; background: var(--color-bg-alt, #f0f0f0); border-radius: 3px; overflow: hidden; margin-top: 0.3rem; }
+.bar { height: 100%; background: var(--color-accent); border-radius: 3px; opacity: 0.85; }
+[data-theme="dark"] .bar-wrap { background: #262626; }
+
+.table-wrap { overflow-x: auto; margin-top: 1.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+th, td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+th { color: var(--color-text-muted); font-weight: 600; font-size: 0.76rem; }
+tr:hover td { background: var(--color-surface-hover); }
+.tag { display: inline-block; font-size: 0.7rem; padding: 0.12rem 0.55rem; border-radius: 999px; background: var(--color-bg-alt, #f0f0f0); color: var(--color-text-secondary); }
+.tag.tag-admin { background: rgba(23,23,23,0.08); color: var(--color-text); font-weight: 600; }
+[data-theme="dark"] .tag { background: #262626; }
+
+.dash-footer { margin-top: 2.5rem; padding-top: 1.2rem; border-top: 1px solid var(--color-border); font-size: 0.75rem; color: var(--color-text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.dash-footer a { color: var(--color-text-secondary); text-decoration: none; }
+.dash-footer a:hover { text-decoration: underline; }
+
+/* ===== V8.2 数据管理 ===== */
+.data-section { margin-top: 2rem; }
+.data-tabs { display: flex; gap: 0.35rem; flex-wrap: wrap; border-bottom: 1px solid var(--color-border); padding-bottom: 0.6rem; margin-bottom: 1.2rem; }
+.data-tab-btn {
+  padding: 0.45rem 1.1rem; font-size: 0.84rem; border: 1px solid var(--color-border);
+  border-radius: 999px; background: var(--color-surface); color: var(--color-text-secondary);
+  cursor: pointer; transition: all var(--transition-fast);
+}
+.data-tab-btn:hover { border-color: var(--color-accent); color: var(--color-text); }
+.data-tab-btn.active { background: var(--color-accent); color: var(--color-bg); border-color: var(--color-accent); font-weight: 600; }
+.data-panel { display: none; }
+.data-panel.active { display: block; }
+.data-toolbar { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.data-toolbar .btn-ghost { font-size: 0.78rem; padding: 0.4rem 0.9rem; }
+.edit-drawer {
+  position: fixed; right: 0; top: 0; bottom: 0; width: min(92vw, 460px); z-index: 500;
+  background: var(--color-surface); border-left: 1px solid var(--color-border);
+  box-shadow: var(--shadow-lg); transform: translateX(105%); transition: transform var(--transition-md);
+  display: flex; flex-direction: column; padding: 1.2rem 1.3rem 2rem; overflow-y: auto;
+}
+.edit-drawer.open { transform: translateX(0); }
+.edit-drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.edit-drawer-head h3 { font-size: 1rem; font-weight: 600; }
+.edit-drawer .field { margin-bottom: 0.85rem; }
+.edit-drawer label { display: block; font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.3rem; }
+.edit-drawer input, .edit-drawer textarea, .edit-drawer select {
+  width: 100%; padding: 0.5rem 0.7rem; font-size: 0.85rem;
+  border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  background: var(--color-bg); color: var(--color-text);
+}
+.edit-drawer textarea { min-height: 120px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.78rem; }
+.edit-drawer .btn-row { display: flex; gap: 0.6rem; margin-top: 0.5rem; }
+.data-list-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: var(--radius-md);
+  margin-bottom: 0.5rem; font-size: 0.85rem;
+}
+.data-list-item .li-name { font-weight: 500; }
+.data-list-item .li-meta { font-size: 0.72rem; color: var(--color-text-muted); }
+.data-list-item .li-actions { display: flex; gap: 0.4rem; }
+.data-list-item .li-actions button {
+  font-size: 0.72rem; padding: 0.22rem 0.55rem; border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm); background: var(--color-surface); cursor: pointer;
+}
+.data-list-item .li-actions button.danger { color: #dc2626; border-color: #dc2626; }
+.form-row { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.form-row .field { flex: 1; min-width: 140px; }
+.data-hint { font-size: 0.74rem; color: var(--color-text-muted); margin: 0.5rem 0; }
+@media (max-width: 768px) {
+  .top-actions { top: 0.6rem; right: 0.6rem; }
+  .btn-ghost, .theme-toggle { padding: 0.45rem 0.8rem; font-size: 0.78rem; }
+  .gate { padding: 1.25rem 0.75rem; justify-content: flex-start; }
+  .gate-card { padding: 1.5rem 1.15rem; border-radius: var(--radius-lg); }
+  .field input { min-height: 46px; font-size: 16px; }
+  .btn-primary { min-height: 48px; font-size: 0.95rem; }
+  .dash { padding: 1.25rem 0.75rem 2rem; }
+  .dash-header { margin-bottom: 1.25rem; }
+  .metrics { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+  .metric-card { padding: 0.85rem 0.9rem; }
+  .metric-value { font-size: 1.3rem; }
+  .panel { padding: 1rem 0.9rem; }
+  .data-list-item { align-items: flex-start; flex-direction: column; gap: 0.5rem; }
+  .data-list-item .li-actions { width: 100%; }
+  .data-list-item .li-actions button { flex: 1; }
+  .data-tabs { gap: 0.25rem; }
+  .data-tab-btn { padding: 0.4rem 0.8rem; font-size: 0.78rem; }
+  .edit-drawer { width: 100vw; }
+  .form-row .field { min-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="top-actions">
+  <a class="btn-ghost" href="index.html">返回主页</a>
+  <button class="theme-toggle" id="themeToggle">深色</button>
+</div>
+
+<!-- ===== 管理员登录门 ===== -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <div class="gate-title">管理员工作台</div>
+    <div class="gate-sub">仅管理员可访问 · 请输入管理员账号</div>
+    <div class="form-error" id="gateError"></div>
+    <form id="gateForm" novalidate>
+      <div class="field">
+        <label for="adminUser">管理员账号</label>
+        <input type="text" id="adminUser" placeholder="请输入管理员账号" autocomplete="username">
+      </div>
+      <div class="field">
+        <label for="adminPass">密码</label>
+        <input type="password" id="adminPass" placeholder="请输入密码" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn-primary" id="gateBtn">进入工作台</button>
+    </form>
+    <div class="gate-hint" id="gateHint"></div>
+  </div>
+</div>
+
+<!-- ===== 工作台主体 ===== -->
+<div class="dash" id="dash">
+  <div class="dash-header">
+    <div>
+      <h1>管理员工作台</h1>
+      <div class="dash-user" id="dashUser"></div>
+    </div>
+    <button class="btn-logout" id="logoutBtn">退出登录</button>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card"><div class="metric-label">站点数据 · 总记录</div><div class="metric-value" id="mTotal">0</div><div class="metric-sub">公历年份对照行</div></div>
+    <div class="metric-card"><div class="metric-label">中国朝代</div><div class="metric-value" id="mDynasty">0</div><div class="metric-sub">22 朝 494 年号</div></div>
+    <div class="metric-card"><div class="metric-label">其他朝代</div><div class="metric-value" id="mPeriod">0</div><div class="metric-sub" id="mPeriodSub">日本时代 + 周边政权</div></div>
+    <div class="metric-card"><div class="metric-label">注册用户</div><div class="metric-value" id="mUsers">0</div><div class="metric-sub" id="mUsersSub">本地演示</div></div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="panel">
+      <h2>数据分布 · 中国朝代</h2>
+      <div id="dynTop"></div>
+    </div>
+    <div class="panel">
+      <h2>数据分布 · 其他朝代</h2>
+      <div id="perTop"></div>
+    </div>
+  </div>
+
+  <!-- V8.2 数据管理 -->
+  <div class="data-section" id="dataSection">
+    <h2 style="font-size:1.05rem;font-weight:600;margin-bottom:0.9rem;">数据管理</h2>
+    <div class="data-tabs" role="tablist" aria-label="数据管理分类">
+      <button class="data-tab-btn active" data-tab="calendar" role="tab">纪年数据</button>
+      <button class="data-tab-btn" data-tab="events" role="tab">大事记</button>
+      <button class="data-tab-btn" data-tab="catalog" role="tab">编目规范</button>
+      <button class="data-tab-btn" data-tab="quicklinks" role="tab">快速跳转</button>
+    </div>
+
+    <!-- 纪年数据 -->
+    <div class="data-panel active" id="panel-calendar">
+      <div class="data-toolbar">
+        <select id="calGroup" style="padding:0.4rem 0.7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-bg);color:var(--color-text);font-size:0.82rem;">
+          <option value="cn">中国朝代</option>
+          <option value="jp">日本时代</option>
+          <option value="ot">周边政权</option>
+        </select>
+        <button class="btn-ghost" id="calAddBtn">+ 新增条目</button>
+        <button class="btn-ghost" id="calExportBtn">导出改动</button>
+        <button class="btn-ghost" id="calResetBtn" style="color:#dc2626;border-color:#dc2626;">重置覆盖层</button>
+      </div>
+      <div class="data-hint" id="calHint">覆盖层方式：录入数据写入 kanseki_overlay，查询页优先显示；清空覆盖层即恢复内置基线。</div>
+      <div id="calList"></div>
+    </div>
+
+    <!-- 大事记 -->
+    <div class="data-panel" id="panel-events">
+      <div class="data-toolbar">
+        <input type="number" id="evYearInput" placeholder="年份（如 1644）" min="-1000" max="2100"
+          style="width:120px;padding:0.4rem 0.7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-bg);color:var(--color-text);font-size:0.82rem;">
+        <button class="btn-ghost" id="evBrowseBtn">浏览该年</button>
+        <button class="btn-ghost" id="evAddBtn">+ 新增大事</button>
+      </div>
+      <div class="data-hint">大事记存于 kanseki_events，展示在查询结果对应年份行/卡片下方「大事记」区块，支持全局搜索命中。</div>
+      <div id="evList"></div>
+    </div>
+
+    <!-- 编目规范 -->
+    <div class="data-panel" id="panel-catalog">
+      <div class="data-toolbar">
+        <select id="catTarget" style="padding:0.4rem 0.7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-bg);color:var(--color-text);font-size:0.82rem;">
+          <option value="doc2023">DOC2023（简体细则）</option>
+          <option value="doc2025">DOC2025（繁体细则）</option>
+          <option value="catalogTree">CATALOG_TREE（分类树）</option>
+        </select>
+        <button class="btn-ghost" id="catLoadBtn">加载当前值</button>
+        <button class="btn-ghost" id="catSaveBtn">校验并保存</button>
+      </div>
+      <div class="data-hint">整段 JSON 编辑 + 校验。保存后写入 kanseki_catalog_overlay，catalog.html 加载时覆盖基线；仅本浏览器生效。</div>
+      <textarea id="catEditor" spellcheck="false" style="width:100%;min-height:300px;padding:0.7rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-bg);color:var(--color-text);font-family:ui-monospace,Consolas,monospace;font-size:0.78rem;" placeholder="点击「加载当前值」载入 DOC2023/DOC2025/CATALOG_TREE 当前内容，编辑后保存…"></textarea>
+    </div>
+
+    <!-- 快速跳转 -->
+    <div class="data-panel" id="panel-quicklinks">
+      <div class="data-toolbar">
+        <button class="btn-ghost" id="qlAddBtn">+ 新增链接</button>
+      </div>
+      <div class="data-hint">管理 embed.html 快速跳转的用户自定义链接（quickLinksCustom）。</div>
+      <div id="qlList"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <h2 style="font-size:0.95rem;font-weight:600;margin:1.5rem 0 0.9rem;">用户列表</h2>
+    <table>
+      <thead><tr><th>用户</th><th>邮箱</th><th>角色</th><th>状态</th><th>注册时间</th></tr></thead>
+      <tbody id="userRows"></tbody>
+    </table>
+    <p style="font-size:0.74rem;color:var(--color-text-muted);margin-top:0.6rem;" id="userNote"></p>
+  </div>
+
+  <div class="dash-footer">
+    <span>Juvenile 管理员工作台 · V8.0</span>
+    <span><a href="index.html">返回纪年查询</a> · <a href="changelog.html">更新日志</a></span>
+  </div>
+</div>
+
+<script src="overlay.js"></script>
+<script src="supabase-config.js"></script>
+<script src="admin-config.js" onerror="this.remove()"></script>
+<script>
+// 深浅主题 (全站统一 theme 键)
+(function() {
+  const KEY = 'theme';
+  const btn = document.getElementById('themeToggle');
+  function apply(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    btn.textContent = t === 'dark' ? '浅色' : '深色';
+  }
+  apply(localStorage.getItem(KEY) || 'light');
+  btn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(KEY, cur);
+    apply(cur);
+  });
+})();
+
+// ===== 管理员凭据 (V6.4) =====
+// 方案A (V6.4): 真实模式(Supabase 已配置)下管理员用邮箱+密码登录,
+//   经 SupabaseAuth.signIn 校验, 并检查用户角色:
+//     1. user_metadata.role === 'admin' (Supabase 用户元数据, 推荐, 无需前端配置)
+//     2. app_metadata.role === 'admin'  (应用元数据)
+//     3. window.ADMIN_CONFIG.emails 白名单 (可选本地补充, 大小写/空格不敏感)
+// 演示模式(Supabase 未配置): 保留本地 admin/admin123 回退, 便于本地预览与测试。
+var ADMIN_CRED = (window.ADMIN_CONFIG && window.ADMIN_CONFIG.username) || 'admin';
+var ADMIN_PASS = (window.ADMIN_CONFIG && window.ADMIN_CONFIG.password) || 'admin123';
+var ADMIN_DISPLAY = (window.ADMIN_CONFIG && window.ADMIN_CONFIG.displayName) || '站点管理员';
+var ADMIN_EMAILS = (window.ADMIN_CONFIG && window.ADMIN_CONFIG.emails) || [];
+var SESSION_KEY = 'kanseki_admin_session';
+
+// 检查用户是否具备管理员角色
+function isAdminRole(meta) {
+  if (!meta) return false;
+  var r = meta.role;
+  if (typeof r === 'string') return r === 'admin' || r === 'administrator';
+  if (typeof r === 'boolean') return r === true;
+  return false;
+}
+
+// 白名单校验 (可选补充; 无白名单时返回 null 表示"未配置", 由角色判断兜底)
+function isAdminEmail(email) {
+  if (!email) return false;
+  var e = String(email).toLowerCase();
+  var list = (window.ADMIN_CONFIG && window.ADMIN_CONFIG.emails) || ADMIN_EMAILS || [];
+  if (list && list.length) {
+    return list.some(function(x) { return String(x).trim().toLowerCase() === e; });
+  }
+  return false;
+}
+// 暴露便于调试与测试 (只读函数, 无安全风险)
+window.isAdminEmail = isAdminEmail;
+
+// 会话: 存储 { user, email, exp } (24 小时有效)
+function saveSession(s) {
+  var rec = { user: s.user, email: s.email || '', exp: Date.now() + 24 * 3600 * 1000 };
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify(rec)); } catch (e) {}
+}
+function loadSession() {
+  try {
+    var s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    if (s && s.exp > Date.now()) return s;
+  } catch (e) {}
+  return null;
+}
+function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
+
+// ===== 站点数据统计 (从 site-data.js 读取, 需在页面加载后执行) =====
+// V8.2: 统计纳入纪年覆盖层 (kanseki_overlay), 与查询页保持一致 (基线 + 本地新增/编辑/删除)
+function loadSiteStats() {
+  var ov = null;
+  try { if (typeof loadOverlay === 'function') ov = loadOverlay(); } catch (e) {}
+  var merged = {
+    cn: (ov && typeof applyOverlayToArray === 'function' && typeof CN_DYNASTIES !== 'undefined')
+      ? applyOverlayToArray(CN_DYNASTIES, ov.cn)
+      : (typeof CN_DYNASTIES !== 'undefined' ? CN_DYNASTIES : []),
+    jp: (ov && typeof applyOverlayToArray === 'function' && typeof JP_PERIODS !== 'undefined')
+      ? applyOverlayToArray(JP_PERIODS, ov.jp)
+      : (typeof JP_PERIODS !== 'undefined' ? JP_PERIODS : []),
+    ot: (ov && typeof applyOverlayToArray === 'function' && typeof OTHER_STATES !== 'undefined')
+      ? applyOverlayToArray(OTHER_STATES, ov.ot)
+      : (typeof OTHER_STATES !== 'undefined' ? OTHER_STATES : [])
+  };
+  try {
+    document.getElementById('mDynasty').textContent = merged.cn.length;
+  } catch (e) {}
+  try {
+    document.getElementById('mPeriod').textContent = merged.jp.length;
+  } catch (e) {}
+  try {
+    // V8.0: 周边政权数并入 metric-sub
+    document.getElementById('mPeriodSub').textContent =
+      '日本 ' + merged.jp.length + ' 时代 + 周边 ' + merged.ot.length + ' 政权';
+  } catch (e) {}
+  try {
+    // 总记录 = 中国年号 + 日本年号 + 周边政权年号（含子年号）; 若 FULL_DATA 存在则用其行数
+    if (typeof FULL_DATA !== 'undefined' && FULL_DATA.length) {
+      document.getElementById('mTotal').textContent = FULL_DATA.length.toLocaleString();
+    } else {
+      let cnCnt = 0, jpCnt = 0, otCnt = 0;
+      merged.cn.forEach(d => (d.eras || []).forEach(e => {
+        cnCnt += (e.subEras ? e.subEras.length : 1);
+      }));
+      merged.jp.forEach(p => (p.eras || []).forEach(e => {
+        jpCnt += (e.subEras ? e.subEras.length : 1);
+      }));
+      merged.ot.forEach(s => (s.eras || []).forEach(e => {
+        otCnt += (e.subEras ? e.subEras.length : 1);
+      }));
+      document.getElementById('mTotal').textContent = (cnCnt + jpCnt + otCnt).toLocaleString();
+      document.getElementById('mTotal').dataset.fallback = '1';
+    }
+  } catch (e) {}
+  renderDist(merged);
+}
+
+function renderDist(merged) {
+  const dynBox = document.getElementById('dynTop');
+  const perBox = document.getElementById('perTop');
+  const cn = (merged && merged.cn) || (typeof CN_DYNASTIES !== 'undefined' ? CN_DYNASTIES : null);
+  const jp = (merged && merged.jp) || (typeof JP_PERIODS !== 'undefined' ? JP_PERIODS : null);
+  const ot = (merged && merged.ot) || (typeof OTHER_STATES !== 'undefined' ? OTHER_STATES : []);
+  if (!cn || !jp) {
+    dynBox.innerHTML = '<p style="font-size:0.78rem;color:var(--color-text-muted);">数据未加载</p>';
+    perBox.innerHTML = '<p style="font-size:0.78rem;color:var(--color-text-muted);">数据未加载</p>';
+    return;
+  }
+  let dh = '';
+  cn.slice(0, 8).forEach(d => {
+    const n = (d.eras || []).length;
+    const pct = Math.min(100, Math.round(n / 10 * 100));
+    dh += '<div class="stat-row"><span class="k">' + d.name + '</span><span class="v">' + n + ' 个年号</span></div>';
+    dh += '<div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div>';
+  });
+  dynBox.innerHTML = dh;
+  let ph = '';
+  // V8.0: 日本时代按原顺序前 8 + 周边政权按年号数降序前 5（其他朝代）
+  const otSorted = ot.slice().sort((a, b) => (b.eras || []).length - (a.eras || []).length).slice(0, 5);
+  const perItems = [];
+  jp.slice(0, 8).forEach(p => perItems.push({ name: p.name, eras: (p.eras || []).length, ot: false }));
+  otSorted.forEach(s => perItems.push({ name: s.name, eras: (s.eras || []).length, ot: true }));
+  perItems.forEach(it => {
+    const n = it.eras;
+    const pct = Math.min(100, Math.round(n / 20 * 100));
+    const badge = it.ot ? ' <span style="font-size:0.66rem;color:var(--color-text-muted);font-weight:400;">周边</span>' : '';
+    ph += '<div class="stat-row"><span class="k">' + it.name + badge + '</span><span class="v">' + n + ' 个年号</span></div>';
+    ph += '<div class="bar-wrap"><div class="bar" style="width:' + pct + '%"></div></div>';
+  });
+  perBox.innerHTML = ph;
+}
+
+// ===== 用户列表 =====
+function renderUsers() {
+  const tbody = document.getElementById('userRows');
+  const note = document.getElementById('userNote');
+  if (window.SupabaseAuth && window.SupabaseAuth.isConfigured && window.SupabaseAuth.isConfigured()) {
+    // 真实模式: 从 Supabase 拉用户 (需 admin API, 此处给出引导)
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:1.5rem;">Supabase 已配置 — 用户列表需通过 Supabase Dashboard 管理（服务端 admin API）</td></tr>';
+    note.textContent = '真实模式：用户数据存储于 Supabase，可在 Supabase Dashboard → Authentication → Users 中查看与管理。';
+    document.getElementById('mUsersSub').textContent = 'Supabase 已连接';
+    return;
+  }
+  // 演示模式: 展示本地注册的用户
+  let users = [];
+  try { users = JSON.parse(localStorage.getItem('kanseki_users') || '[]'); } catch (e) {}
+  const me = JSON.parse(localStorage.getItem('kanseki_user') || 'null');
+  document.getElementById('mUsers').textContent = (users.length + 1);
+  document.getElementById('mUsersSub').textContent = '本地演示数据';
+  if (users.length === 0 && !me) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:1.5rem;">暂无注册用户（演示模式）</td></tr>';
+    note.textContent = '演示模式：注册功能在前端本地模拟，配置 Supabase 后即可真实存储用户。';
+    return;
+  }
+  let rows = '';
+  rows += '<tr><td><span class="tag tag-admin">管理员</span></td><td>' + (me ? me.email || 'admin' : '—') + '</td><td>管理员</td><td><span class="tag" style="color:#16a34a;">在线</span></td><td>—</td></tr>';
+  users.forEach(u => {
+    rows += '<tr><td>' + (u.name || '—') + '</td><td>' + (u.email || '—') + '</td><td>用户</td><td><span class="tag">正常</span></td><td>' + (u.createdAt || '—') + '</td></tr>';
+  });
+  tbody.innerHTML = rows;
+  note.textContent = '演示模式：注册数据存储于浏览器本地。配置 Supabase 后自动切换真实用户管理。';
+}
+
+// ===== 登录门逻辑 =====
+const gate = document.getElementById('gate');
+const dash = document.getElementById('dash');
+const gateForm = document.getElementById('gateForm');
+const gateError = document.getElementById('gateError');
+const gateBtn = document.getElementById('gateBtn');
+const gateHint = document.getElementById('gateHint');
+
+function showGateErr(msg) { gateError.textContent = msg; gateError.classList.add('show'); }
+function hideGateErr() { gateError.classList.remove('show'); }
+
+function enterDash(session) {
+  gate.style.display = 'none';
+  dash.classList.add('show');
+  document.getElementById('dashUser').textContent = '当前管理员：' + session.user;
+  loadSiteStats();
+  renderUsers();
+}
+
+// 已登录直接进工作台
+const existing = loadSession();
+if (existing) {
+  enterDash(existing);
+} else {
+  // 登录页提示 (不暴露任何账号信息)
+  gateHint.textContent = (window.SupabaseAuth && window.SupabaseAuth.isConfigured && window.SupabaseAuth.isConfigured())
+    ? '请使用管理员邮箱登录（Supabase 认证）'
+    : '请使用管理员账号登录';
+}
+
+gateForm.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  hideGateErr();
+  const u = document.getElementById('adminUser').value.trim();
+  const p = document.getElementById('adminPass').value;
+  if (!u || !p) { showGateErr('请输入账号和密码'); return; }
+
+  const realMode = window.SupabaseAuth && window.SupabaseAuth.isConfigured && window.SupabaseAuth.isConfigured();
+  gateBtn.disabled = true;
+  gateBtn.textContent = '验证中…';
+  try {
+    if (realMode) {
+      // 方案A: Supabase 邮箱+密码登录 → 角色/白名单校验
+      const { data, error } = await window.SupabaseAuth.signIn(u, p);
+      if (error) throw new Error(error.message || '登录失败');
+      const user = data && (data.session ? data.session.user : data.user);
+      if (!user) throw new Error('登录失败，请重试');
+      const email = (user.email || '').toLowerCase();
+      const um = (user.user_metadata || {});
+      const am = (user.app_metadata || {});
+      // 角色判断: user_metadata 优先, 其次 app_metadata, 最后白名单兜底
+      const isAdmin = isAdminRole(um) || isAdminRole(am) || isAdminEmail(email);
+      if (!isAdmin) {
+        throw new Error('该账号无管理员权限');
+      }
+      const displayName = um.name || um.full_name || am.name || email;
+      saveSession({ user: displayName, email: email });
+      enterDash({ user: displayName, email: email });
+      return;
+    }
+    // 演示模式: 本地校验
+    if (u === ADMIN_CRED && p === ADMIN_PASS) {
+      saveSession({ user: ADMIN_DISPLAY, email: '' });
+      enterDash({ user: ADMIN_DISPLAY, email: '' });
+    } else {
+      showGateErr('账号或密码错误');
+    }
+  } catch (err) {
+    showGateErr(err.message || '登录失败');
+  } finally {
+    gateBtn.disabled = false;
+    gateBtn.textContent = '进入工作台';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', function() {
+  if (window.SupabaseAuth && window.SupabaseAuth.signOut) {
+    window.SupabaseAuth.signOut().catch(function() {});
+  }
+  clearSession();
+  location.reload();
+});
+</script>
+<script src="site-data.js"></script>
+<script>
+/* ============================================
+   V8.2 数据管理模块 (纪年数据 / 大事记 / 编目规范 / 快速跳转)
+   所有写操作前先校验 loadSession() 门禁
+   ============================================ */
+(function() {
+  if (!window.loadSession) return;
+
+  function guard() {
+    if (!loadSession()) {
+      alert('登录已过期，请重新登录管理员账号');
+      location.href = 'admin.html';
+      return false;
+    }
+    return true;
+  }
+
+  // 简繁: admin 界面固定简体, 录入数据存简体
+  var TABS = ['calendar', 'events', 'catalog', 'quicklinks'];
+
+  function initTabs() {
+    document.querySelectorAll('.data-tab-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (!guard()) return;
+        document.querySelectorAll('.data-tab-btn').forEach(function(b) { b.classList.remove('active'); });
+        document.querySelectorAll('.data-panel').forEach(function(p) { p.classList.remove('active'); });
+        btn.classList.add('active');
+        var tab = btn.dataset.tab;
+        document.getElementById('panel-' + tab).classList.add('active');
+        if (tab === 'calendar') renderCalendar();
+        if (tab === 'events') renderEvents();
+        if (tab === 'quicklinks') renderQuickLinks();
+      });
+    });
+  }
+
+  /* ---------- 纪年数据 (overlay CRUD) ---------- */
+  function baseArrays() {
+    return {
+      cn: (typeof CN_DYNASTIES !== 'undefined') ? CN_DYNASTIES : [],
+      jp: (typeof JP_PERIODS !== 'undefined') ? JP_PERIODS : [],
+      ot: (typeof OTHER_STATES !== 'undefined') ? OTHER_STATES : []
+    };
+  }
+
+  function renderCalendar() {
+    var group = document.getElementById('calGroup').value;
+    var ov = loadOverlay();
+    var bases = baseArrays();
+    var base = bases[group];
+    // 基线 + 覆盖层合并 (预览效果)
+    var merged = applyOverlayToArray(base, ov[group]);
+    var list = document.getElementById('calList');
+    var html = merged.map(function(item, i) {
+      var eras = (item.eras || []).length;
+      // 判断是否覆盖层新增
+      var isOverlay = ov[group].some(function(op) { return op.op === 'add' && op.item && op.item.id === item.id; });
+      return '<div class="data-list-item">' +
+        '<div><span class="li-name">' + item.name + '</span>' +
+        '<div class="li-meta">' + (item.group || '') + (item.range ? ' · ' + item.range[0] + '~' + item.range[1] : '') + ' · ' + eras + ' 个年号' + (isOverlay ? ' · <span style="color:#16a34a;">已新增</span>' : '') + '</div></div>' +
+        '<div class="li-actions">' +
+        '<button data-idx="' + i + '" data-op="edit">编辑</button>' +
+        '<button data-idx="' + i + '" data-op="del" class="danger">删除</button>' +
+        '</div></div>';
+    }).join('');
+    list.innerHTML = html || '<p style="color:var(--color-text-muted);font-size:0.8rem;">暂无数据</p>';
+
+    list.querySelectorAll('button[data-op]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (!guard()) return;
+        var idx = parseInt(this.dataset.idx);
+        var op = this.dataset.op;
+        var item = merged[idx];
+        if (!item) return;
+        if (op === 'del') {
+          if (!confirm('确认删除「' + item.name + '」？(覆盖层删除, 基线数据不受影响)')) return;
+          // 若基线含该 id → del; 若为覆盖层新增 → 移除对应 add op
+          var ovNow = loadOverlay();
+          var hasBase = base.some(function(b) { return b.id === item.id; });
+          if (hasBase) {
+            ovNow[group] = ovNow[group].filter(function(x) { return !(x.op === 'del' && x.targetId === item.id); });
+            ovNow[group].push({ op: 'del', targetId: item.id });
+          } else {
+            ovNow[group] = ovNow[group].filter(function(x) { return !(x.op === 'add' && x.item && x.item.id === item.id); });
+          }
+          saveOverlay(ovNow);
+          renderCalendar();
+          toast('已删除「' + item.name + '」');
+        } else if (op === 'edit') {
+          openCalendarEditor(item, group);
+        }
+      });
+    });
+  }
+
+  function openCalendarEditor(item, group) {
+    var name = prompt('名称（如 新朝代/时代/政权）', item.name || '');
+    if (name === null) return;
+    var rangeStr = prompt('起止年份（如 -200,100 或 960,1127）', (item.range || []).join(','));
+    if (rangeStr === null) return;
+    var erasStr = prompt('年号列表 JSON（[{name,ruler,r:[起,止]},...]）', JSON.stringify(item.eras || []));
+    if (erasStr === null) return;
+    var eras;
+    try { eras = JSON.parse(erasStr); if (!Array.isArray(eras)) throw new Error('not array'); }
+    catch (e) { alert('年号 JSON 格式错误'); return; }
+    var range = [];
+    if (rangeStr.trim()) {
+      var parts = rangeStr.split(',').map(function(x) { return parseInt(x.trim(), 10); });
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) range = parts;
+    }
+    var ovNow = loadOverlay();
+    var hasBase = baseArrays()[group].some(function(b) { return b.id === item.id; });
+    var newItem = { id: item.id, name: name, group: item.group || group, range: range, eras: eras };
+    if (hasBase) {
+      ovNow[group] = ovNow[group].filter(function(x) { return !(x.op === 'edit' && x.targetId === item.id); });
+      ovNow[group].push({ op: 'edit', targetId: item.id, item: newItem });
+    } else {
+      ovNow[group] = ovNow[group].filter(function(x) { return !(x.op === 'add' && x.item && x.item.id === item.id); });
+      ovNow[group].push({ op: 'add', item: newItem });
+    }
+    saveOverlay(ovNow);
+    renderCalendar();
+    toast('已保存「' + name + '」');
+  }
+
+  function addCalendarItem() {
+    var group = document.getElementById('calGroup').value;
+    var id = 'custom_' + group + '_' + Date.now();
+    var name = prompt('名称（如 新朝代/时代/政权）', '');
+    if (name === null || !name.trim()) return;
+    var groupName = group === 'cn' ? '自定义' : (group === 'jp' ? '日本' : '周边');
+    var rangeStr = prompt('起止年份（如 1000,1010）', '');
+    var erasStr = prompt('年号列表 JSON（[{name,ruler,r:[起,止]},...]，如 [{"name":"测试年号","ruler":"测试君主","r":[1000,1010]}]）', '[{"name":"","ruler":"","r":[]}]');
+    if (erasStr === null) return;
+    var eras;
+    try { eras = JSON.parse(erasStr); if (!Array.isArray(eras)) throw new Error('not array'); }
+    catch (e) { alert('年号 JSON 格式错误'); return; }
+    var range = [];
+    if (rangeStr.trim()) {
+      var parts = rangeStr.split(',').map(function(x) { return parseInt(x.trim(), 10); });
+      if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) range = parts;
+    }
+    var ovNow = loadOverlay();
+    ovNow[group].push({ op: 'add', item: { id: id, name: name.trim(), group: groupName, range: range, eras: eras } });
+    saveOverlay(ovNow);
+    renderCalendar();
+    toast('已新增「' + name.trim() + '」');
+  }
+
+  /* ---------- 大事记 ---------- */
+  function renderEvents(year) {
+    var y = year || parseInt(document.getElementById('evYearInput').value, 10);
+    if (!y && y !== 0) { document.getElementById('evList').innerHTML = '<p class="data-hint">输入年份后点击「浏览该年」查看/管理该年大事记。</p>'; return; }
+    var ev = loadEvents();
+    var list = ev[String(y)] || [];
+    var box = document.getElementById('evList');
+    if (!list.length) {
+      box.innerHTML = '<p class="data-hint">' + y + ' 年暂无大事记，点击「新增大事」添加。</p>';
+      return;
+    }
+    box.innerHTML = list.map(function(it, i) {
+      return '<div class="data-list-item">' +
+        '<div><span class="li-name">' + (it.title || '') + '</span>' +
+        '<div class="li-meta">' + (it.category || '') + (it.source ? ' · 来源:' + it.source : '') + '</div>' +
+        (it.desc ? '<div class="li-meta" style="margin-top:0.2rem;">' + it.desc + '</div>' : '') +
+        '</div>' +
+        '<div class="li-actions">' +
+        '<button data-i="' + i + '" data-op="edit">编辑</button>' +
+        '<button data-i="' + i + '" data-op="del" class="danger">删除</button>' +
+        '</div></div>';
+    }).join('');
+    box.querySelectorAll('button[data-op]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (!guard()) return;
+        var i = parseInt(this.dataset.i);
+        var op = this.dataset.op;
+        if (op === 'del') {
+          if (!confirm('确认删除该条大事记？')) return;
+          var evNow = loadEvents();
+          evNow[String(y)] = (evNow[String(y)] || []).filter(function(_, idx) { return idx !== i; });
+          if (!evNow[String(y)].length) delete evNow[String(y)];
+          saveEvents(evNow);
+          renderEvents(y);
+          toast('已删除');
+        } else {
+          var it = list[i];
+          var title = prompt('标题', it.title || '');
+          if (title === null) return;
+          var desc = prompt('详情', it.desc || '');
+          if (desc === null) return;
+          var category = prompt('分类（政治/军事/文化/科技/人物/趣闻等）', it.category || '');
+          if (category === null) return;
+          var source = prompt('来源', it.source || '');
+          if (source === null) return;
+          var evNow = loadEvents();
+          evNow[String(y)] = (evNow[String(y)] || []).map(function(x, idx) {
+            if (idx !== i) return x;
+            return { id: x.id, year: y, title: title.trim(), desc: desc.trim(), category: category.trim(), source: source.trim(), updatedAt: new Date().toISOString() };
+          });
+          saveEvents(evNow);
+          renderEvents(y);
+          toast('已保存');
+        }
+      });
+    });
+  }
+
+  function addEventItem() {
+    var y = parseInt(document.getElementById('evYearInput').value, 10);
+    if (!y && y !== 0) { alert('请先输入年份'); return; }
+    var title = prompt('标题（如 甲申之变）', '');
+    if (title === null || !title.trim()) return;
+    var desc = prompt('详情', '');
+    if (desc === null) return;
+    var category = prompt('分类（政治/军事/文化/科技/人物/趣闻等）', '');
+    if (category === null) return;
+    var source = prompt('来源', '');
+    if (source === null) return;
+    var evNow = loadEvents();
+    if (!evNow[String(y)]) evNow[String(y)] = [];
+    evNow[String(y)].push({
+      id: 'ev_' + Date.now(), year: y, title: title.trim(), desc: desc.trim(),
+      category: category.trim(), source: source.trim(), updatedAt: new Date().toISOString()
+    });
+    saveEvents(evNow);
+    renderEvents(y);
+    toast('已新增大事记');
+  }
+
+  /* ---------- 编目规范 ---------- */
+  function loadCatalogValue() {
+    var target = document.getElementById('catTarget').value;
+    var editor = document.getElementById('catEditor');
+    var overlay = loadCatalogOverlay();
+    var baseVal = null;
+    if (target === 'doc2023' && typeof DOC2023 !== 'undefined') baseVal = DOC2023;
+    if (target === 'doc2025' && typeof DOC2025 !== 'undefined') baseVal = DOC2025;
+    if (target === 'catalogTree' && typeof CATALOG_TREE !== 'undefined') baseVal = CATALOG_TREE;
+    var val = overlay[target] !== undefined ? overlay[target] : baseVal;
+    editor.value = JSON.stringify(val, null, 2);
+  }
+
+  function saveCatalogValue() {
+    var target = document.getElementById('catTarget').value;
+    var editor = document.getElementById('catEditor');
+    var parsed;
+    try { parsed = JSON.parse(editor.value); }
+    catch (e) { alert('JSON 格式错误：' + e.message); return; }
+    var overlay = loadCatalogOverlay();
+    overlay[target] = parsed;
+    saveCatalogOverlay(overlay);
+    toast('已保存 ' + target + '（写入 kanseki_catalog_overlay，catalog.html 将自动刷新生效）');
+  }
+
+  /* ---------- 快速跳转 ---------- */
+  function getQuickLinks() {
+    try { var q = JSON.parse(localStorage.getItem('quickLinksCustom') || '[]'); return Array.isArray(q) ? q : []; }
+    catch (e) { return []; }
+  }
+  function saveQuickLinks(arr) {
+    try { localStorage.setItem('quickLinksCustom', JSON.stringify(arr)); } catch (e) {}
+  }
+  function renderQuickLinks() {
+    var links = getQuickLinks();
+    var box = document.getElementById('qlList');
+    box.innerHTML = links.map(function(l, i) {
+      return '<div class="data-list-item">' +
+        '<div><span class="li-name">' + (l.name || '') + '</span><div class="li-meta">' + (l.url || '') + '</div></div>' +
+        '<div class="li-actions">' +
+        '<button data-i="' + i + '" data-op="edit">编辑</button>' +
+        '<button data-i="' + i + '" data-op="del" class="danger">删除</button>' +
+        '</div></div>';
+    }).join('') || '<p class="data-hint">暂无自定义链接。</p>';
+    box.querySelectorAll('button[data-op]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        if (!guard()) return;
+        var i = parseInt(this.dataset.i);
+        var op = this.dataset.op;
+        if (op === 'del') {
+          if (!confirm('确认删除该链接？')) return;
+          var arr = getQuickLinks().filter(function(_, idx) { return idx !== i; });
+          saveQuickLinks(arr);
+          renderQuickLinks();
+          toast('已删除');
+        } else {
+          var l = links[i];
+          var name = prompt('名称', l.name || '');
+          if (name === null) return;
+          var url = prompt('URL', l.url || '');
+          if (url === null) return;
+          var arr = getQuickLinks().map(function(x, idx) { return idx === i ? { name: name.trim(), url: url.trim() } : x; });
+          saveQuickLinks(arr);
+          renderQuickLinks();
+          toast('已保存');
+        }
+      });
+    });
+  }
+  function addQuickLink() {
+    var name = prompt('名称', '');
+    if (name === null || !name.trim()) return;
+    var url = prompt('URL（https://…）', '');
+    if (url === null || !url.trim()) return;
+    var arr = getQuickLinks();
+    arr.push({ name: name.trim(), url: url.trim() });
+    saveQuickLinks(arr);
+    renderQuickLinks();
+    toast('已新增链接');
+  }
+
+  /* ---------- 工具栏 ---------- */
+  function exportChanges() {
+    if (!guard()) return;
+    var data = (typeof exportAllChanges === 'function') ? exportAllChanges() : null;
+    if (!data) { alert('导出失败'); return; }
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'kanseki-changes-' + new Date().toISOString().slice(0, 10) + '.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast('已导出改动备份');
+  }
+
+  function resetOverlay() {
+    if (!guard()) return;
+    if (!confirm('确认清空所有纪年覆盖层改动？内置基线将恢复，不可撤销。')) return;
+    if (typeof window.resetOverlay === 'function') window.resetOverlay();
+    renderCalendar();
+    toast('已重置覆盖层，恢复内置基线');
+  }
+
+  function toast(msg) {
+    var t = document.getElementById('adminToast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'adminToast';
+      t.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--color-text);color:var(--color-bg);padding:0.6rem 1.2rem;border-radius:999px;font-size:0.82rem;z-index:999;box-shadow:var(--shadow-lg);opacity:0;transition:opacity .3s;pointer-events:none;';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    setTimeout(function() { t.style.opacity = '0'; }, 2200);
+  }
+
+  /* ---------- 初始化 ---------- */
+  function initDataManager() {
+    initTabs();
+    document.getElementById('calGroup').addEventListener('change', renderCalendar);
+    document.getElementById('calAddBtn').addEventListener('click', function() { if (guard()) addCalendarItem(); });
+    document.getElementById('calExportBtn').addEventListener('click', exportChanges);
+    document.getElementById('calResetBtn').addEventListener('click', resetOverlay);
+    document.getElementById('evBrowseBtn').addEventListener('click', function() { if (guard()) renderEvents(); });
+    document.getElementById('evAddBtn').addEventListener('click', function() { if (guard()) addEventItem(); });
+    document.getElementById('evYearInput').addEventListener('keydown', function(e) { if (e.key === 'Enter' && guard()) renderEvents(); });
+    document.getElementById('catLoadBtn').addEventListener('click', function() { if (guard()) loadCatalogValue(); });
+    document.getElementById('catSaveBtn').addEventListener('click', function() { if (guard()) saveCatalogValue(); });
+    document.getElementById('qlAddBtn').addEventListener('click', function() { if (guard()) addQuickLink(); });
+    renderCalendar();
+  }
+
+  // 登录后初始化
+  var _origEnterDash = window.enterDash;
+  if (typeof _origEnterDash === 'function') {
+    window.enterDash = function(session) {
+      _origEnterDash(session);
+      // 数据管理区在站点统计后初始化 (需 site-data.js 数据就绪)
+      setTimeout(initDataManager, 100);
+    };
+  }
+  // 已登录直接进工作台的情况: enterDash 已在早期脚本执行, 这里补初始化
+  // (site-data.js 此时已就绪, 补刷统计避免时序上统计为 0)
+  if (document.getElementById('dash') && document.getElementById('dash').classList.contains('show')) {
+    if (typeof loadSiteStats === 'function') loadSiteStats();
+    setTimeout(initDataManager, 200);
+  }
+})();
+</script>
+</body>
+</html>

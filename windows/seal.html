@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小篆检字 — Prof.Cat</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preload" as="font" type="font/otf" href="assets/fonts/chongxi.otf" crossorigin>
+<style>
+/* 主字体：崇羲篆體（中央研究院小學堂，CC BY-ND 3.0 TW，原档未修改，见 assets/fonts/FONT-LICENSE-chongxi.txt）
+   回退字体：原有说文小篆字体 swxz.woff2（主字体缺字时按字符回退） */
+@font-face {
+  font-family: "ChongXiSeal";
+  src: url("assets/fonts/chongxi.otf") format("opentype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "ShuoWenZhuan";
+  src: url("assets/fonts/swxz.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --danger: #D9483B;
+  --bg: #F2F3F5;
+  --card: #fff;
+  --t1: #171A1F;
+  --t2: #5F6672;
+  --t3: #8F959E;
+  --line: #ECEEF1;
+  --fill: #F7F8FA;
+  --accent: #C8F169;
+  --seal-font: "ChongXiSeal", "ShuoWenZhuan", "KaiTi", "STKaiti", serif;
+}
+[data-theme="dark"] {
+  --danger: #FF7A6B;
+  --bg: #14161A;
+  --card: #1C1F24;
+  --t1: #F2F3F5;
+  --t2: #B7BDC7;
+  --t3: #838A96;
+  --line: #2A2E35;
+  --fill: #232730;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--t1);
+  font: 13.5px/1.7 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  padding: 18px 18px 28px;
+}
+.page-head {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 10px 0 14px;
+}
+.page-head .ph-text { flex: 1 1 auto; min-width: 0; }
+.page-head h2 { font-size: 20px; font-weight: 700; line-height: 1.35; letter-spacing: -.01em; margin: 0; }
+.page-head p { margin: 4px 0 0; font-size: 12px; color: var(--t3); }
+.ph-actions { display: flex; gap: 8px; align-items: center; }
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(0,0,0,.05);
+  padding: 18px 20px;
+  margin-bottom: 14px;
+}
+.card-h { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.card-h b { font-size: 14.5px; font-weight: 700; }
+.card-h .hint { font-size: 12px; color: var(--t3); }
+.card-h .spacer { flex: 1 1 auto; }
+.inp {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--t1);
+  font: inherit;
+  padding: 10px 14px;
+  outline: none;
+  transition: box-shadow .16s, border-color .16s;
+}
+.inp:focus { border-color: var(--t1); box-shadow: 0 0 0 3px rgba(23,26,31,.06); }
+textarea.inp { min-height: 66px; resize: vertical; }
+.btn {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--t2);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 7px 15px;
+  cursor: pointer;
+  transition: background .16s, color .16s, border-color .16s;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--t1); color: var(--t1); }
+.btn.primary { background: var(--t1); border-color: var(--t1); color: #fff; }
+.btn.primary:hover { opacity: .88; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* V1.9：模式切换（只看按字查篆 / 只看按部首检字） */
+.seal-view { display: block; }
+.seal-view[data-mode="char"] .card[data-pane="comp"],
+.seal-view[data-mode="comp"] .card[data-pane="char"] { display: none !important; }
+
+.mode-tabs {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.mode-tab {
+  border: 0;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background .16s, color .16s, box-shadow .16s;
+}
+.mode-tab:hover { color: var(--t1); }
+.mode-tab.on { background: var(--card); color: var(--t1); font-weight: 600; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+
+/* 按字查篆：篆形输出区（与输入区分开） */
+.char-output {
+  margin-top: 12px;
+  border: 1px dashed #D8DCE2;
+  border-radius: 14px;
+  background: #FBFCFD;
+  padding: 10px 12px 12px;
+}
+.char-output-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed #E3E6EB;
+}
+.char-output-head span { font-size: 12px; font-weight: 700; color: var(--t2); letter-spacing: .06em; }
+.char-output-head em { font-style: normal; font-size: 11.5px; color: var(--t3); }
+[data-theme="dark"] .char-output { background: #1F2329; border-color: #343A42; }
+[data-theme="dark"] .char-output-head { border-bottom-color: #2E343C; }
+
+/* 按部首检字：输入/结果双栏，可拖拽调整宽高 */
+.comp-split {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  min-height: 380px;
+}
+/* 部件选择栏更宽：方便浏览/多行展示部件 */
+#compLeftPane { flex: 1.9 1 0; min-width: 360px; }
+#compRightPane { flex: 1 1 0; min-width: 260px; }
+.comp-pane {
+  flex: 1 1 0;
+  min-width: 240px;
+  min-height: 320px;
+  max-height: 78vh;
+  overflow: auto;
+  resize: both;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--fill);
+  padding: 10px 12px 12px;
+}
+.pane-title { font-size: 12px; font-weight: 700; color: var(--t2); letter-spacing: .06em; margin-bottom: 8px; }
+@media (max-width: 860px) {
+  .comp-split { flex-direction: column; }
+  .comp-pane { width: auto !important; }
+}
+
+/* 单字查篆 */
+.char-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; min-height: 120px; }
+.char-cell {
+  width: 132px;
+  border-radius: 16px;
+  background: var(--fill);
+  border: 1px solid transparent;
+  padding: 10px 8px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .16s, border-color .16s, background .16s;
+}
+.char-cell:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--card); }
+.char-cell.missing .seal { color: var(--danger); font-family: "KaiTi", "STKaiti", serif; }
+.char-cell .seal {
+  font-family: var(--seal-font);
+  font-size: 64px;
+  line-height: 1.15;
+  height: calc(var(--seal-size, 64px) * 1.25);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--t1);
+  overflow: hidden;
+}
+.char-cell .kai { font-size: 13px; color: var(--t2); margin-top: 2px; }
+.char-cell .u { font-size: 10.5px; color: var(--t3); font-family: ui-monospace, Consolas, monospace; }
+.char-empty { color: var(--t3); font-size: 13px; padding: 26px 4px; }
+
+/* 部件检字 */
+.comp-box { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; max-height: 430px; overflow: auto; padding: 2px 0; }
+.comp-chip {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--t2);
+  font: inherit;
+  font-size: 12.5px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.comp-chip .seal { font-family: var(--seal-font); font-size: 15px; margin-right: 4px; }
+.comp-chip:hover { border-color: var(--t1); color: var(--t1); }
+.comp-chip.on { background: var(--accent); border-color: var(--accent); color: #171A1F; font-weight: 600; }
+.picked { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-height: 34px; }
+.picked .tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--accent);
+  color: #171A1F;
+  border-radius: 10px;
+  padding: 3px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.picked .tag .seal { font-family: var(--seal-font); font-size: 17px; }
+.picked .tag button { border: 0; background: transparent; cursor: pointer; font-size: 14px; line-height: 1; color: #171A1F; padding: 0; }
+.result-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 360px; overflow: auto; }
+.result-cell {
+  width: 74px; padding: 6px 4px 5px;
+  border-radius: 12px;
+  background: var(--fill);
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform .14s, border-color .14s, background .14s;
+}
+.result-cell:hover { transform: translateY(-2px); border-color: var(--accent); background: var(--card); }
+.result-cell.missing .seal { color: var(--danger); font-family: "KaiTi", "STKaiti", serif; font-size: 30px; }
+.result-cell .seal { font-family: var(--seal-font); font-size: 36px; line-height: 1.2; height: 44px; display: flex; align-items: center; justify-content: center; }
+.result-cell .kai { font-size: 12px; color: var(--t2); }
+.result-empty { color: var(--t3); font-size: 13px; padding: 18px 4px; }
+
+/* 详情浮层 */
+.seal-modal[hidden] { display: none !important; }
+.seal-modal {
+  position: fixed; inset: 0; z-index: 80;
+  background: rgba(12,14,18,.42);
+  backdrop-filter: blur(3px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.seal-modal-card {
+  position: relative;
+  width: min(560px, 92vw);
+  max-height: 86vh;
+  overflow: auto;
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(0,0,0,.32);
+  padding: 22px 24px;
+  text-align: center;
+}
+.seal-modal-card .big { font-family: var(--seal-font); font-size: 168px; line-height: 1.1; margin: 4px 0 6px; }
+.seal-modal-card .kai-big { font-size: 24px; font-weight: 700; letter-spacing: .04em; }
+.seal-modal-card .big.missing { color: var(--danger); font-family: "KaiTi", "STKaiti", serif; font-size: 144px; }
+.seal-modal-card .meta { margin-top: 8px; font-size: 12.5px; color: var(--t2); line-height: 1.9; word-break: break-all; }
+.seal-modal-card .meta code { font-family: ui-monospace, Consolas, monospace; color: var(--t3); }
+.seal-modal-x {
+  position: absolute; top: 10px; right: 12px;
+  width: 32px; height: 32px; border: 0; border-radius: 10px;
+  background: rgba(0,0,0,.06); color: var(--t2); font-size: 20px; line-height: 1; cursor: pointer;
+}
+[data-theme="dark"] .seal-modal-x { background: rgba(255,255,255,.1); }
+.modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.note { margin: 12px 0 0; font-size: 11.5px; color: var(--t3); line-height: 1.8; }
+.toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(10px);
+  background: #171A1F; color: #fff; font-size: 12.5px;
+  padding: 8px 16px; border-radius: 999px;
+  opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; z-index: 120;
+}
+.toast.on { opacity: .95; transform: translateX(-50%) translateY(0); }
+@media (max-width: 640px) {
+  .char-cell { width: calc(33.333% - 8px); }
+  .page-head { flex-wrap: wrap; }
+}
+</style>
+<script>
+try { document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light'); } catch (e) { }
+</script>
+</head>
+<body>
+<header class="page-head">
+  <div class="ph-text">
+    <h2>小篆检字</h2>
+  </div>
+  <div class="mode-tabs" id="modeTabs">
+    <button class="mode-tab on" type="button" data-mode="char">按字查篆</button>
+    <button class="mode-tab" type="button" data-mode="comp">按部首检字</button>
+  </div>
+</header>
+
+<!-- 一、按字查篆 -->
+<div class="seal-view" id="sealView" data-mode="char">
+<section class="card" data-pane="char">
+  <div class="card-h">
+    <b>按字查篆</b>
+    <span class="hint">使用输入法默认繁体字形输入，不要调整为规范繁体字</span>
+    <span class="spacer"></span>
+    <button class="btn" id="clearChar" type="button">清空</button>
+  </div>
+  <textarea class="inp" id="charInput" maxlength="300"></textarea>
+  <div class="char-output">
+    <div class="char-output-head"><span>篆形输出</span><em>输入汉字后，篆形显示在下方</em></div>
+    <div class="char-grid" id="charGrid"></div>
+  </div>
+</section>
+
+<section class="card" data-pane="comp">
+  <div class="card-h">
+    <b>按部件检字</b>
+    
+    <span class="spacer"></span>
+    <button class="btn primary" id="compSearch" type="button">查字</button>
+  </div>
+  <div class="comp-split">
+    <div class="comp-pane" id="compLeftPane">
+      <div class="pane-title">部件选择</div>
+      <input class="inp" id="compFilter" placeholder="筛选部件，例如：水、木、人、心…" autocomplete="off">
+      <div class="comp-box" id="compBox"></div>
+      <div class="picked" id="picked"><span class="hint" style="font-size:12px;color:var(--t3)">已选部件：</span></div>
+    </div>
+    <div class="comp-pane" id="compRightPane">
+      <div class="pane-title">检字结果</div>
+      <div class="result-grid" id="resultGrid"></div>
+      <p class="result-note" id="resultNote"></p>
+    </div>
+  </div>
+</section>
+</div>
+
+<p class="note">篆形字体：崇羲篆体（王心怡、季旭昇制作，中央研究院小学堂释出，CC BY-ND 3.0 TW 或更新，字体原文件未修改）；少量字以原有说文小篆字体回退。授权说明见 assets/fonts/FONT-LICENSE-chongxi.txt。</p>
+
+<!-- 详情浮层 -->
+<div class="seal-modal" id="sealModal" hidden>
+  <div class="seal-modal-card" role="dialog" aria-modal="true" aria-label="字形详情">
+    <button class="seal-modal-x" id="sealModalX" type="button" title="关闭">×</button>
+    <div class="big" id="modalSeal">—</div>
+    <div class="kai-big" id="modalKai">—</div>
+    <div class="meta" id="modalMeta"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCopy" type="button">复制汉字</button>
+      <button class="btn" id="modalPng" type="button">下载字形 PNG</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+let COVER = null;
+try { COVER = await import('./seal-font-coverage.js'); } catch (e) { /* 无覆盖表时不做缺字检测 */ }
+let DATA = null;
+try { DATA = await import('./seal-ids-data.js'); } catch (e) { /* 数据未就绪时降级 */ }
+const COVER_SET = COVER && COVER.SEAL_FONT_SET ? COVER.SEAL_FONT_SET : null;
+
+const $ = (s) => document.querySelector(s);
+const fontStack = '"ChongXiSeal", "ShuoWenZhuan", "KaiTi", "STKaiti", serif';
+let picked = [];
+let lastChar = '';
+
+function toast(msg) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('on'), 1600);
+}
+
+function isHan(ch) {
+  const cp = ch.codePointAt(0);
+  return (cp >= 0x3400 && cp <= 0x4DBF) || (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0xF900 && cp <= 0xFAFF) || (cp >= 0x20000 && cp <= 0x3134F);
+}
+function hasSeal(ch) { return !COVER_SET || COVER_SET.has(ch); }
+function cellClass(ch) { return isHan(ch) && !hasSeal(ch) ? ' missing' : ''; }
+function missingTip(ch) { return isHan(ch) && !hasSeal(ch) ? '该字在现有小篆字体中无字形，以楷体显示' : '点击查看详情'; }
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('已复制：' + text);
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('已复制：' + text); } catch (_) { toast('复制失败'); }
+    ta.remove();
+  }
+}
+
+function hexU(ch) {
+  return 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+}
+
+// ---------- 详情 ----------
+function openDetail(ch) {
+  lastChar = ch;
+  const miss = isHan(ch) && !hasSeal(ch);
+  const big = $('#modalSeal');
+  big.textContent = ch;
+  big.className = 'big' + (miss ? ' missing' : '');
+  $('#modalKai').textContent = ch;
+  const info = charInfo(ch);
+  const parts = info && info.parts && info.parts.length ? info.parts.join('　') : '—';
+  $('#modalMeta').innerHTML =
+    (miss ? '<b style="color:var(--danger)">该字在现有小篆字体中无字形，以楷体显示</b><br>' : '') +
+    'Unicode：<code>' + hexU(ch) + '</code><br>' +
+    '结构：' + (info && info.ids ? info.ids : '（无部件拆分数据）') + '<br>' +
+    '部件：' + parts;
+  $('#sealModal').hidden = false;
+}
+function closeDetail() { $('#sealModal').hidden = true; }
+
+function charInfo(ch) {
+  if (!DATA || !DATA.SEAL_CHARS) return null;
+  return DATA.SEAL_MAP ? DATA.SEAL_MAP[ch] : null;
+}
+
+function downloadPng(ch) {
+  const size = 512;
+  const c = document.createElement('canvas');
+  c.width = size; c.height = size;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = (function () { return isHan(ch) && !hasSeal(ch) ? '#D9483B' : '#111111'; })();
+  ctx.font = '400 ' + Math.round(size * 0.78) + 'px ' + fontStack;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(ch, size / 2, size / 2 + size * 0.03);
+  const a = document.createElement('a');
+  a.href = c.toDataURL('image/png');
+  a.download = '小篆_' + ch + '_' + hexU(ch).replace('+', '') + '.png';
+  a.click();
+  toast('已下载 PNG');
+}
+
+// ---------- 按字查篆 ----------
+function renderChars() {
+  const raw = ($('#charInput').value || '').trim();
+  const grid = $('#charGrid');
+  if (!grid) return;
+  const chars = [...raw].filter((c) => !/\s/.test(c));
+  if (!chars.length) {
+    grid.innerHTML = '<div class="char-empty">输入汉字后，篆形会显示在这里</div>';
+    return;
+  }
+  const uniq = [];
+  const seen = new Set();
+  for (const ch of chars) { if (!seen.has(ch)) { seen.add(ch); uniq.push(ch); } }
+  grid.innerHTML = uniq.slice(0, 300).map((ch) => (
+    '<div class="char-cell' + cellClass(ch) + '" data-ch="' + ch.replace(/"/g, '&quot;') + '" title="' + missingTip(ch) + '">' +
+      '<div class="seal">' + ch + '</div>' +
+    '</div>'
+  )).join('');
+  grid.querySelectorAll('.char-cell').forEach((el) => {
+    el.addEventListener('click', () => openDetail(el.dataset.ch));
+  });
+}
+
+// ---------- 部件检字 ----------
+function renderCompChips(keyword) {
+  const box = $('#compBox');
+  if (!box) return;
+  if (!DATA || !DATA.SEAL_COMPONENTS) {
+    box.innerHTML = '<span class="hint" style="color:var(--t3);font-size:12px">部件数据正在载入…（若长时间无内容，说明 seal-ids-data.js 未就绪）</span>';
+    return;
+  }
+  const kw = String(keyword || '').trim();
+  const list = (kw ? DATA.SEAL_COMPONENTS.filter((it) => it.c.includes(kw)) : DATA.SEAL_COMPONENTS).slice(0, 500);
+  box.innerHTML = list.map((it) =>
+    '<button type="button" class="comp-chip' + (picked.includes(it.c) ? ' on' : '') + '" data-c="' + it.c + '" title="' + (it.n || '') + ' 字">' +
+      '<span class="seal">' + it.c + '</span>' + it.c +
+    '</button>'
+  ).join('') || '<span class="hint" style="color:var(--t3);font-size:12px">没有匹配的部件</span>';
+  box.querySelectorAll('.comp-chip').forEach((el) => {
+    el.addEventListener('click', () => toggleComp(el.dataset.c));
+  });
+}
+
+function renderPicked() {
+  const box = $('#picked');
+  if (!box) return;
+  box.innerHTML = '<span class="hint" style="font-size:12px;color:var(--t3)">已选部件：</span>' +
+    (picked.length ? picked.map((c) =>
+      '<span class="tag"><span class="seal">' + c + '</span>' + c + '<button type="button" data-drop="' + c + '" title="移除">×</button></span>'
+    ).join('') : '<span style="font-size:12px;color:var(--t3)">（可点上方部件选择，最多 3 个）</span>');
+  box.querySelectorAll('[data-drop]').forEach((b) => b.addEventListener('click', () => toggleComp(b.dataset.drop)));
+}
+
+function toggleComp(c) {
+  const i = picked.indexOf(c);
+  if (i >= 0) picked.splice(i, 1);
+  else {
+    if (picked.length >= 3) { toast('最多选 3 个部件'); return; }
+    picked.push(c);
+  }
+  renderCompChips($('#compFilter').value);
+  renderPicked();
+}
+
+function runCompSearch() {
+  const grid = $('#resultGrid');
+  const note = $('#resultNote');
+  if (!grid) return;
+  if (!DATA || !DATA.SEAL_BY_COMP) { toast('部件数据未就绪'); return; }
+  if (!picked.length) { grid.innerHTML = ''; note.textContent = '请先选择部件。'; return; }
+  let sets = picked.map((c) => new Set(DATA.SEAL_BY_COMP[c] || []));
+  let base = [...sets[0]];
+  for (let k = 1; k < sets.length; k++) base = base.filter((ch) => sets[k].has(ch));
+  const total = base.length;
+  const shown = base.slice(0, 1200);
+  grid.innerHTML = shown.length
+    ? shown.map((ch) => (
+        '<div class="result-cell' + cellClass(ch) + '" data-ch="' + ch + '" title="' + missingTip(ch) + '">' +
+          '<div class="seal">' + ch + '</div>' +
+        '</div>'
+      )).join('')
+    : '<div class="result-empty">没有找到同时包含这些部件的字。</div>';
+  grid.querySelectorAll('.result-cell').forEach((el) => el.addEventListener('click', () => openDetail(el.dataset.ch)));
+  note.textContent = total ? ('共 ' + total + ' 字' + (total > shown.length ? '（显示前 ' + shown.length + ' 个，可加部件缩小范围）' : '')) : '没有找到匹配的字。';
+}
+
+// ---------- 字号 ----------
+// ---------- 事件 ----------
+$('#charInput').addEventListener('input', (e) => { renderChars(); });
+$('#clearChar').addEventListener('click', () => { $('#charInput').value = ''; renderChars(); });
+$('#compFilter').addEventListener('input', (e) => renderCompChips(e.target.value));
+$('#compSearch').addEventListener('click', runCompSearch);
+$('#sealModalX').addEventListener('click', closeDetail);
+$('#sealModal').addEventListener('click', (e) => { if (e.target.id === 'sealModal') closeDetail(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDetail(); });
+$('#modalCopy').addEventListener('click', () => copyText(lastChar));
+$('#modalPng').addEventListener('click', () => downloadPng(lastChar));
+
+// ---------- 启动 ----------
+// V1.9：模式切换（按字查篆 / 按部首检字）
+(function initModeTabs() {
+  var view = document.getElementById('sealView');
+  var tabs = document.querySelectorAll('#modeTabs .mode-tab');
+  if (!view || !tabs.length) return;
+  function setMode(mode) {
+    view.setAttribute('data-mode', mode);
+    tabs.forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === mode); });
+    if (mode === 'comp') { try { runCompSearch(); } catch (e) { } }
+    else { try { renderChars(); } catch (e) { } }
+  }
+  tabs.forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
+  window.__sealSetMode = setMode;
+})();
+
+renderChars();
+renderCompChips('');
+renderPicked();
+if (!DATA) {
+  const note = $('#resultNote');
+  if (note) note.textContent = '部件数据 seal-ids-data.js 未加载：按字查篆仍可使用，部件检字暂不可用。';
+}
+</script>
+</body>
+</html>

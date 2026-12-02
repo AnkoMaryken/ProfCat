@@ -1,0 +1,56 @@
+{
+  "name": "Prof.Cat",
+  "short_name": "汉籍工具",
+  "description": "纪年查询 · 古籍类目查询 · 日本所藏汉籍检索 · 编目规范",
+  "start_url": "./m.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
+  "lang": "zh-Hans-Hant",
+  "dir": "ltr",
+  "categories": ["education", "productivity", "books"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "纪年查询",
+      "short_name": "纪年",
+      "url": "./index.html"
+    },
+    {
+      "name": "古籍类目查询",
+      "short_name": "类目",
+      "url": "./kanseki.html"
+    },
+    {
+      "name": "编目规范",
+      "short_name": "规范",
+      "url": "./catalog.html"
+    },
+    {
+      "name": "快速跳转",
+      "short_name": "跳转",
+      "url": "./embed.html"
+    }
+  ]
+}

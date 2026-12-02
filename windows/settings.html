@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="zh-HK" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设置 — Prof.Cat</title>
+<!--
+  本页在两处使用：
+    ① 桌面版：作为**独立设置窗口**（tauri.conf.json 的 settings 窗口，decorations:false，
+       标题栏由本页自绘，风格对齐主界面）；由侧栏「设置」打开。
+    ② 网页版：作为普通页面，从「古籍类目查询 → 长按 AI 复检 → 打开设置」进入；
+       此时隐藏自绘标题栏与「同步设置」（同步依赖只存在于桌面 dist 的模块）。
+
+  刻意**不引用外部样式表**：两侧相对路径不同（`../css/app.css` 只在桌面侧成立），
+  引用会导致网页侧 404。页面只用下面这套 CSS 变量，且每个取值都带兜底。
+-->
+<style>
+  :root{
+    --c-bg:#fafafa; --c-bg-alt:#f5f5f5; --c-surface:#fff; --c-surface-hover:#f0f0f0;
+    --c-text:#0a0a0a; --c-text-secondary:#525252; --c-text-muted:#737373; --c-border:#e5e5e5;
+    --c-font-body:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+    --c-font-serif:'STZhongsong','Songti SC','SimSun',serif;
+  }
+  [data-theme="dark"]{
+    --c-bg:#0a0a0a; --c-bg-alt:#141414; --c-surface:#171717; --c-surface-hover:#262626;
+    --c-text:#fafafa; --c-text-secondary:#d4d4d4; --c-text-muted:#a3a3a3;
+    --c-border:rgba(255,255,255,.12);
+  }
+
+    /* V1.1：外观与快捷键 / 关于 */
+    .seg-lite { display: inline-flex; background: var(--c-bg-alt); border-radius: 999px; padding: 2px; gap: 1px; }
+    .seg-lite button { border: 0; background: none; height: 26px; padding: 0 12px; border-radius: 999px;
+      font-family: inherit; font-size: 12.5px; color: var(--c-text-secondary); cursor: pointer; }
+    .seg-lite button.on { background: var(--c-surface); color: var(--c-text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .set-h3 { font-size: 13px; font-weight: 600; margin: 1.2rem 0 .5rem; color: var(--c-text); }
+    .kb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .kb-list li { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--c-text-secondary); }
+    .kb-list kbd { background: var(--c-bg-alt); border-radius: 6px; padding: 1px 7px;
+      font-family: inherit; font-size: 11px; color: var(--c-text); }
+    .kb-list span { margin-left: 8px; }
+    .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: .7rem; }
+    .about-grid > div { background: var(--c-bg-alt); border-radius: 10px; padding: 10px 12px; }
+    .about-grid span { display: block; font-size: 11.5px; color: var(--c-text-muted); margin-bottom: 2px; }
+    .about-grid b { font-size: 13px; font-weight: 600; color: var(--c-text); }
+  html.embed-settings body { background: transparent; }
+html.embed-settings .set-titlebar { display: none !important; }
+html.embed-settings .sf-name { display: none !important; }
+html.embed-settings .set-rail { padding-top: 10px; }
+html.embed-settings .set-main { padding-top: 10px; }
+html.embed-settings .set-home { display: none !important; }
+.about-dev { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12.5px; color: var(--c-text-muted, #8f959e); }
+.about-dev b { color: var(--c-text, #171a1f); font-size: 13px; }
+.about-fw { position: absolute; right: 14px; bottom: 4px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(200,241,105,.25); font-size: 15px; line-height: 1; cursor: pointer; transition: transform .16s, background .16s; }
+.about-fw:hover { transform: scale(1.1) rotate(-8deg); background: rgba(200,241,105,.45); }
+#pane-about { position: relative; padding-bottom: 52px; }
+@keyframes aboutFw { 0% { opacity: 1; transform: translate(0,0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3); } }
+</style>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;flex-direction:column;background:var(--c-bg);color:var(--c-text);
+       font-family:var(--c-font-body);overflow:hidden}
+
+  /* ---------- 自绘标题栏（与主界面同款）----------
+     decorations:false 去掉 Windows 原生标题栏，本栏承担其职责：
+     左侧标识、中间拖动区（双击最大化）、右侧最小化·最大化·关闭。
+     data-tauri-drag-region 由 Tauri 内置脚本接管拖动，内部 button 自动豁免。 */
+  .set-titlebar{display:flex;align-items:center;gap:.5rem;height:38px;flex:0 0 38px;
+                padding-left:12px;background:var(--c-bg);color:var(--c-text);
+                user-select:none;position:relative;z-index:40}
+  .set-titlebar[hidden]{display:none !important}
+  .stb-logo{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+            border-radius:5px;background:#101012;color:#fff;font-family:var(--c-font-serif);
+            font-size:12px;line-height:1;flex-shrink:0}
+  .stb-title{flex:1 1 auto;min-width:0;height:100%;display:flex;align-items:center;gap:.5rem;
+             font-size:.78rem;color:var(--c-text-muted);padding-left:.15rem}
+  .stb-title b{color:var(--c-text);font-weight:600}
+  .stb-right{display:flex;align-items:center;flex-shrink:0;align-self:flex-start}
+  .stb-win{display:inline-flex;align-items:center;justify-content:center;width:44px;height:38px;
+           border:none;background:none;color:var(--c-text-secondary);cursor:pointer;
+           transition:background .13s,color .13s}
+  .stb-win:hover{background:rgba(127,127,127,.18);color:var(--c-text)}
+  .stb-win:focus-visible{outline:2px solid rgba(127,127,127,.5);outline-offset:-2px}
+  .stb-close:hover{background:#e81123;color:#fff}
+  .stb-win svg{display:block}
+  /* ⚠️ HTML 的 hidden 是低优先级声明，会被上面的 display:block 覆盖（主界面踩过的坑） */
+  .stb-win svg[hidden]{display:none}
+
+  /* ---------- 主体：左栏 + 右内容 ---------- */
+  .set-body{flex:1 1 auto;display:flex;min-height:0}
+  .set-rail{width:186px;flex:0 0 186px;border-right:1px solid var(--c-border);
+            padding:.9rem .6rem .7rem;display:flex;flex-direction:column;gap:.25rem;
+            background:var(--c-bg-alt);overflow:auto}
+  .set-tab{border:none;background:none;text-align:left;padding:.5rem .65rem;border-radius:8px;
+           font-size:.86rem;cursor:pointer;color:var(--c-text-secondary);font-family:inherit}
+  .set-tab:hover{background:var(--c-surface-hover)}
+  .set-tab.active{background:var(--c-surface);color:var(--c-text);font-weight:600;
+                  box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .set-tab[hidden]{display:none !important}
+  .set-foot{margin-top:auto;padding:.7rem .65rem 0;font-size:.72rem;color:var(--c-text-muted);
+            line-height:1.7;border-top:1px solid var(--c-border)}
+  .set-foot .sf-name{display:block;color:var(--c-text-secondary)}
+  .set-foot[hidden]{display:none !important}
+
+  .set-main{flex:1;min-width:0;overflow:auto;padding:1.1rem 1.3rem 2rem}
+  .set-pane{display:none}
+  .set-pane.active{display:block}
+  .set-pane[hidden]{display:none !important}
+  .set-pane iframe{width:100%;height:calc(100vh - 190px);border:1px solid var(--c-border);
+                   border-radius:10px;background:#fff}
+  .set-h{font-size:1.05rem;margin:0 0 .2rem}
+  /* 面板标题行：标题 + 「返回主页」（仅网页版显示） */
+  .set-hrow{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+  .set-home{flex:0 0 auto;text-decoration:none;display:inline-flex;align-items:center;gap:.25rem}
+  .set-home[hidden]{display:none !important}
+  .set-sub{font-size:.8rem;color:var(--c-text-muted);margin:0 0 1rem;line-height:1.7}
+  .set-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.35rem 0}
+  .set-row label{font-size:.82rem;color:var(--c-text-secondary);min-width:112px}
+  .set-in{flex:1 1 260px;min-width:180px;padding:.45rem .6rem;border:1px solid var(--c-border);
+          border-radius:6px;font-family:inherit;font-size:.85rem;background:var(--c-surface);color:inherit}
+  .set-in:focus{outline:none;border-color:var(--c-text)}
+  .set-btn{padding:.4rem .9rem;border:1px solid var(--c-border);border-radius:6px;background:var(--c-surface);
+           color:inherit;font-size:.83rem;cursor:pointer;font-family:inherit}
+  .set-btn:hover{background:var(--c-surface-hover)}
+  .set-btn.primary{background:#171717;color:#fafafa;border-color:#171717}
+  [data-theme="dark"] .set-btn.primary{background:#e5e5e5;color:#0a0a0a;border-color:#e5e5e5}
+  .set-note{font-size:.76rem;color:var(--c-text-muted);line-height:1.75;margin:.6rem 0 0}
+  .set-msg{font-size:.82rem;margin:.6rem 0 0;padding:.5rem .7rem;border-radius:6px;display:none}
+  .set-msg.ok{display:block;background:#E2EFDA;color:#1e4620}
+  .set-msg.err{display:block;background:#F8D7DA;color:#7a1a22}
+  [data-theme="dark"] .set-msg.ok{background:#1e3320;color:#b7d7a8}
+  [data-theme="dark"] .set-msg.err{background:#3a1c20;color:#f0a9b1}
+
+  /* ---------- Token 用量可视化（V9.3.1）---------- */
+  .tk-total{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;margin:.2rem 0 .8rem}
+  .tk-big{font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+  .tk-biglabel{display:flex;flex-direction:column;line-height:1.5;font-size:.74rem;color:var(--c-text-muted)}
+  .tk-biglabel b{color:var(--c-text);font-size:.9rem}
+  .tk-total .set-btn{margin-left:auto}
+  .tk-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--c-bg-alt);
+          border:1px solid var(--c-border)}
+  .tk-seg{display:block;height:100%;transition:width .3s}
+  .tk-seg.tk-in{background:#5B8DEF}
+  .tk-seg.tk-out{background:#2F9E6E}
+  .tk-legend{display:flex;gap:1.1rem;flex-wrap:wrap;font-size:.75rem;color:var(--c-text-secondary);margin:.5rem 0 0}
+  .tk-legend b{color:var(--c-text);font-variant-numeric:tabular-nums}
+  i.tk-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:.32rem;vertical-align:1px}
+  .tk-dot.tk-in{background:#5B8DEF}
+  .tk-dot.tk-out{background:#2F9E6E}
+  .tk-dot.tk-reason{background:#C9A227}
+  .tk-models{margin:.9rem 0 0;display:flex;flex-direction:column;gap:.4rem}
+  .tk-mrow{display:flex;align-items:center;gap:.55rem;font-size:.76rem}
+  .tk-mname{min-width:148px;color:var(--c-text-secondary);word-break:break-all}
+  .tk-mbar{flex:1 1 auto;height:8px;border-radius:4px;background:var(--c-bg-alt);
+           overflow:hidden;border:1px solid var(--c-border);min-width:60px}
+  .tk-mbar i{display:block;height:100%;background:#8B5CF6}
+  .tk-mval{min-width:150px;text-align:right;color:var(--c-text-secondary);font-variant-numeric:tabular-nums}
+  .tk-recent-wrap{margin:1rem 0 0;border-top:1px solid var(--c-border);padding-top:.6rem}
+  .tk-recent-head{display:flex;justify-content:space-between;font-size:.74rem;
+                  color:var(--c-text-muted);margin-bottom:.25rem}
+  .tk-recent{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;font-size:.74rem}
+  .tk-recent li{display:flex;gap:.6rem;flex-wrap:wrap;align-items:baseline;padding:.28rem 0;
+                border-bottom:1px dashed var(--c-border);color:var(--c-text-muted)}
+  .tk-recent li b{color:var(--c-text);font-variant-numeric:tabular-nums}
+  .tk-empty{font-size:.76rem;color:var(--c-text-muted);padding:.35rem 0}
+  .set-h code,.set-note code{background:var(--c-bg-alt);border:1px solid var(--c-border);
+                             border-radius:4px;padding:.05rem .3rem;font-size:.9em}
+
+    /* V1.1：外观与快捷键 / 关于 */
+    .seg-lite { display: inline-flex; background: var(--c-bg-alt); border-radius: 999px; padding: 2px; gap: 1px; }
+    .seg-lite button { border: 0; background: none; height: 26px; padding: 0 12px; border-radius: 999px;
+      font-family: inherit; font-size: 12.5px; color: var(--c-text-secondary); cursor: pointer; }
+    .seg-lite button.on { background: var(--c-surface); color: var(--c-text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .set-h3 { font-size: 13px; font-weight: 600; margin: 1.2rem 0 .5rem; color: var(--c-text); }
+    .kb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+    .kb-list li { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--c-text-secondary); }
+    .kb-list kbd { background: var(--c-bg-alt); border-radius: 6px; padding: 1px 7px;
+      font-family: inherit; font-size: 11px; color: var(--c-text); }
+    .kb-list span { margin-left: 8px; }
+    .about-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: .7rem; }
+    .about-grid > div { background: var(--c-bg-alt); border-radius: 10px; padding: 10px 12px; }
+    .about-grid span { display: block; font-size: 11.5px; color: var(--c-text-muted); margin-bottom: 2px; }
+    .about-grid b { font-size: 13px; font-weight: 600; color: var(--c-text); }
+
+  /* ---------- V1.14：多 API 管理 + 分 API 用量 ---------- */
+  .api-list{display:flex;flex-direction:column;gap:.5rem}
+  .api-empty{border:1px dashed var(--c-border);border-radius:10px;padding:.9rem .8rem;
+             font-size:.8rem;color:var(--c-text-muted);line-height:1.8;background:var(--c-bg-alt)}
+  .api-card{position:relative;display:flex;align-items:flex-start;gap:.6rem;flex-wrap:wrap;
+            border:1px solid var(--c-border);border-radius:10px;background:var(--c-surface);
+            padding:.6rem .75rem}
+  .api-card.is-default{border-color:#b9c9a2;background:#f6f9f0}
+  [data-theme="dark"] .api-card.is-default{border-color:#3f5230;background:#1b2316}
+  .api-card-main{flex:1 1 300px;min-width:0}
+  .api-card-title{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;font-size:.88rem}
+  .api-card-title b{font-weight:600}
+  .api-badge{font-size:.68rem;line-height:1.6;padding:0 .42rem;border-radius:999px;
+             border:1px solid var(--c-border);color:var(--c-text-muted);background:var(--c-bg-alt);
+             white-space:nowrap}
+  .api-badge.is-default{background:#171717;color:#fafafa;border-color:#171717}
+  [data-theme="dark"] .api-badge.is-default{background:#e5e5e5;color:#0a0a0a;border-color:#e5e5e5}
+  .api-badge.is-warn{background:#fbf3d6;border-color:#e4cf8c;color:#7a5a12}
+  [data-theme="dark"] .api-badge.is-warn{background:#3a3117;border-color:#6b5a25;color:#e8d08a}
+  .api-card-meta{font-size:.76rem;color:var(--c-text-muted);margin-top:.2rem;word-break:break-all}
+  .api-card-feats{display:flex;align-items:center;gap:.3rem;flex-wrap:wrap;
+                  font-size:.72rem;color:var(--c-text-muted);margin-top:.3rem}
+  .api-feat{padding:0 .4rem;border-radius:999px;border:1px solid var(--c-border);
+            background:var(--c-bg-alt);color:var(--c-text-secondary)}
+  .api-feat.is-off{border-style:dashed;color:var(--c-text-muted)}
+  .api-card-acts{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center;flex:0 0 auto;padding-top:.1rem}
+  .api-card-acts .set-btn{padding:.28rem .6rem;font-size:.76rem}
+  .api-test-res{flex:1 0 100%;font-size:.76rem;line-height:1.6}
+  .api-test-res:empty{display:none}
+  .api-test-res.ok{color:#1e4620}
+  .api-test-res.err{color:#a12c34}
+  [data-theme="dark"] .api-test-res.ok{color:#b7d7a8}
+  [data-theme="dark"] .api-test-res.err{color:#f0a9b1}
+  .api-confirm{flex:1 0 100%;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;
+               margin-top:.45rem;padding-top:.45rem;border-top:1px dashed var(--c-border);
+               font-size:.78rem;color:var(--c-text-secondary)}
+  .api-confirm .set-btn{padding:.28rem .6rem;font-size:.76rem}
+  .api-list-foot{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:.6rem 0 0}
+  .api-hint{font-size:.74rem;color:var(--c-text-muted)}
+  .set-btn.danger{color:#a12c34;border-color:#d9a7ab}
+  .set-btn.danger:hover{background:#f8d7da}
+  [data-theme="dark"] .set-btn.danger{color:#f0a9b1;border-color:#6b3238}
+  [data-theme="dark"] .set-btn.danger:hover{background:#3a1c20}
+  .set-btn:disabled{opacity:.5;cursor:default}
+  .set-btn:disabled:hover{background:var(--c-surface)}
+  .api-editor{border:1px solid var(--c-border);border-radius:10px;background:var(--c-bg-alt);
+              padding:.7rem .8rem .5rem;margin-top:.9rem}
+  .api-editor-head{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+  .api-editor-head .set-h3{margin:.1rem 0 .3rem}
+  .api-editor-sub{font-size:.74rem;color:var(--c-text-muted)}
+  .api-editor .set-note{margin-top:.4rem}
+  .feat-row + .feat-row{margin-top:.1rem}
+  .feat-now{font-size:.74rem;color:var(--c-text-muted);line-height:1.65;margin:-.1rem 0 .45rem;
+            padding-left:calc(112px + .5rem)}
+  .feat-now b{color:var(--c-text-secondary)}
+  .feat-warn{color:#8a6516}
+  [data-theme="dark"] .feat-warn{color:#e8c96d}
+  .set-msg.warn{display:block;background:#fbf3d6;color:#7a5a12}
+  [data-theme="dark"] .set-msg.warn{background:#3a3117;color:#e8d08a}
+  .api-usage{display:flex;flex-direction:column;gap:.45rem;margin:.2rem 0 0}
+  .api-urow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;
+            border:1px solid var(--c-border);border-radius:8px;background:var(--c-surface);
+            padding:.45rem .65rem;font-size:.76rem}
+  .api-uname{flex:1 1 180px;min-width:0;display:flex;align-items:center;gap:.3rem;flex-wrap:wrap}
+  .api-uname b{font-size:.82rem}
+  .api-uname-sub{font-size:.72rem;color:var(--c-text-muted)}
+  .api-ustats{flex:2 1 340px;color:var(--c-text-secondary);font-variant-numeric:tabular-nums;line-height:1.6}
+  .api-ustats b{color:var(--c-text)}
+  .api-urow .set-btn{margin-left:auto;padding:.25rem .6rem;font-size:.75rem}
+  .tk-recent-api{color:var(--c-text-secondary)}
+  .tk-models{margin-top:.2rem}
+  </style>
+<meta name="theme-color" content="#fafafa">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="汉籍工具">
+</head>
+<body>
+<script>try { if (location.search.indexOf('embed=1') >= 0) document.documentElement.classList.add('embed-settings'); } catch (e) { }</script>
+
+<!-- ================= 自绘标题栏 ================= -->
+<header class="set-titlebar" id="setTitlebar" hidden>
+  <img class="stb-logo" src="assets/logo.png" alt="" aria-hidden="true" style="width:28px;height:28px;object-fit:contain;display:block">
+  <div class="stb-title" data-tauri-drag-region>
+    <b>设置</b><span>Prof.Cat</span>
+  </div>
+  <div class="stb-right">
+    <button class="stb-win" id="stbMin" type="button" title="最小化" aria-label="最小化">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" stroke="currentColor" stroke-width="1.1"/></svg>
+    </button>
+    <button class="stb-win" id="stbMax" type="button" title="最大化" aria-label="最大化">
+      <svg class="stb-ico-max" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+      <svg class="stb-ico-restore" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" hidden><path d="M2.5 2.5V1.7A1.2 1.2 0 0 1 3.7.5h4.6A1.2 1.2 0 0 1 9.5 1.7v4.6a1.2 1.2 0 0 1-1.2 1.2h-.8" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="0.5" y="2.5" width="7" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+    </button>
+    <button class="stb-win stb-close" id="stbClose" type="button" title="关闭" aria-label="关闭">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0.6 0.6l8.8 8.8M9.4 0.6L0.6 9.4" stroke="currentColor" stroke-width="1.1"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="set-body">
+  <aside class="set-rail">
+    <button class="set-tab active" id="tab-sync" type="button" data-pane="sync">同步设置</button>
+    <button class="set-tab" id="tab-api" type="button" data-pane="api">API 管理</button>
+    <button class="set-tab" id="tab-ui" type="button" data-pane="ui">外观与快捷键</button>
+    <button class="set-tab" id="tab-about" type="button" data-pane="about">关于</button>
+    <div class="set-foot" id="setFoot" hidden>
+      <span class="sf-name">Prof.Cat</span>
+      <span>桌面版 <b id="setVer">—</b></span>
+    </div>
+  </aside>
+
+  <main class="set-main">
+
+    <!-- ---------- 同步设置 ---------- -->
+    <section class="set-pane active" id="pane-sync">
+      <h2 class="set-h">同步设置</h2>
+      <p class="set-sub">坚果云 WebDAV 备份，凭据仅存本机。</p>
+
+      <div class="set-row">
+        <label for="syncUser">坚果云邮箱</label>
+        <input class="set-in" type="email" id="syncUser" placeholder="your@example.com" autocomplete="username">
+      </div>
+      <div class="set-row">
+        <label for="syncPass">应用密码</label>
+        <input class="set-in" type="password" id="syncPass" placeholder="在坚果云「安全选项 → 应用密码」中生成" autocomplete="current-password">
+      </div>
+      <div class="set-row" style="margin-top:.7rem">
+        <button class="set-btn" id="syncTest" type="button">连接测试</button>
+        <button class="set-btn primary" id="syncSave" type="button">保存凭据</button>
+        <button class="set-btn" id="syncNow" type="button">立即同步</button>
+        <button class="set-btn" id="syncClear" type="button">清除凭据</button>
+      </div>
+      <div class="set-msg" id="syncMsg"></div>
+
+    </section>
+
+    <!-- ---------- API 管理 ---------- -->
+    <section class="set-pane" id="pane-api">
+      <div class="set-hrow">
+        <h2 class="set-h">API 管理</h2>
+        <a class="set-btn set-home" id="setHome" href="index.html" hidden>← 返回主页</a>
+      </div>
+
+      <div class="set-msg" id="apiMigrate"></div>
+
+      <h3 class="set-h3">已添加的 API</h3>
+      <div class="api-list" id="apiList"></div>
+      <div class="api-list-foot">
+        <button class="set-btn primary" id="apiAdd" type="button">＋ 新增 API</button>
+        <span class="api-hint" id="apiListHint"></span>
+      </div>
+      <div class="set-msg" id="apiListMsg"></div>
+
+      <div class="api-editor" id="apiEditor">
+        <div class="api-editor-head">
+          <h3 class="set-h3" id="apiFormTitle">新增 API</h3>
+
+        </div>
+        <div class="set-row">
+          <label for="aiName">名称</label>
+          <input class="set-in" type="text" id="aiName" placeholder="如：DeepSeek 主力" maxlength="60" autocomplete="off">
+        </div>
+        <div class="set-row">
+          <label for="aiProvider">服务商</label>
+          <select class="set-in" id="aiProvider"></select>
+          <button class="set-btn" id="aiProviderHelp" type="button" title="填写所选服务商的 API Key 即可">?</button>
+        </div>
+        <div class="set-row">
+          <label for="aiKey">API Key</label>
+          <input class="set-in" type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          <button class="set-btn" id="aiEye" type="button">显示</button>
+        </div>
+        <div class="set-row">
+          <label for="aiModel">调用模型</label>
+          <select class="set-in" id="aiModel"></select>
+          <button class="set-btn" id="aiReloadModels" type="button">刷新列表</button>
+        </div>
+        <div class="set-row">
+          <label for="aiMaxTok">最大输出 tokens</label>
+          <input class="set-in" type="number" id="aiMaxTok" min="256" max="65536" step="256">
+        </div>
+        <div class="set-row">
+          <label for="aiEndpoint">API 地址</label>
+          <input class="set-in" type="text" id="aiEndpoint" spellcheck="false">
+        </div>
+        <div class="set-row" style="margin-top:.7rem">
+          <button class="set-btn primary" id="aiSave" type="button">保存</button>
+          <button class="set-btn" id="aiTest" type="button">测试连接</button>
+          <button class="set-btn" id="aiCancel" type="button">取消编辑</button>
+          <button class="set-btn" id="aiClearKey" type="button" hidden>清除 Key</button>
+          <button class="set-btn danger" id="aiDelete" type="button" hidden>删除此 API</button>
+        </div>
+        <div class="set-msg" id="aiMsg"></div>
+
+      </div>
+
+      <h3 class="set-h3">反馈收件邮箱</h3>
+      <div class="set-row">
+        <label for="aiEmail">反馈收件邮箱</label>
+        <input class="set-in" type="email" id="aiEmail" placeholder="用于「反馈错误结果」的邮件发送">
+        <button class="set-btn" id="aiEmailSave" type="button">保存邮箱</button>
+      </div>
+      <div class="set-msg" id="aiEmailMsg"></div>
+
+      <h3 class="set-h3">功能分配</h3>
+      <div id="featRows"></div>
+      <div class="set-msg" id="featMsg"></div>
+
+      <!-- ---------- Token 用量可视化（V9.3.1 / V1.14 分 API） ---------- -->
+      <h2 class="set-h" style="margin-top:1.8rem">Token 用量</h2>
+
+      <div class="tk-total">
+        <span class="tk-big" id="tkTotal">0</span>
+        <span class="tk-biglabel">
+          <span>累计 tokens</span>
+          <span>共 <b id="tkCalls">0</b> 次调用</span>
+        </span>
+        <button class="set-btn" id="tkReset" type="button" title="清零所有 API 的用量统计">全部清零</button>
+      </div>
+
+      <div class="tk-bar" id="tkBar" role="img" aria-label="输入与输出 token 占比">
+        <span class="tk-seg tk-in" id="tkSegIn"></span>
+        <span class="tk-seg tk-out" id="tkSegOut"></span>
+      </div>
+      <div class="tk-legend">
+        <span><i class="tk-dot tk-in"></i>输入 <b id="tkIn">0</b></span>
+        <span><i class="tk-dot tk-out"></i>输出 <b id="tkOut">0</b></span>
+        <span><i class="tk-dot tk-reason"></i>其中思维链 <b id="tkReason">0</b></span>
+      </div>
+
+      <h3 class="set-h3">各 API 用量</h3>
+      <div class="api-usage" id="apiUsageList"></div>
+      <div class="set-msg" id="usageMsg"></div>
+
+      <h3 class="set-h3">按模型分布</h3>
+      <div class="tk-models" id="tkModels"></div>
+
+      <div class="tk-recent-wrap">
+        <div class="tk-recent-head"><span>最近调用</span><span id="tkSpan"></span></div>
+        <ul class="tk-recent" id="tkRecent"></ul>
+      </div>
+
+    </section>
+
+    <!-- ---------- 外观与快捷键 ---------- -->
+    <section class="set-pane" id="pane-ui">
+      <h2 class="set-h">外观与快捷键</h2>
+
+      <div class="set-row">
+        <label>开场动画</label>
+        <div class="seg-lite" id="uiIntroSeg">
+          <button type="button" data-intro="1">每次显示</button>
+          <button type="button" data-intro="0">关闭</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label>侧栏默认</label>
+        <div class="seg-lite" id="uiSideSeg">
+          <button type="button" data-side="0">展开</button>
+          <button type="button" data-side="1">收起</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <label>键盘快捷键</label>
+        <div class="seg-lite" id="uiHotkeySeg">
+          <button type="button" data-hot="1">开启</button>
+          <button type="button" data-hot="0">关闭</button>
+        </div>
+      </div>
+
+      <h3 class="set-h3">快捷键</h3>
+      <ul class="kb-list">
+        <li><kbd>Ctrl</kbd><kbd>,</kbd><span>打开设置</span></li>
+        <li><kbd>Ctrl</kbd><kbd>B</kbd><span>收起 / 展开侧栏</span></li>
+        <li><kbd>Ctrl</kbd><kbd>K</kbd><span>跳到纪年查询并聚焦搜索框</span></li>
+        <li><kbd>F11</kbd><span>全屏（桌面版）</span></li>
+        <li><kbd>Esc</kbd><span>关闭浮层 / 抽屉</span></li>
+      </ul>
+    </section>
+
+    <!-- ---------- 关于 ---------- -->
+    <section class="set-pane" id="pane-about">
+      <h2 class="set-h">关于</h2>
+      <p class="set-sub">Prof.Cat · Windows 桌面版</p>
+      <div class="about-grid">
+        <div><span>程序版本</span><b id="aboutVer">—</b></div>
+        <div><span>数据存储</span><b>本机 IndexedDB，不上传</b></div>
+        <div><span>古籍类目</span><b>177,107 条</b></div>
+        <div><span>纪年数据</span><b>2,868 年</b></div>
+      </div>
+      <div class="about-grid" style="margin-top:.7rem">
+        <div><span>应用版本</span><b id="aboutVer2">—</b></div>
+        <div><span>AI 服务商</span><b id="aboutProvider">—</b></div>
+      </div>
+      <div class="about-dev">
+        <span>开发者</span><b>Ankoleopas</b><span>· 烟台大学</span>
+      </div>
+      <div class="set-row" style="margin-top:.9rem">
+        <button class="set-btn" id="aboutGithub" type="button">打开 GitHub</button>
+        <button class="set-btn" id="aboutWeb" type="button">打开网页版</button>
+        <button class="set-btn" id="aboutDiag" type="button">复制诊断信息</button>
+        <button class="set-btn" id="replayIntro" type="button">重新播放开场动画</button>
+        <button class="set-btn" id="replayOnboard" type="button">新手引导</button>
+      </div>
+      <button class="about-fw" id="aboutFirework" type="button" title="点一下试试">🎆</button>
+    </section>
+  </main>
+</div>
+
+<script src="ai-config.js"></script>
+<script>
+/* 主题跟随（localStorage['theme']，与主窗口/网页共用） */
+function applyTheme() {
+  var t = 'light';
+  try { t = localStorage.getItem('theme') || 'light'; } catch (e) { /* 忽略 */ }
+  document.documentElement.setAttribute('data-theme', t);
+}
+applyTheme();
+window.addEventListener('storage', function (e) {
+  if (!e.key || e.key === 'theme') applyTheme();
+});
+
+var IS_TAURI = !!(window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === 'function');
+var WIN_LABEL = 'settings';
+function winCmd(cmd, args) {
+  return window.__TAURI_INTERNALS__.invoke('plugin:window|' + cmd, Object.assign({ label: WIN_LABEL }, args || {}));
+}
+
+/* ---------- 桌面版专属：自绘标题栏 + 版本信息；网页版隐藏 ---------- */
+if (IS_TAURI) {
+  document.getElementById('setTitlebar').hidden = false;
+  document.getElementById('setFoot').hidden = false;
+  window.__TAURI_INTERNALS__.invoke('app_version', {}).then(function (v) {
+    document.getElementById('setVer').textContent = v;
+    var av = document.getElementById('aboutVer'); if (av) av.textContent = v;
+  }).catch(function () { });
+} else {
+  // 网页版没有独立窗口，也没有 dist 里的同步模块 —— 隐去「同步设置」
+  var st = document.getElementById('tab-sync');
+  var sp = document.getElementById('pane-sync');
+  if (st) st.hidden = true;
+  if (sp) sp.hidden = true;
+  // 网页版：仅在 API 管理面板标题行显示「返回主页」
+  var sHome = document.getElementById('setHome');
+  if (sHome) sHome.hidden = false;
+}
+
+/* ---------- 左栏切换 ---------- */
+/* V9.3.1：移除「个人中心」分区，只保留 同步设置 / API 管理 */
+function showPane(name) {
+  // V1.3 修复：原来只遍历 ['sync','api']，导致「外观与快捷键」「关于」点了空白。
+  // 改为按 DOM 中实际页签动态遍历，新增分区无需再改这里。
+  var tabs = document.querySelectorAll('.set-tab');
+  var found = false;
+  for (var i = 0; i < tabs.length; i++) {
+    var tab = tabs[i];
+    var key = tab.getAttribute('data-pane');
+    if (!key) continue;
+    var pane = document.getElementById('pane-' + key);
+    var on = key === name;
+    if (on) found = true;
+    tab.classList.toggle('active', on);
+    if (pane) pane.classList.toggle('active', on);
+  }
+  if (!found) {
+    // 兜底：未知分区回落到第一个可用页签
+    var first = tabs[0];
+    if (first) showPane(first.getAttribute('data-pane'));
+  }
+}
+document.querySelectorAll('.set-tab').forEach(function (b) {
+  b.addEventListener('click', function () { showPane(b.getAttribute('data-pane')); });
+});
+// 默认分区：桌面版进「同步设置」，网页版没有同步能力，进「API 管理」
+var initial = (location.hash || '').replace('#', '') || (IS_TAURI ? 'sync' : 'api');
+if (initial === 'profile') initial = IS_TAURI ? 'sync' : 'api';   // 兼容旧链接
+if (initial === 'sync' && !IS_TAURI) initial = 'api';
+showPane(initial);
+
+/* ---------- 提示 ---------- */
+function msg(id, text, kind) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'set-msg' + (kind ? ' ' + kind : '');
+  el.textContent = text || '';
+}
+
+/* ---------- 多 API 管理 + 分 API 用量（V1.14） ---------- */
+(function initApiManage() {
+  var AI = window.KansekiAI;
+  if (!AI) { msg('aiMsg', 'ai-config.js 未加载', 'err'); return; }
+  var K = AI.KEYS || {};
+  var FEATURES = AI.FEATURES || { workbench: '工作台', kanseki: '古籍类目查询', xulu: '古籍叙录' };
+  var FEATURE_ORDER = ['workbench', 'kanseki', 'xulu'];
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function fmt(n) { return (Number(n) || 0).toLocaleString('en-US'); }
+  function readLS(key) { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } }
+  function writeLS(key, val) {
+    try { if (val) localStorage.setItem(key, val); else localStorage.removeItem(key); } catch (e) { /* 忽略 */ }
+  }
+  function providerName(pid) {
+    var d = AI.providerDef ? AI.providerDef(pid) : null;
+    return (d && d.name) || pid || '—';
+  }
+  function profileById(id) {
+    var arr = AI.listProfiles() || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function profileNameById(id) { var p = profileById(id); return p ? p.name : ''; }
+  function activeName() { var p = profileById(AI.getActiveProfileId()); return p ? p.name : ''; }
+
+  var editingId = '';
+  var pendingDeleteId = '';
+  var lastProvider = 'deepseek';
+  var provSel = byId('aiProvider');
+  var modelSel = byId('aiModel');
+
+  /* ================= 表单（新增 / 编辑共用） ================= */
+  function fillProviders(cur) {
+    var P = AI.PROVIDERS || {};
+    provSel.innerHTML = '';
+    Object.keys(P).forEach(function (id) {
+      var o = document.createElement('option');
+      o.value = id; o.textContent = P[id].name;
+      provSel.appendChild(o);
+    });
+    provSel.value = (cur && P[cur]) ? cur : 'deepseek';
+    lastProvider = provSel.value;
+  }
+
+  /* 内置候选先填进去，接口返回的真实列表可覆盖；保留当前选择 */
+  function fillModels(list, keepValue) {
+    var want = keepValue || '';
+    modelSel.innerHTML = '';
+    var seen = {};
+    (list || []).forEach(function (m) {
+      var id = typeof m === 'string' ? m : m.id;
+      var label = typeof m === 'string' ? m : (m.label || m.id);
+      if (!id || seen[id]) return;
+      seen[id] = 1;
+      var o = document.createElement('option');
+      o.value = id; o.textContent = label;
+      modelSel.appendChild(o);
+    });
+    if (want && !seen[want]) {
+      var o2 = document.createElement('option');
+      o2.value = want; o2.textContent = want + '（当前设置，接口未返回）';
+      modelSel.appendChild(o2);
+    }
+    if (want) modelSel.value = want;
+    if (!modelSel.value && modelSel.options.length) modelSel.selectedIndex = 0;
+  }
+
+  function paintFormState() {
+    var isEdit = !!editingId;
+    byId('apiFormTitle').textContent = isEdit ? '编辑 API' : '新增 API';
+    var subEl = byId('apiFormSub');
+    if (subEl) subEl.textContent = isEdit ? '修改后点「保存」；Key 留空=不修改' : '填写后点「保存」';
+    var editProfile = isEdit ? profileById(editingId) : null;
+    byId('aiDelete').hidden = !isEdit;
+    byId('aiDelete').textContent = (pendingDeleteId && pendingDeleteId === editingId) ? '确认删除此 API？' : '删除此 API';
+    byId('aiClearKey').hidden = !(isEdit && editProfile && editProfile.hasKey);
+    var keyInput = byId('aiKey');
+    if (isEdit) {
+      var p = profileById(editingId);
+      keyInput.placeholder = (p && p.hasKey)
+        ? ('已配置 ' + p.maskedKey + '，留空表示不修改')
+        : '尚未配置 Key，请填写';
+    } else {
+      var def = AI.providerDef ? AI.providerDef(provSel.value) : { keyHint: '' };
+      keyInput.placeholder = (def && def.keyHint) || 'sk-…';
+    }
+  }
+
+  function fillFormFromProfile(p) {
+    editingId = p.id;
+    pendingDeleteId = '';
+    fillProviders(p.provider);
+    byId('aiName').value = p.name;
+    byId('aiKey').value = '';
+    byId('aiKey').type = 'password';
+    byId('aiEye').textContent = '显示';
+    byId('aiEndpoint').value = p.endpoint;
+    byId('aiMaxTok').value = p.maxTokens;
+    var def = AI.providerDef ? AI.providerDef(p.provider) : { models: [] };
+    var list = (def.models || []).slice();
+    if (p.model) list.push(p.model);
+    fillModels(list, p.model);
+    paintFormState();
+    try { byId('apiEditor').scrollIntoView({ block: 'nearest' }); } catch (e) { /* 忽略 */ }
+  }
+
+  function resetForm() {
+    editingId = '';
+    pendingDeleteId = '';
+    fillProviders('deepseek');
+    var def = AI.providerDef ? AI.providerDef('deepseek') : { models: [], endpoint: '' };
+    byId('aiName').value = '';
+    byId('aiKey').value = '';
+    byId('aiKey').type = 'password';
+    byId('aiEye').textContent = '显示';
+    byId('aiEndpoint').value = def.endpoint || '';
+    byId('aiMaxTok').value = AI.DEFAULT_MAX_TOKENS || 8000;
+    fillModels(def.models || [], (def.models && def.models[0] && def.models[0].id) || '');
+    paintFormState();
+  }
+
+  function onProviderChange() {
+    var prevDef = AI.providerDef ? AI.providerDef(lastProvider) : { endpoint: '' };
+    var def = AI.providerDef ? AI.providerDef(provSel.value) : { models: [], endpoint: '', keyHint: '' };
+    var ep = byId('aiEndpoint');
+    if (!ep.value.trim() || ep.value === prevDef.endpoint) ep.value = def.endpoint || '';
+    var cand = (def.models || []).slice();
+    var ids = cand.map(function (m) { return typeof m === 'string' ? m : m.id; });
+    var cur = modelSel.value;
+    fillModels(cand, ids.indexOf(cur) >= 0 ? cur : (ids[0] || ''));
+    lastProvider = provSel.value;
+    paintFormState();
+  }
+
+  function autoName(provider) {
+    var base = providerName(provider) + ' API';
+    var names = (AI.listProfiles() || []).map(function (x) { return x.name; });
+    if (names.indexOf(base) < 0) return base;
+    var i = 2;
+    while (names.indexOf(base + ' ' + i) >= 0) i++;
+    return base + ' ' + i;
+  }
+
+  /* 把当前表单写入 localStorage；silent=true 时不提示（供保存前自动落盘使用） */
+  function persistForm(silent) {
+    var name = byId('aiName').value.trim();
+    var key = byId('aiKey').value.trim();
+    var wasNew = !editingId;
+    if (!name) {
+      name = autoName(provSel.value);
+      byId('aiName').value = name;
+    }
+    var input = {
+      name: name,
+      provider: provSel.value,
+      model: modelSel.value,
+      endpoint: byId('aiEndpoint').value.trim(),
+      maxTokens: byId('aiMaxTok').value
+    };
+    if (editingId) input.id = editingId;
+    if (key) input.key = key;   // 编辑时留空 = 不修改已有 Key
+    var p;
+    try { p = AI.saveProfile(input); }
+    catch (e) { msg('aiMsg', '保存失败：' + ((e && e.message) || e), 'err'); return null; }
+    if (!p) { msg('aiMsg', '保存失败', 'err'); return null; }
+    editingId = p.id;
+    pendingDeleteId = '';
+    paintFormState();
+    if (!silent) msg('aiMsg', (wasNew ? '已新增「' : '已更新「') + p.name + '」，并保存到本机。', 'ok');
+    return p;
+  }
+
+  function deleteEditing() {
+    if (!editingId) return;
+    if (pendingDeleteId !== editingId) {
+      pendingDeleteId = editingId;
+      paintFormState();
+      msg('aiMsg', '再次点击「确认删除此 API？」即可删除；该 API 的用量统计会一并移除。', 'warn');
+      return;
+    }
+    var name = profileNameById(editingId) || '该 API';
+    pendingDeleteId = '';
+    AI.deleteProfile(editingId);
+    resetForm();
+    msg('aiMsg', '已删除「' + name + '」。', 'ok');
+  }
+
+  /* ================= API 列表 ================= */
+  function renderList() {
+    var profiles = AI.listProfiles() || [];
+    var defaultId = AI.getActiveProfileId();
+    var box = byId('apiList');
+    byId('apiListHint').textContent = profiles.length
+      ? ('共 ' + profiles.length + ' 个 API · 默认：' + (activeName() || '—') + '（未单独指定的功能使用默认 API）')
+      : '还没有添加 API';
+    if (!profiles.length) {
+      box.innerHTML = '<div class="api-empty">还没有添加任何 API。点下方「＋ 新增 API」添加第一个（例如 DeepSeek），填写 API Key 后即可在三个 AI 功能中使用。<br>未配置 API 时，AI 相关功能不可用。</div>';
+      return;
+    }
+    box.innerHTML = profiles.map(function (p) {
+      var isDefault = p.id === defaultId;
+      var delPending = pendingDeleteId === p.id;
+      var feats = (p.features || []).map(function (f) {
+        return '<span class="api-feat">' + esc(FEATURES[f] || f) + '</span>';
+      }).join('') || '<span class="api-feat is-off">未单独选用</span>';
+      return '<div class="api-card' + (isDefault ? ' is-default' : '') + '" data-id="' + esc(p.id) + '">' +
+        '<div class="api-card-main">' +
+          '<div class="api-card-title"><b>' + esc(p.name) + '</b>' +
+            (isDefault ? '<span class="api-badge is-default">默认</span>' : '') +
+            '<span class="api-badge' + (p.hasKey ? '' : ' is-warn') + '">' + (p.hasKey ? 'Key 已配置' : 'Key 未配置') + '</span>' +
+          '</div>' +
+          '<div class="api-card-meta">' + esc(p.providerName) + ' · ' + esc(p.model) + '</div>' +
+          '<div class="api-card-feats">被选用：' + feats + '</div>' +
+        '</div>' +
+        '<div class="api-card-acts">' +
+          '<button class="set-btn" type="button" data-act="default"' + (isDefault ? ' disabled' : '') + '>' + (isDefault ? '当前默认' : '设为默认') + '</button>' +
+          '<button class="set-btn" type="button" data-act="edit">编辑</button>' +
+          '<button class="set-btn" type="button" data-act="test">测试</button>' +
+          '<button class="set-btn' + (delPending ? ' danger' : '') + '" type="button" data-act="delete">' + (delPending ? '确认删除？' : '删除') + '</button>' +
+        '</div>' +
+        (delPending ? '<div class="api-confirm"><span>确定删除「' + esc(p.name) + '」？该 API 的用量统计也会一并删除。</span>' +
+          '<button class="set-btn danger" type="button" data-act="del-yes">确认删除</button>' +
+          '<button class="set-btn" type="button" data-act="del-no">取消</button></div>' : '') +
+        '<div class="api-test-res"></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function testProfile(id, btn) {
+    var p = profileById(id);
+    if (!p) return;
+    var card = btn ? btn.closest('.api-card') : null;
+    var res = card ? card.querySelector('.api-test-res') : null;
+    function setRes(text, ok) {
+      if (!res) { msg('apiListMsg', (ok ? '✓ ' : '✗ ') + text, ok ? 'ok' : 'err'); return; }
+      res.className = 'api-test-res ' + (ok ? 'ok' : 'err');
+      res.textContent = (ok ? '✓ ' : '✗ ') + text;
+    }
+    if (!p.hasKey) { setRes('未配置 API Key，请先编辑并填写 Key', false); return; }
+    if (btn) btn.disabled = true;
+    if (res) { res.className = 'api-test-res'; res.textContent = '正在测试连接…'; }
+    AI.test(p.id).then(function (r) {
+      if (btn) btn.disabled = false;
+      setRes(r.message || (r.ok ? '连接正常' : '连接失败'), !!r.ok);
+    }, function (e) {
+      if (btn) btn.disabled = false;
+      setRes('测试失败：' + ((e && e.message) || e), false);
+    });
+  }
+
+  /* ================= 功能分配 ================= */
+  function renderFeatures() {
+    var profiles = AI.listProfiles() || [];
+    var box = byId('featRows');
+    if (!profiles.length) {
+      box.innerHTML = '<div class="api-empty">还没有添加 API，三个功能都无法使用 AI。请先在上方新增一个 API。</div>';
+      return;
+    }
+    var defName = activeName();
+    box.innerHTML = FEATURE_ORDER.map(function (f) {
+      // 只有「显式指定」才选中某个 API；否则选中第一项「跟随默认」
+      var explicitId = '';
+      profiles.forEach(function (p) {
+        (p.features || []).forEach(function (x) { if (x === f) explicitId = p.id; });
+      });
+      var cfg = AI.getFeatureConfig(f) || {};
+      var opts = '<option value="">跟随默认（当前：' + esc(defName || '未设置') + '）</option>';
+      opts += profiles.map(function (p) {
+        var isSel = p.id === explicitId;
+        var disabled = (f === 'xulu' && p.provider !== 'deepseek' && !isSel);
+        var label = p.name + '（' + p.providerName + (p.hasKey ? '' : ' · 未配置 Key') + '）';
+        if (f === 'xulu' && p.provider !== 'deepseek') label += '（叙录检索需 DeepSeek）';
+        return '<option value="' + esc(p.id) + '"' + (isSel ? ' selected' : '') +
+          (disabled ? ' disabled' : '') + '>' + esc(label) + '</option>';
+      }).join('');
+      var now;
+      if (cfg.profileId) {
+        now = '当前实际使用：<b>' + esc(cfg.profileName || cfg.profileId) + '</b>（' +
+          esc(cfg.providerName || cfg.provider) + ' · ' + esc(cfg.model) + '）';
+        if (!cfg.hasKey) now += ' <span class="feat-warn">未配置 API Key，调用会失败</span>';
+      } else {
+        now = '<span class="feat-warn">尚未添加 API，该功能暂不可用</span>';
+      }
+      var extra = '';
+      if (f === 'xulu') {
+        if (cfg.profileId && cfg.provider !== 'deepseek') {
+          extra = '<div class="feat-now feat-warn">当前选用的是非 DeepSeek 服务商；「古籍叙录」的联网检索 / 网页抓取需要 DeepSeek，建议改回 DeepSeek 或「跟随默认」。</div>';
+        } else {
+          extra = '<div class="feat-now">「古籍叙录」的联网检索 / 网页抓取需 DeepSeek 服务商，其它服务商的 API 在下拉中不可选。</div>';
+        }
+      }
+      return '<div class="feat-row" data-feature="' + f + '">' +
+        '<div class="set-row"><label for="feat-' + f + '">' + esc(FEATURES[f] || f) + '</label>' +
+        '<select class="set-in" id="feat-' + f + '" data-feature="' + f + '">' + opts + '</select></div>' +
+        '<div class="feat-now">' + now + '</div>' + extra + '</div>';
+    }).join('');
+  }
+
+  /* ================= 用量 ================= */
+  function renderUsage() {
+    var profiles = AI.listProfiles() || [];
+    var all = AI.getUsageAll() || {};
+    var u = AI.getUsage();
+    byId('tkTotal').textContent = fmt(u.total);
+    byId('tkCalls').textContent = fmt(u.calls);
+    byId('tkIn').textContent = fmt(u.prompt);
+    byId('tkOut').textContent = fmt(u.completion);
+    byId('tkReason').textContent = fmt(u.reasoning);
+
+    var sum = u.prompt + u.completion;
+    var inPct = sum > 0 ? (u.prompt / sum * 100) : 50;
+    byId('tkSegIn').style.width = inPct.toFixed(1) + '%';
+    byId('tkSegOut').style.width = (100 - inPct).toFixed(1) + '%';
+
+    /* 各 API 用量（每个 profile 一行，0 次也显示） */
+    var defaultId = AI.getActiveProfileId();
+    var rows = profiles.map(function (p) {
+      var x = all[p.id] || { calls: 0, prompt: 0, completion: 0, reasoning: 0, total: 0, lastAt: '' };
+      return '<div class="api-urow" data-id="' + esc(p.id) + '">' +
+        '<div class="api-uname"><b>' + esc(p.name) + '</b>' +
+          (p.id === defaultId ? '<span class="api-badge is-default">默认</span>' : '') +
+          '<span class="api-uname-sub">' + esc(p.providerName) + ' · ' + esc(p.model) + '</span></div>' +
+        '<div class="api-ustats">调用 <b>' + fmt(x.calls) + '</b> 次 · 共 <b>' + fmt(x.total) + '</b> tokens' +
+          ' · 输入 ' + fmt(x.prompt) + ' / 输出 ' + fmt(x.completion) + ' / 思维链 ' + fmt(x.reasoning) +
+          ' · 最近 ' + (x.lastAt ? esc(x.lastAt) : '—') + '</div>' +
+        '<button class="set-btn" type="button" data-ureset="' + esc(p.id) + '">清零</button>' +
+      '</div>';
+    });
+    byId('apiUsageList').innerHTML = rows.length ? rows.join('') :
+      '<div class="tk-empty">还没有添加 API。</div>';
+
+    /* 按模型分布 */
+    var bm = u.byModel || {};
+    var models = Object.keys(bm).sort(function (a, b) { return bm[b].total - bm[a].total; });
+    var max = models.length ? bm[models[0]].total : 1;
+    byId('tkModels').innerHTML = models.length ? models.map(function (m) {
+      var d = bm[m];
+      var pct = Math.max(2, Math.round(d.total / Math.max(1, max) * 100));
+      return '<div class="tk-mrow"><span class="tk-mname">' + esc(m) + '</span>' +
+        '<span class="tk-mbar"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="tk-mval">' + fmt(d.total) + ' tokens · ' + fmt(d.calls) + ' 次</span></div>';
+    }).join('') : '<div class="tk-empty">还没有调用记录。</div>';
+
+    /* 最近调用：合并各 API 的 recent，并标注 API 名称 */
+    var recent = [];
+    profiles.forEach(function (p) {
+      var x = all[p.id];
+      if (!x || !x.recent) return;
+      x.recent.forEach(function (r) {
+        recent.push({ at: r.at, model: r.model, prompt: r.prompt, completion: r.completion,
+          reasoning: r.reasoning, total: r.total, profileName: p.name });
+      });
+    });
+    recent.sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); });
+    recent = recent.slice(0, 10);
+    byId('tkRecent').innerHTML = recent.length ? recent.map(function (x) {
+      return '<li><span>' + esc(x.at) + '</span><span class="tk-recent-api">' + esc(x.profileName) + '</span>' +
+        '<span>' + esc(x.model) + '</span><b>' + fmt(x.total) + '</b>' +
+        '<span>入 ' + fmt(x.prompt) + ' / 出 ' + fmt(x.completion) +
+        (x.reasoning ? ' / 思维链 ' + fmt(x.reasoning) : '') + '</span></li>';
+    }).join('') : '<li class="tk-empty">暂无记录</li>';
+    byId('tkSpan').textContent = u.firstAt ? (u.firstAt + ' 起') : '';
+  }
+
+  function renderAll() {
+    renderList();
+    renderFeatures();
+    renderUsage();
+    paintFormState();
+  }
+
+  /* ================= 事件绑定 ================= */
+  provSel.addEventListener('change', onProviderChange);
+  byId('aiEye').addEventListener('click', function () {
+    var k = byId('aiKey');
+    var show = k.type === 'password';
+    k.type = show ? 'text' : 'password';
+    this.textContent = show ? '隐藏' : '显示';
+  });
+  var helpBtn = byId('aiProviderHelp');
+  if (helpBtn) helpBtn.addEventListener('click', function () {
+    msg('aiMsg', '选择服务商后，填写该服务商控制台生成的 API Key 即可；「自定义」可填任意 OpenAI 兼容地址。');
+  });
+  byId('aiSave').addEventListener('click', function () {
+    var p = persistForm(false);
+    if (p) resetForm();
+  });
+  byId('aiCancel').addEventListener('click', function () {
+    resetForm();
+    msg('aiMsg', '已取消编辑，表单回到「新增」状态。');
+  });
+  byId('aiDelete').addEventListener('click', deleteEditing);
+  byId('aiClearKey').addEventListener('click', function () {
+    if (!editingId) return;
+    var p = profileById(editingId);
+    AI.clearKey(editingId);
+    byId('aiKey').value = '';
+    byId('aiKey').type = 'password';
+    byId('aiEye').textContent = '显示';
+    paintFormState();
+    msg('aiMsg', '已清除「' + ((p && p.name) || '该 API') + '」的 API Key（仅本机）；留空保存即可维持未配置状态。', 'ok');
+  });
+  byId('apiAdd').addEventListener('click', function () {
+    resetForm();
+    try { byId('apiEditor').scrollIntoView({ block: 'nearest' }); } catch (e) { /* 忽略 */ }
+    msg('aiMsg', '已切换到新增表单，填写后点「保存」。');
+  });
+  byId('aiReloadModels').addEventListener('click', function () {
+    var p = persistForm(true);
+    if (!p) return;
+    var btn = this;
+    btn.disabled = true;
+    msg('aiMsg', '正在向 ' + providerName(p.provider) + ' 拉取可用模型…');
+    AI.listModels(p.id).then(function (r) {
+      btn.disabled = false;
+      if (r.ok && r.models.length) {
+        fillModels(r.models, modelSel.value);
+        msg('aiMsg', '已获取 ' + r.models.length + ' 个可用模型。', 'ok');
+      } else {
+        msg('aiMsg', '未能获取模型列表：' + (r.error || '接口未返回'), 'err');
+      }
+    }, function (e) {
+      btn.disabled = false;
+      msg('aiMsg', '未能获取模型列表：' + ((e && e.message) || e), 'err');
+    });
+  });
+  byId('aiTest').addEventListener('click', function () {
+    var p = persistForm(true);
+    if (!p) return;
+    var btn = this;
+    btn.disabled = true;
+    msg('aiMsg', '正在测试连接…');
+    AI.test(p.id).then(function (r) {
+      btn.disabled = false;
+      msg('aiMsg', (r.ok ? '✓ ' : '✗ ') + (r.message || (r.ok ? '连接正常' : '连接失败')), r.ok ? 'ok' : 'err');
+    }, function (e) {
+      btn.disabled = false;
+      msg('aiMsg', '✗ ' + ((e && e.message) || e), 'err');
+    });
+  });
+  byId('aiEmailSave').addEventListener('click', function () {
+    var v = byId('aiEmail').value.trim();
+    writeLS(K.EMAIL || 'kanseki_feedback_email', v);
+    msg('aiEmailMsg', v ? '已保存反馈收件邮箱（仅本机）。' : '已清空反馈收件邮箱。', 'ok');
+  });
+
+  byId('apiList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.api-card');
+    var id = card ? card.getAttribute('data-id') : '';
+    var act = btn.getAttribute('data-act');
+    if (!id) return;
+    if (act === 'default') {
+      var p = profileById(id);
+      if (AI.setActiveProfile(id)) {
+        msg('apiListMsg', '已将「' + (p ? p.name : id) + '」设为默认 API；未单独指定 AI 的功能都会使用它。', 'ok');
+      }
+    } else if (act === 'edit') {
+      var pe = profileById(id);
+      if (pe) {
+        fillFormFromProfile(pe);
+        msg('apiListMsg', '正在编辑「' + pe.name + '」；修改后点「保存」，API Key 留空表示不修改。');
+      }
+    } else if (act === 'test') {
+      testProfile(id, btn);
+    } else if (act === 'delete') {
+      pendingDeleteId = (pendingDeleteId === id ? '' : id);
+      renderList();
+    } else if (act === 'del-yes') {
+      var pd = profileById(id);
+      pendingDeleteId = '';
+      AI.deleteProfile(id);
+      if (editingId === id) resetForm();
+      msg('apiListMsg', '已删除「' + (pd ? pd.name : id) + '」及其用量统计。', 'ok');
+    } else if (act === 'del-no') {
+      pendingDeleteId = '';
+      renderList();
+    }
+  });
+
+  byId('featRows').addEventListener('change', function (e) {
+    var el = e.target;
+    if (!el || el.tagName !== 'SELECT') return;
+    var f = el.getAttribute('data-feature');
+    if (!f) return;
+    var v = el.value;
+    AI.setFeatureProfile(f, v || null);
+    var cfg = AI.getFeatureConfig(f) || {};
+    msg('featMsg', '已更新：' + (FEATURES[f] || f) + ' 使用「' + (cfg.profileName || '默认 API') + '」' +
+      (v ? '' : '（跟随默认）') + '。', 'ok');
+    renderFeatures();
+    renderList();
+  });
+
+  byId('apiUsageList').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button[data-ureset]') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-ureset');
+    var name = profileNameById(id) || id;
+    AI.resetUsage(id);
+    msg('usageMsg', '已清零「' + name + '」的用量统计（其它 API 不受影响）。', 'ok');
+  });
+
+  byId('tkReset').addEventListener('click', function () {
+    AI.resetUsage();
+    msg('usageMsg', '已清零全部 API 的用量统计。', 'ok');
+    renderUsage();
+  });
+
+  /* 其它窗口 / 页面改动时刷新 */
+  window.addEventListener('kanseki-ai-profiles', function () { renderAll(); });
+  window.addEventListener('kanseki-usage', function () { renderUsage(); });
+  window.addEventListener('storage', function (e) {
+    var k = e && e.key;
+    if (!k) return;
+    if (k === K.PROFILES || k === K.ACTIVE || k === K.FEATURE) renderAll();
+    else if (k === K.USAGE2 || k === K.USAGE) renderUsage();
+  });
+
+  /* ================= 初始化 ================= */
+  var hadProfiles = !!readLS(K.PROFILES);
+  var hasLegacy = !!(readLS(K.KEY) || readLS(K.MODEL) || readLS(K.ENDPOINT));
+  var profiles = AI.listProfiles() || [];      // 触发旧单配置 → 多 API 迁移
+  var migrateBox = byId('apiMigrate');
+  if (migrateBox && !hadProfiles && hasLegacy && profiles.length) {
+    migrateBox.className = 'set-msg ok';
+    migrateBox.innerHTML = '检测到旧版单 API 配置，已自动迁移为默认 API「' + esc(profiles[0].name) +
+      '」，旧用量统计也已并入该 API。可继续新增其它 API，或在下方调整功能分配。' +
+      '<button class="set-btn" id="apiMigrateClose" type="button" style="margin-left:.6rem;padding:.15rem .55rem;font-size:.75rem">知道了</button>';
+    var mc = byId('apiMigrateClose');
+    if (mc) mc.addEventListener('click', function () {
+      migrateBox.className = 'set-msg';
+      migrateBox.textContent = '';
+    });
+  }
+
+  fillProviders('deepseek');
+  var def0 = AI.providerDef ? AI.providerDef('deepseek') : { models: [], endpoint: '' };
+  byId('aiEndpoint').value = def0.endpoint || '';
+  byId('aiMaxTok').value = AI.DEFAULT_MAX_TOKENS || 8000;
+  fillModels(def0.models || [], (def0.models && def0.models[0] && def0.models[0].id) || '');
+  paintFormState();
+  var cfg0 = AI.getConfig() || {};
+  byId('aiEmail').value = cfg0.email || '';
+  renderList();
+  renderFeatures();
+  renderUsage();
+})();
+
+/* ---------- 同步设置（仅桌面版）---------- */
+if (IS_TAURI) (async function initSync() {
+  var store;
+  try {
+    var mod = await import('../js/core/sync/store-indexeddb.js');
+    store = await mod.openStore({});
+  } catch (e) {
+    msg('syncMsg', '存储初始化失败：' + (e && e.message || e), 'err');
+    return;
+  }
+  try {
+    var u = await store.getMeta('webdav_username');
+    var p = await store.getMeta('webdav_password');
+    if (u) document.getElementById('syncUser').value = u.value || '';
+    if (p) document.getElementById('syncPass').value = p.value || '';
+  } catch (e) { /* 首次无凭据 */ }
+
+  function notifyMain(sync) {
+    var payload = JSON.stringify({ at: Date.now(), sync: !!sync });
+    try { localStorage.setItem('kanseki_sync_reload', payload); } catch (e) { /* 忽略 */ }
+  }
+  function needCreds() {
+    var u = document.getElementById('syncUser').value.trim();
+    var p = document.getElementById('syncPass').value;
+    if (!u || !p) { msg('syncMsg', '请先填写邮箱与应用密码', 'err'); return null; }
+    return { u: u, p: p };
+  }
+
+  document.getElementById('syncTest').addEventListener('click', async function () {
+    var c = needCreds(); if (!c) return;
+    msg('syncMsg', '连接测试中…');
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var r = await window.__TAURI_INTERNALS__.invoke('webdav_check', {
+        url: 'https://dav.jianguoyun.com/dav/kanseki-sync',
+        username: c.u, password: c.p
+      });
+      msg('syncMsg', (r.ok ? '✓ ' : '✗ ') + r.message, r.ok ? 'ok' : 'err');
+    } catch (e) {
+      msg('syncMsg', '✗ 连接失败：' + (e && e.message || e), 'err');
+    } finally { btn.disabled = false; }
+  });
+
+  document.getElementById('syncSave').addEventListener('click', async function () {
+    var c = needCreds(); if (!c) return;
+    try {
+      await store.setMeta('webdav_username', c.u);
+      await store.setMeta('webdav_password', c.p);
+      notifyMain(false);
+      msg('syncMsg', '凭据已保存（仅存本机），主窗口已收到通知。', 'ok');
+    } catch (e) {
+      msg('syncMsg', '保存失败：' + (e && e.message || e), 'err');
+    }
+  });
+
+  document.getElementById('syncNow').addEventListener('click', function () {
+    notifyMain(true);
+    msg('syncMsg', '已通知主窗口执行同步，请回到主窗口查看同步状态。', 'ok');
+  });
+
+  document.getElementById('syncClear').addEventListener('click', async function () {
+    try {
+      await store.setMeta('webdav_username', '');
+      await store.setMeta('webdav_password', '');
+      document.getElementById('syncUser').value = '';
+      document.getElementById('syncPass').value = '';
+      notifyMain(false);
+      msg('syncMsg', '已清除本机保存的同步凭据。', 'ok');
+    } catch (e) {
+      msg('syncMsg', '清除失败：' + (e && e.message || e), 'err');
+    }
+  });
+})();
+
+/* ---------- 窗口三键（自绘标题栏）---------- */
+(function initWinControls() {
+  if (!IS_TAURI) return;
+  function swapMaxIcon(maxed) {
+    var a = document.querySelector('#stbMax .stb-ico-max');
+    var b = document.querySelector('#stbMax .stb-ico-restore');
+    if (a) a.hidden = !!maxed;
+    if (b) b.hidden = !maxed;
+    var btn = document.getElementById('stbMax');
+    if (btn) btn.title = maxed ? '还原' : '最大化';
+  }
+  document.getElementById('stbMin').addEventListener('click', function () {
+    winCmd('minimize').catch(function () { });
+  });
+  document.getElementById('stbMax').addEventListener('click', function () {
+    winCmd('toggle_maximize')
+      .then(function () { return winCmd('is_maximized'); })
+      .then(swapMaxIcon)
+      .catch(function () { });
+  });
+  document.getElementById('stbClose').addEventListener('click', function () {
+    // 主进程拦截了关闭请求 → 实际是「隐藏」，窗口对象存活，可再次从侧栏打开
+    winCmd('close').catch(function () { });
+  });
+  // 与主窗口一致：同步一次最大化状态
+  winCmd('is_maximized').then(swapMaxIcon).catch(function () { });
+})();
+
+// ---------- V1.1：外观与快捷键 / 关于 ----------
+(function initUiAbout() {
+  var THEME_KEY = "theme";
+  var LANG_KEY = "kanseki_lang";
+  function ls(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function ss(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 忽略 */ } }
+  function paintTheme() {
+    var cur = ls(THEME_KEY) === "dark" ? "dark" : "light";
+    document.querySelectorAll("#uiThemeSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-theme") === cur);
+    });
+  }
+  function paintLang() {
+    var cur = ls(LANG_KEY) === "t" ? "t" : "s";
+    document.querySelectorAll("#uiLangSeg button").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-lang") === cur);
+    });
+  }
+  var seg = document.getElementById("uiThemeSeg");
+  if (seg) seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-theme]");
+    if (!b) return;
+    ss(THEME_KEY, b.getAttribute("data-theme"));
+    document.documentElement.setAttribute("data-theme", b.getAttribute("data-theme"));
+    paintTheme();
+  });
+  var seg2 = document.getElementById("uiLangSeg");
+  if (seg2) seg2.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-lang]");
+    if (!b) return;
+    ss(LANG_KEY, b.getAttribute("data-lang"));
+    paintLang();
+  });
+  // ---- V2：侧栏默认收起 / 快捷键开关 ----
+  var SIDE_KEY = "kanseki_app_sidebar_collapsed";
+  var HOT_KEY = "kanseki_hotkeys";
+  function paintSide() {
+    var on = ls(SIDE_KEY) === "1";
+    document.querySelectorAll("#uiSideSeg button").forEach(function (b) {
+      b.classList.toggle("on", (b.getAttribute("data-side") === "1") === on);
+    });
+  }
+  function paintHot() {
+    var on = ls(HOT_KEY) !== "0";
+    document.querySelectorAll("#uiHotkeySeg button").forEach(function (b) {
+      b.classList.toggle("on", (b.getAttribute("data-hot") === "1") === on);
+    });
+  }
+  // V1.9：开场动画开关
+  var introSeg = document.getElementById("uiIntroSeg");
+  if (introSeg) {
+    function paintIntroSeg() {
+      var off = false;
+      try { off = localStorage.getItem('kanseki_intro_enabled') === '0'; } catch (e) { }
+      introSeg.querySelectorAll('button').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-intro') === (off ? '0' : '1'));
+      });
+    }
+    introSeg.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try { localStorage.setItem('kanseki_intro_enabled', b.getAttribute('data-intro') === '0' ? '0' : '1'); } catch (e) { }
+        paintIntroSeg();
+        try {
+          if (window.parent && window.parent !== window && typeof window.parent.__kansekiToast === 'function') {
+            window.parent.__kansekiToast(b.getAttribute('data-intro') === '0' ? '已关闭开场动画' : '已开启开场动画');
+          }
+        } catch (e) { }
+      });
+    });
+    paintIntroSeg();
+  }
+
+  var sideSeg = document.getElementById("uiSideSeg");
+  if (sideSeg) sideSeg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-side]");
+    if (!b) return;
+    ss(SIDE_KEY, b.getAttribute("data-side") === "1" ? "1" : "0");
+    paintSide();
+  });
+  var hotSeg = document.getElementById("uiHotkeySeg");
+  if (hotSeg) hotSeg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-hot]");
+    if (!b) return;
+    ss(HOT_KEY, b.getAttribute("data-hot") === "1" ? "1" : "0");
+    paintHot();
+  });
+  paintSide(); paintHot();
+
+  paintTheme(); paintLang();
+  // ---- V2：关于页版本/服务商/诊断 ----
+  function fillAbout() {
+    var AI = window.KansekiAI;
+    var v = (document.getElementById('aboutVer') || {}).textContent || '—';
+    var av2 = document.getElementById('aboutVer2'); if (av2) av2.textContent = v;
+    var ap = document.getElementById('aboutProvider');
+    if (ap) {
+      if (AI && AI.getConfig) {
+        var c = AI.getConfig();
+        ap.textContent = (c.providerName || c.provider || '—') + (c.hasKey ? '' : '（未配置 Key）');
+      } else ap.textContent = '未加载';
+    }
+  }
+  setTimeout(fillAbout, 400);
+  var diagBtn = document.getElementById('aboutDiag');
+  if (diagBtn) diagBtn.addEventListener('click', function () {
+    var AI = window.KansekiAI;
+    var c = AI && AI.getConfig ? AI.getConfig() : {};
+    var txt = [
+      'Prof.Cat · 诊断信息',
+      '版本: ' + ((document.getElementById('aboutVer') || {}).textContent || '—'),
+      '平台: ' + (window.__TAURI_INTERNALS__ ? 'Windows 桌面版' : '浏览器网页版'),
+      'AI 服务商: ' + (c.providerName || c.provider || '—') + ' / 模型: ' + (c.model || '—'),
+      'UA: ' + navigator.userAgent
+    ].join('\n');
+    function done() { alert('诊断信息已复制\n\n' + txt); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done);
+    else done();
+  });
+
+  // V1.5：外链点击给出反馈
+  function notifyParent(msg) {
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.__kansekiToast === 'function') { window.parent.__kansekiToast(msg); return; }
+    } catch (e) { }
+    try { alert(msg); } catch (e) { }
+  }
+  var gh = document.getElementById("aboutGithub");
+  if (gh) gh.addEventListener("click", function () {
+    var url = "https://github.com/AnkoMaryken/kanseki-catalog";
+    notifyParent('正在打开浏览器…');
+    if (window.__TAURI_INTERNALS__) window.__TAURI_INTERNALS__.invoke("open_external", { url: url });
+    else window.open(url, "_blank");
+  });
+
+  // 开发者彩蛋：右下角小烟花
+  var replayOnboard = document.getElementById('replayOnboard');
+  if (replayOnboard) replayOnboard.addEventListener('click', function () {
+    try {
+      if (window.parent && window.parent !== window && window.parent.__kansekiIntro && typeof window.parent.__kansekiIntro.onboard === 'function') {
+        window.parent.__kansekiIntro.onboard();
+        return;
+      }
+    } catch (e) { }
+    notifyParent('请回到主界面查看新手引导');
+  });
+
+  var replay = document.getElementById('replayIntro');
+  if (replay) replay.addEventListener('click', function () {
+    try {
+      if (window.parent && window.parent !== window && window.parent.__kansekiIntro) {
+        if (typeof window.parent.__kansekiIntro.show === 'function') { window.parent.__kansekiIntro.show(); return; }
+      }
+    } catch (e) { }
+    notifyParent('已重置开场动画，重新打开软件即可看到');
+  });
+
+  var fw = document.getElementById('aboutFirework');
+  if (fw) fw.addEventListener('click', function () {
+    notifyParent('作者只是烟台大学的一个学生而已……');
+    try {
+      var r = fw.getBoundingClientRect();
+      var layer = document.createElement('div');
+      layer.style.cssText = 'position:fixed;z-index:400;width:0;height:0;pointer-events:none;left:' + Math.round(r.left + r.width / 2) + 'px;top:' + Math.round(r.top + 2) + 'px';
+      for (var i = 0; i < 20; i++) {
+        var s = document.createElement('span');
+        var ang = Math.PI * 2 * i / 20 + Math.random() * .3;
+        var dist = 26 + Math.random() * 30;
+        s.style.cssText = 'position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;opacity:0;background:' + ['#C8F169', '#F7E86E', '#FF9E6B', '#9BE7FF'][i % 4] + ';animation:aboutFw .9s cubic-bezier(.15,.6,.3,1) forwards;--dx:' + Math.round(Math.cos(ang) * dist) + 'px;--dy:' + Math.round(Math.sin(ang) * dist) + 'px;animation-delay:' + (Math.random() * 90) + 'ms';
+        layer.appendChild(s);
+      }
+      document.body.appendChild(layer);
+      setTimeout(function () { layer.remove(); }, 1200);
+    } catch (e) { }
+  });
+  var web = document.getElementById("aboutWeb");
+  if (web) web.addEventListener("click", function () {
+    var msgTxt = '开发者认为网页源站目前有些乱，所以暂时不给看o(╥﹏╥)o';
+    try {
+      if (window.parent && window.parent !== window && typeof window.parent.__kansekiToast === 'function') window.parent.__kansekiToast(msgTxt);
+      else alert(msgTxt);
+    } catch (e) { alert(msgTxt); }
+  });
+})();
+</script>
+
+</body>
+</html>

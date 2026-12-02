@@ -1,0 +1,28 @@
+崇羲篆體（Chong Xi Small Seal）字型授權與來源說明
+==================================================
+
+本檔案說明 assets/fonts/chongxi.otf 之來源與授權。字型檔案未作任何修改（no subsetting / no conversion），
+與下列上游原始檔逐位元組相同（SHA-256 校驗）。
+
+字型名稱：崇羲篆體（Chong Xi Small Seal, PostScript: ChongXiSmallSeal）
+製作：王心怡、季旭昇
+發行：中央研究院 小學堂（Academia Sinica, Xiaoxuetang）
+官方頁面：https://xiaoxue.iis.sinica.edu.tw/chongxi/
+授權條款：Creative Commons 姓名標示─禁止改作 3.0 台灣（CC BY-ND 3.0 TW）或更新版本
+授權條款全文：https://creativecommons.org/licenses/by-nd/3.0/tw/
+             （本目錄 LICENSE-CC-BY-ND-3.0-TW.txt 為其全文副本）
+
+使用方式：依 CC BY-ND 3.0 之姓名標示與禁止改作條款，可自由散布未修改之字型原檔（含商業使用），
+須保留姓名標示與授權聲明；不得散布修改後之字型。本專案僅原樣嵌入 @font-face 使用，未修改字型。
+
+本專案取得管道（上游以原檔散布）：
+  OpenSmallSealConverter（MIT 授權程式碼，字型原檔依原授權散布）
+  https://github.com/SEKY443/OpenSmallSealConverter/blob/main/public/fonts/chongxi.otf
+  上游 NOTICE：https://github.com/SEKY443/OpenSmallSealConverter/blob/main/NOTICE
+
+檔案：chongxi.otf
+  大小：21817868 bytes
+  SHA-256：b5f52fe62e84b2b18ff4b586d9838d157e05925eca847ecd48c915ba4dcd735a
+  Git blob SHA-1：616c5d7387579b0695029a620cec98e802184039
+
+存檔日期：2026-10-29

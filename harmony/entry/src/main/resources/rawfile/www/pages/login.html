@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 · Prof.Cat</title>
+<link rel="icon" type="image/png" href="assets/logo.png">
+<style>
+:root {
+  --color-brand-green: #C8F169;
+  --color-brand-green-strong: #B4E84A;
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-hover: #f5f5f5;
+  --color-accent: #171717;
+  --color-text: #0a0a0a;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
+  --color-border: #e5e5e5;
+  --color-input-bg: #fafafa;
+  --color-input-border: #d4d4d4;
+  --color-input-focus: #171717;
+  --color-placeholder: #a3a3a3;
+  --color-shadow: rgba(0, 0, 0, 0.05);
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 16px;
+}
+[data-theme="dark"] {
+  --color-bg: #0a0a0a;
+  --color-surface: #171717;
+  --color-surface-hover: #262626;
+  --color-accent: #fafafa;
+  --color-text: #fafafa;
+  --color-text-secondary: #d4d4d4;
+  --color-text-muted: #a3a3a3;
+  --color-border: rgba(255,255,255,0.1);
+  --color-input-bg: #1f1f1f;
+  --color-input-border: rgba(255,255,255,0.14);
+  --color-input-focus: #fafafa;
+  --color-placeholder: #6b6b6b;
+  --color-shadow: rgba(0, 0, 0, 0.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+  -webkit-font-smoothing: antialiased;
+}
+/* 顶部 logo + 品牌名 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.75rem;
+  text-decoration: none;
+}
+.brand .brand-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.brand span {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+}
+/* 卡片 */
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem 1.5rem;
+  box-shadow: 0 1px 2px var(--color-shadow);
+}
+.card-title {
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.35rem;
+}
+.card-sub {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-bottom: 1.5rem;
+  font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+  letter-spacing: 0.02em;
+}
+/* 表单 */
+.field { margin-bottom: 1rem; }
+.field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 0.4rem;
+}
+.field input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.88rem;
+  color: var(--color-text);
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-lg);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field input::placeholder { color: var(--color-placeholder); }
+.field input:focus {
+  border-color: var(--color-input-focus);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-input-focus) 12%, transparent);
+}
+.field-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+.field-row .forgot {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+}
+.field-row .forgot:hover { color: var(--color-text); text-decoration: underline; text-underline-offset: 2px; }
+/* 主按钮 */
+.btn-primary {
+  width: 100%;
+  padding: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  border: none;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  margin-top: 0.5rem;
+  transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.88; }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+/* 底部切换 */
+.switch {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+  margin-top: 1.25rem;
+}
+.switch a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.switch a:hover { text-decoration: underline; text-underline-offset: 2px; }
+/* 条款 */
+.terms {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 1.5rem;
+  line-height: 1.7;
+  max-width: 380px;
+}
+.terms a {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* 错误提示 */
+.form-error {
+  display: none;
+  font-size: 0.78rem;
+  color: #dc2626;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+  padding: 0.6rem 0.85rem;
+  margin-bottom: 1rem;
+}
+[data-theme="dark"] .form-error { color: #fca5a5; background: rgba(220,38,38,0.12); border-color: rgba(220,38,38,0.3); }
+.form-error.show { display: block; }
+/* 顶部右上角操作区 */
+.top-actions {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.guest-btn, .theme-toggle {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.guest-btn:hover, .theme-toggle:hover { color: var(--color-text); background: var(--color-surface-hover); }
+.guest-btn { color: var(--color-text); font-weight: 600; }
+
+/* ===== V8.2 移动端适配 ===== */
+@media (max-width: 768px) {
+  body { padding: 1.25rem 0.75rem 2rem; justify-content: flex-start; }
+  .top-actions { top: 0.6rem; right: 0.6rem; }
+  .guest-btn, .theme-toggle { padding: 0.45rem 0.8rem; font-size: 0.78rem; }
+  .brand { margin-bottom: 1.4rem; margin-top: 0.6rem; }
+  .card { padding: 1.5rem 1.15rem; border-radius: var(--radius-lg); }
+  .card-title { font-size: 1.15rem; }
+  .field input { min-height: 46px; font-size: 16px; }
+  .btn-primary { min-height: 48px; font-size: 0.95rem; }
+  .switch { margin-top: 1.1rem; }
+}
+/* V2 green */
+.btn-primary {
+  background: var(--color-brand-green) !important;
+  color: #171717 !important;
+  border-color: transparent !important;
+}
+.btn-primary:hover { background: var(--color-brand-green-strong) !important; opacity: 1 !important; }
+.card { border-radius: 22px !important; box-shadow: 0 10px 32px rgba(0,0,0,.06) !important; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-title">Welcome back</div>
+  <div class="card-sub" id="motto">青衿之志，履践致远</div>
+
+  <div class="form-error" id="formError"></div>
+
+  <form id="loginForm" novalidate>
+    <div class="field">
+      <label for="email">邮箱</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email" required>
+    </div>
+    <div class="field">
+      <div class="field-row">
+        <label for="password" style="margin-bottom:0">密码</label>
+        <a class="forgot" href="#" id="forgotLink">忘记密码？</a>
+      </div>
+      <input type="password" id="password" placeholder="请输入密码" autocomplete="current-password" required>
+    </div>
+    <button type="submit" class="btn-primary" id="loginBtn">登录</button>
+  </form>
+
+  <div class="switch">还没有账号？<a href="signup.html">注册</a></div>
+</div>
+
+<div class="terms">
+  点击登录即表示你同意我们的<a href="terms.html">服务条款</a>和<a href="privacy.html">隐私政策</a>
+</div>
+
+<script src="supabase-config.js"></script>
+<script>
+// 深浅主题 (与全站 localStorage 键一致)
+(function() {
+  const KEY = 'theme';
+  const btn = document.getElementById('themeToggle');   // V1.2：右上角主题按钮已移除，保留判空
+  function apply(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    if (btn) btn.textContent = t === 'dark' ? '浅色' : '深色';
+  }
+  apply(localStorage.getItem(KEY) || 'light');
+  if (btn) btn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(KEY, cur);
+    apply(cur);
+  });
+})();
+
+// 表单逻辑 (V6.0: Supabase 接入, 未配置时演示模式)
+const form = document.getElementById('loginForm');
+const errBox = document.getElementById('formError');
+const loginBtn = document.getElementById('loginBtn');
+
+// 管理员入口 (V6.1): 连续快速点击品牌区 5 次 → 管理员登录页
+// 单击仍回首页 (500ms 内未凑满 5 次即恢复导航)
+(function() {
+  const brand = document.querySelector('.brand');
+  if (!brand) return;
+  if (!brand) return;
+  let clicks = 0, timer = null;
+  brand.addEventListener('click', (e) => {
+    e.preventDefault();   // 阻止 <a href="index.html"> 默认导航, 以便连点计数
+    clicks++;
+    if (timer) clearTimeout(timer);
+    const hit = clicks;
+    timer = setTimeout(() => {
+      clicks = 0;
+      if (hit < 5) location.href = 'index.html';  // 未满 5 次: 单击回首页
+    }, 500);
+    if (clicks >= 5) {
+      e.stopPropagation();
+      if (timer) clearTimeout(timer);
+      clicks = 0;
+      location.href = 'admin.html';
+    }
+  });
+})();
+
+function showError(msg) {
+  errBox.style.color = '';   // 恢复为样式表默认的错误色
+  errBox.textContent = msg;
+  errBox.classList.add('show');
+}
+function clearError() { errBox.style.color = ''; errBox.classList.remove('show'); }
+
+// V8.9: 是否被桌面版外壳以 iframe 承载
+// 判据：本页处在框架中，且父级是桌面外壳（其存在 window.KansekiShell 钩子）。
+// 网页版自身不会把登录页放进 iframe，故该判断不会误伤网页版。
+function notifyHostLoggedIn(user) {
+  try {
+    if (window.self === window.top) return false;        // 顶层页面：按原行为跳转
+    const host = window.parent;
+    if (!host || typeof host.kansekiOnLoggedIn !== 'function') return false;
+    host.kansekiOnLoggedIn(user);
+    return true;                                          // 已交外壳处理，勿再跳转
+  } catch (e) {
+    return false;   // 跨域等场景退回原行为
+  }
+}
+
+// 注册成功后跳回本页时给出明确提示（signup.html → login.html?registered=1）
+// 修复：原先 signup 传了 registered=1 但本页从不读取，用户跳转后毫无反馈，
+//       看起来就像「注册没成功」。
+(function () {
+  const q = new URLSearchParams(location.search);
+  if (q.get('registered') !== '1') return;
+  const pre = document.getElementById('email');
+  const saved = q.get('email');
+  if (saved && pre) pre.value = saved;
+  errBox.style.color = '#0a7d33';
+  errBox.textContent = '注册成功！请使用刚才设置的邮箱与密码登录。';
+  errBox.classList.add('show');
+})();
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  clearError();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('请输入有效的邮箱地址'); return; }
+  if (!password) { showError('请输入密码'); return; }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = '登录中…';
+  try {
+    const { data, error, _fallback } = await window.SupabaseAuth.signIn(email, password);
+    if (error) {
+      // V8.1: 本地账号兜底 — 若 Supabase 无此账号/未验证, 但本地注册过, 已自动回退成功
+      // 走到这里说明 Supabase 与本地都未通过
+      // V8.1.1: 非真实模式下改为严格校验，错误信息已带明确原因（密码错误 / 尚未注册）
+      const localRec = window.SupabaseLocal && window.SupabaseLocal.find(email);
+      const em = String(error.message || '');
+      let msg = em;
+      if (!msg) {
+        msg = localRec
+          ? '账号或密码错误（提示：本地存在该邮箱账号，请检查密码；或前往注册页重新注册一次以覆盖）。'
+          : '账号或密码错误。若你注册过但未验证邮箱，请直接重新注册一次（本站已支持本地账号，注册后无需邮箱验证即可登录）。';
+      }
+      // 尚未注册的邮箱：直接引导去注册，减少困惑
+      if (em.indexOf('尚未注册') >= 0) {
+        msg = '该邮箱尚未注册。';
+      }
+      showError(msg);
+      // 附带注册入口，便于用户一键前往
+      if (!localRec || em.indexOf('尚未注册') >= 0) {
+        errBox.innerHTML = msg + ' <a href="signup.html" style="color:inherit;text-decoration:underline">前往注册</a>';
+        errBox.classList.add('show');
+      }
+      return;
+    }
+    // 登录成功
+    const session = data && data.session;
+    const um = (session && session.user && session.user.user_metadata) ||
+               (data && data.user && data.user.user_metadata) || {};
+    const uObj = {
+      email: (session && session.user ? session.user.email : (data.user ? data.user.email : email)),
+      name: um.name || um.full_name || ''
+    };
+    if (session && session.user && session.user.id) uObj.id = session.user.id;
+    try { localStorage.setItem('kanseki_user', JSON.stringify(uObj)); } catch (err) {}
+    // V8.9: 桌面版内本页是 iframe，整页跳转会在此框架里塞进一份完整首页，
+    // 造成「登录成功后界面变成首页」的错乱。此时改为通知外壳（同源可直调），
+    // 由外壳切到个人中心；独立打开（网页版）时保持原行为：跳回首页。
+    if (notifyHostLoggedIn(uObj)) return;
+    location.href = 'index.html';
+  } catch (err) {
+    showError(err.message || '登录失败，请稍后重试');
+  } finally {
+    loginBtn.disabled = false;
+    loginBtn.textContent = '登录';
+  }
+});
+
+document.getElementById('forgotLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  // TODO(Supabase): supabase.auth.resetPasswordForEmail(email)
+  showError('账号仅保存在本机，忘记密码时请重新注册（旧记录仍保留）。');
+});
+</script>
+</body>
+</html>
