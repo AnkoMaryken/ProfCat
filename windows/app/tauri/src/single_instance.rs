@@ -21,6 +21,7 @@ use std::ffi::c_void;
 const ERROR_ALREADY_EXISTS: u32 = 183;
 
 const SW_RESTORE: i32 = 9;
+const SW_SHOW: i32 = 5;
 const PROCESS_TERMINATE: u32 = 0x0001;
 
 /// 窗口标题 —— 必须与 tauri.conf.json 的 app.windows[0].title 一致
@@ -107,6 +108,8 @@ unsafe fn focus_or_clear(hwnd: *mut c_void) -> bool {
         // 拿不到进程句柄：仍按不可用处理，让新实例启动（避免用户点图标无反应）
         return false;
     }
+    // SW_RESTORE 不会显示已 hide() 到托盘的窗口；必须先 SW_SHOW。
+    ShowWindow(hwnd, SW_SHOW);
     ShowWindow(hwnd, SW_RESTORE);
     SetForegroundWindow(hwnd);
     true
