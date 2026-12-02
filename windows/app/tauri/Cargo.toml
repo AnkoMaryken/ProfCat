@@ -1,6 +1,6 @@
 [package]
 name = "kanseki-app"
-version = "2.0.2"
+version = "2.0.3"
 description = "古代史及汉籍研究工具 - Windows 桌面 APP"
 authors = ["kanseki"]
 edition = "2021"
@@ -37,6 +37,9 @@ sha2 = "0.10"
 # 注意：Cargo 解析器 v2 会分别统一「普通依赖」与「构建依赖」的特性，
 # 因此两处都要声明，才能覆盖 schemars 的两条引用路径。
 indexmap = { version = "1.9", features = ["std"] }
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
