@@ -743,7 +743,7 @@ function toggleWinMenu(force) {
 function closeWinMenu() { toggleWinMenu(false); }
 
 // 关于页的版本 / 环境 / 窗口尺寸信息
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.0.1';
 
 // V1.4：给工作台/内嵌页使用的全局能力
 try {
