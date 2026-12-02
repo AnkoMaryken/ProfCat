@@ -1,6 +1,6 @@
 [package]
 name = "kanseki-app"
-version = "2.0.0"
+version = "2.0.1"
 description = "古代史及汉籍研究工具 - Windows 桌面 APP"
 authors = ["kanseki"]
 edition = "2021"
