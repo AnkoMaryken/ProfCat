@@ -1,8 +1,10 @@
-# Prof.Cat 2.0
+# Prof.Cat 2.2
 
 古籍整理与编目工具，包含：
 
 - **Windows 桌面版**：Tauri 2 + Rust + Web 前端
+- **公文书馆检阅系统**：日本国立公文书馆馆藏检索、图像阅读与下载
+- **公文书馆编审系统**：批量编目 / 编目成果审核、任务保存、自定义编审表模板与原表样式导出
 - **HarmonyOS 平板版**：Stage 模型 + ArkTS + ArkWeb
 - **自动更新**：Windows 版启动时检查 GitHub Release，发现新版本后引导到 GitHub 下载安装包
 
@@ -27,7 +29,7 @@ harmony/   HarmonyOS 平板版源码
 cd windows/app
 node scripts/build.mjs
 cd tauri
-cargo build --release
+cargo build --release --features custom-protocol
 ```
 
 生成的程序位于：
@@ -47,7 +49,7 @@ https://api.github.com/repos/AnkoMaryken/ProfCat/releases/latest
 因此发布新版本时：
 
 1. 在 GitHub 创建新的 Release
-2. tag 使用语义化版本，例如 `v2.0.1`
+2. tag 使用语义化版本，例如 `v2.2.0`
 3. 上传 Windows 可执行文件（文件名以 `.exe` 结尾）
 4. 应用会把 release tag 与当前版本比较；发现新版本时弹出引导框，点击按钮直接打开 GitHub Release 下载
 

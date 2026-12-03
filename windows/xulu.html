@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<title>古籍叙录 — Prof.Cat</title>
+<script>
+/* 主题同步（契约 §3）：与全站一致，不新增一套主题状态。
+   · 本地调试 / 网页版：从 localStorage 'theme' 读 light|dark 落 data-theme；
+   · 桌面 APP：外壳在 iframe 就绪后会把 data-theme 直接写到本页 documentElement；
+   · storage 事件：其它窗口（如独立设置窗口）切换主题时跟随。 */
+(function () {
+  try {
+    var t = localStorage.getItem('theme');
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+  } catch (e) { /* 隐私模式等忽略 */ }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'theme' && (e.newValue === 'dark' || e.newValue === 'light')) {
+      document.documentElement.setAttribute('data-theme', e.newValue);
+    }
+  });
+})();
+</script>
+<link rel="stylesheet" href="xulu.css">
+</head>
+<body>
+<div class="xl-page">
+
+  <!-- ===== 页头：标题 + 配置状态 + 历史叙录 ===== -->
+  <header class="xl-head">
+    <div class="xl-brand">
+      <div class="xl-head-text">
+        <h1>古籍叙录 <span class="xl-ver">AI 辅助</span></h1>
+      </div>
+    </div>
+    <div class="xl-head-tools">
+      <span class="xl-cfg" id="xlConfigHint" role="status">检测配置中…</span>
+      <button type="button" class="xl-btn xl-btn-soft" id="xlHistoryBtn" aria-haspopup="dialog" aria-controls="xlHistoryPanel">历史叙录<span class="xl-hist-num" id="xlHistoryNum" hidden>0</span></button>
+    </div>
+  </header>
+
+  <div class="xl-wrap">
+
+    <!-- ===== ① 撰写信息 ===== -->
+    <section class="xl-card xl-formcard" aria-labelledby="xlFormHead">
+      <div class="xl-card-head">
+        <h2 class="xl-card-title" id="xlFormHead">撰写信息</h2>
+      </div>
+
+      <form class="xl-form" id="xlForm" autocomplete="off" novalidate>
+        <div class="xl-grid">
+          <div class="xl-field">
+            <label for="xlTitle">书名 <span class="xl-req" aria-hidden="true">*</span></label>
+            <input id="xlTitle" class="xl-input" type="text" name="title" maxlength="120"
+                   aria-required="true" placeholder="如：沈氏釋骨" spellcheck="false">
+          </div>
+          <div class="xl-field">
+            <label for="xlAuthor">著者</label>
+            <input id="xlAuthor" class="xl-input" type="text" name="author" maxlength="80"
+                   placeholder="如：沈彤（清）" spellcheck="false">
+          </div>
+          <div class="xl-field">
+            <label for="xlEdition">版本／馆藏线索</label>
+            <input id="xlEdition" class="xl-input" type="text" name="edition" maxlength="160"
+                   placeholder="如：清乾隆刻本、某馆藏本" spellcheck="false">
+          </div>
+          <div class="xl-field">
+            <label for="xlNotes">其他要求</label>
+            <textarea id="xlNotes" class="xl-textarea" name="notes" rows="2" maxlength="500"
+                      placeholder="如：侧重版本源流；注意避讳字；简要即可……"></textarea>
+          </div>
+          <div class="xl-field xl-field-effort">
+            <label for="xlProfile">选用 AI</label>
+            <select id="xlProfile" class="xl-input xl-select">
+              <option value="">正在读取 AI 配置…</option>
+            </select>
+          </div>
+          <div class="xl-field xl-field-effort">
+            <label for="xlEffort">思考强度</label>
+            <select id="xlEffort" class="xl-input xl-select">
+              <option value="high" selected>高（默认 · 质量优先）</option>
+              <option value="low">低（更快更省）</option>
+              <option value="max">最高（最慢最贵）</option>
+              <option value="off">关闭（最快最省）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="xl-form-actions">
+          <button type="button" class="xl-btn xl-btn-primary" id="xlRun">开始撰写</button>
+          <button type="button" class="xl-btn xl-btn-ghost" id="xlCancel" hidden>取消</button>
+          <span class="xl-kbd-hint" aria-hidden="true">Ctrl / ⌘ + Enter 开始</span>
+          <button type="button" class="xl-btn xl-btn-quiet" id="xlClear">清空</button>
+        </div>
+
+        <p class="xl-status" id="xlStatus" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- 未配置 DeepSeek 时的提示卡（只提示，不提供跳转按钮） -->
+      <div class="xl-configcard" id="xlConfigCard" hidden>
+        <div class="xl-configcard-ico" aria-hidden="true">!</div>
+        <div class="xl-configcard-body">
+          <h3>尚未配置 DeepSeek API</h3>
+          <p id="xlConfigMsg">请在设置中配置 DeepSeek API（联网检索 / 抓取需 DeepSeek）。</p>
+        </div>
+      </div>
+
+      <!-- 进度（§8） -->
+      <div class="xl-progress" id="xlProgress" hidden>
+        <div class="xl-progress-head">
+          <span class="xl-progress-stage" id="xlStage">准备中…</span>
+          <span class="xl-progress-pct" id="xlPct">0%</span>
+        </div>
+        <div class="xl-bar" id="xlBarTrack" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+             aria-valuenow="0" aria-label="撰写进度">
+          <div class="xl-bar-fill" id="xlBar"></div>
+        </div>
+        <ol class="xl-steps" id="xlSteps"></ol>
+        <p class="xl-progress-detail" id="xlProgDetail"></p>
+      </div>
+    </section>
+
+    <!-- ===== ② 工作区：结果 + 侧栏 ===== -->
+    <div class="xl-work">
+      <section class="xl-card xl-maincard" aria-label="叙录结果">
+
+        <!-- 空态（§8） -->
+        <div class="xl-empty" id="xlEmpty">
+          <div class="xl-empty-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 3h7l5 5v13H7z"></path>
+              <path d="M14 3v5h5"></path>
+              <path d="M10 12h6M10 15.5h6M10 19h3.5"></path>
+            </svg>
+          </div>
+          <h2 class="xl-empty-title">还没有叙录</h2>
+          <ol class="xl-empty-steps">
+            <li><b>检索取证</b></li>
+            <li><b>依模板撰写</b></li>
+            <li><b>自查修正</b></li>
+            <li><b>编辑导出</b></li>
+          </ol>
+        </div>
+
+        <!-- 结果（§8；data-no-lang：防止外壳简繁转换破坏繁体正文） -->
+        <div class="xl-result" id="xlResult" data-no-lang hidden>
+          <div class="xl-result-head">
+            <div class="xl-result-title">
+              <h2 id="xlDocTitle">叙录</h2>
+              <p class="xl-result-meta">
+                <span id="xlWordCount">0 字</span>
+                <span class="xl-sep" aria-hidden="true">·</span>
+                <span id="xlModelLabel">—</span>
+              </p>
+            </div>
+            <div class="xl-tabs" id="xlTabs" role="tablist" aria-label="叙录视图">
+              <button type="button" role="tab" id="xlTabResultBtn" class="xl-tab active" data-tab="result"
+                      aria-selected="true" aria-controls="xlPanelResult">叙录正文</button>
+              <button type="button" role="tab" id="xlTabSourcesBtn" class="xl-tab" data-tab="sources"
+                      aria-selected="false" aria-controls="xlPanelSources" tabindex="-1">证据
+                <span class="xl-tab-num" id="xlSourceCount">0</span></button>
+              <button type="button" role="tab" id="xlTabIssuesBtn" class="xl-tab" data-tab="issues"
+                      aria-selected="false" aria-controls="xlPanelIssues" tabindex="-1">待核项
+                <span class="xl-tab-num" id="xlIssueCount">0</span></button>
+            </div>
+          </div>
+
+          <div class="xl-panels">
+            <!-- 正文页签：全部为 textarea，可直接编辑（§8） -->
+            <div class="xl-panel" id="xlPanelResult" role="tabpanel" aria-labelledby="xlTabResultBtn">
+              <div class="xl-doc">
+                <div class="xl-doc-h">一、客觀著録項</div>
+                <label class="xl-sr" for="xlRecord">客觀著録項</label>
+                <textarea id="xlRecord" class="xl-doc-text xl-doc-plain" spellcheck="false"
+                          rows="6" placeholder="客觀著録項（一段）"></textarea>
+
+                <div class="xl-doc-h">二、内容考辨項</div>
+                <div class="xl-subfield">
+                  <label for="xlAuthorLife">著者生平</label>
+                  <textarea id="xlAuthorLife" class="xl-doc-text" spellcheck="false"
+                            rows="5" placeholder="著者生平…"></textarea>
+                </div>
+                <div class="xl-subfield">
+                  <label for="xlOrigin">成書原委與内容大要</label>
+                  <textarea id="xlOrigin" class="xl-doc-text" spellcheck="false"
+                            rows="5" placeholder="成書原委與内容大要…"></textarea>
+                </div>
+                <div class="xl-subfield">
+                  <label for="xlValue">學術價值與得失評判</label>
+                  <textarea id="xlValue" class="xl-doc-text" spellcheck="false"
+                            rows="5" placeholder="學術價值與得失評判…"></textarea>
+                </div>
+                <div class="xl-subfield">
+                  <label for="xlEditions">版本源流與真偽考辨</label>
+                  <textarea id="xlEditions" class="xl-doc-text" spellcheck="false"
+                            rows="5" placeholder="版本源流與真偽考辨…"></textarea>
+                </div>
+
+                <div class="xl-note" id="xlNote" hidden></div>
+              </div>
+            </div>
+
+            <!-- 证据页签（data-no-lang） -->
+            <div class="xl-panel" id="xlPanelSources" role="tabpanel" aria-labelledby="xlTabSourcesBtn"
+                 data-no-lang hidden>
+              <div class="xl-panel-sec">
+                <h3 class="xl-panel-h">引用来源</h3>
+                <ol class="xl-cites" id="xlCitations"></ol>
+              </div>
+              <div class="xl-panel-sec">
+                <h3 class="xl-panel-h">检索计划</h3>
+                <div class="xl-plan" id="xlPlan"></div>
+              </div>
+              <div class="xl-panel-sec">
+                <h3 class="xl-panel-h">证据清单</h3>
+                <ol class="xl-sources" id="xlSources"></ol>
+              </div>
+            </div>
+
+            <!-- 待核页签（data-no-lang） -->
+            <div class="xl-panel" id="xlPanelIssues" role="tabpanel" aria-labelledby="xlTabIssuesBtn"
+                 data-no-lang hidden>
+              <div class="xl-panel-sec">
+                <h3 class="xl-panel-h">待核项</h3>
+                <ul class="xl-uncerts" id="xlUncertainties"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 侧栏：用量 + 操作（§8） -->
+      <aside class="xl-side" aria-label="用量与操作">
+        <section class="xl-card xl-sidecard">
+          <h2 class="xl-sidecard-title">本次用量</h2>
+          <div class="xl-usage" id="xlUsage"></div>
+        </section>
+
+        <section class="xl-card xl-sidecard">
+          <h2 class="xl-sidecard-title">导出与保存</h2>
+          <div class="xl-side-actions">
+            <button type="button" class="xl-btn xl-btn-soft xl-btn-block" id="xlExportDocx" disabled>导出 Word（.docx）</button>
+            <button type="button" class="xl-btn xl-btn-soft xl-btn-block" id="xlExportMd" disabled>导出 Markdown</button>
+            <button type="button" class="xl-btn xl-btn-soft xl-btn-block" id="xlCopy" disabled>复制全文</button>
+            <button type="button" class="xl-btn xl-btn-soft xl-btn-block" id="xlSaveDraft" disabled>保存草稿</button>
+            <button type="button" class="xl-btn xl-btn-soft xl-btn-block" id="xlRerun" disabled>重新撰写</button>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- 历史叙录浮层（localStorage kanseki_xulu_history_v1，最多 30 条） -->
+<div class="xl-history-mask" id="xlHistoryMask" hidden></div>
+<section class="xl-history" id="xlHistoryPanel" role="dialog" aria-modal="true"
+         aria-labelledby="xlHistoryTitle" hidden>
+  <header class="xl-history-head">
+    <h2 id="xlHistoryTitle">历史叙录</h2>
+    <button type="button" class="xl-btn xl-btn-quiet" id="xlHistoryClose" aria-label="关闭历史叙录">关闭</button>
+  </header>
+  <div class="xl-history-body" id="xlHistoryList"></div>
+  <footer class="xl-history-foot">
+    <span class="xl-history-count" id="xlHistoryCount"></span>
+    <button type="button" class="xl-btn xl-btn-quiet" id="xlHistoryClear">清空历史</button>
+  </footer>
+</section>
+
+<!-- 轻提示容器（§8；页面内提示，禁止 alert/confirm） -->
+<div class="xl-toasts" id="xlToast" aria-live="polite" aria-atomic="false"></div>
+
+<!-- 脚本顺序按契约 §3：配置 → 提示词 → API → Word → 控制器（普通 script，非 module） -->
+<script src="ai-config.js"></script>
+<script src="xulu-variants.js"></script>
+<script src="xulu-prompts.js"></script>
+<script src="xulu-api.js"></script>
+<script src="xulu-docx.js"></script>
+<script src="xulu.js"></script>
+</body>
+</html>

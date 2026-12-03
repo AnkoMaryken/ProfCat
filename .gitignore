@@ -27,3 +27,6 @@ harmony/.ohos/
 .DS_Store
 Thumbs.db
 *.log
+
+# local admin config
+windows/admin-config.js

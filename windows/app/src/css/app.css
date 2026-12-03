@@ -2646,6 +2646,8 @@ table.rec-table td.rec-cell-empty { color: var(--text-muted); }
 }
 .tb-island-btn:hover { color: #fff; background: rgba(255, 255, 255, .1); }
 .tb-island-btn.on { background: #fff; color: #17181b; }
+.tb-island-btn[hidden] { display: none !important; }
+.tb-island-pill[hidden] { display: none !important; }
 [data-theme="dark"] .tb-island { background: #2a2c31; }
 [data-theme="dark"] .tb-island-btn.on { background: #f2f3f5; color: #17181b; }
 /* 右侧控件与左侧图标统一垂直居中，避免高矮不一 */
@@ -2690,7 +2692,8 @@ table.rec-table td.rec-cell-empty { color: var(--text-muted); }
   top: -8px;
   z-index: 3;
   color: #f4f4f6;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .38));
   transition: transform .38s cubic-bezier(.34, 1.56, .64, 1);
 }

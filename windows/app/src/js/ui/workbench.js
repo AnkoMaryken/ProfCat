@@ -519,9 +519,9 @@ function quickCards() {
   return [
     ['#/query', IC.cal, '纪年查询', '公历年 → 朝代年号'],
     ['#/kanseki', IC.tree, '古籍类目查询', '书名 → 总目分类'],
-    ['#/records', IC.pen, '在线编目', records ? `本机 ${records} 条` : '本机 · 尚未录入'],
+    ['#/najreview', IC.pen, '公文书馆编审系统', '导入表格 · 编目与审查'],
     ['#/xulu', IC.book, '古籍叙录撰写', 'AI 撰写 · 导出 Word'],
-    ['#/najdb', IC.archive, '公文书馆编目系统', '内閣文庫 · 阅读与编目'],
+    ['#/najdb', IC.archive, '公文书馆检阅系统', '内閣文庫 · 检索与检阅'],
   ].map(([hash, ic, t, s]) => `
     <button class="wb2-qcard" type="button" data-go="${hash}">
       <span class="qi">${ic}</span><b>${esc(t)}</b><span>${esc(s)}</span>

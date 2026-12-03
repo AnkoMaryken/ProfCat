@@ -1,0 +1,18 @@
+PASS | 每条结果都有下载按钮 | count=1
+PASS | 下载按钮位于结果行内（右侧）
+PASS | 解析出册清单并给出估算 | 1 册（未取到目录页，按单册处理）
+PASS | 改名后预览同步更新 |  预览 D:/DeepseekHarness空间/文学院-古籍编目/文学院-古籍编目工具网站开发/app/tests/.tmp-najdl-live-iiif/
+PASS | 预览含按册次补零的文件名 | 01_古逸叢書叙目.pdf
+PASS | 全部册完成（界面上无未完成册） | done=1/1
+PASS | 未出现完整性门禁告警
+PASS | 生成了书目录 | LIVE_古逸叢書叙目
+PASS | 每册都有 PDF | 01_古逸叢書叙目.pdf
+PASS | 压缩包已生成 | ZIP_古逸叢書叙目_20261007.zip
+PASS | ★完成后目录里只剩 PDF 与压缩包（无 _任务.json/_报告.csv/_manifest.jsonl） | 01_古逸叢書叙目.pdf / ZIP_古逸叢書叙目_20261007.zip
+PASS | ★PDF 页数 = 22（独立复核 /DCTDecode） | 01_古逸叢書叙目.pdf=22页
+PASS | PDF 已非空且结构完整（含 %%EOF） | 01_古逸叢書叙目.pdf=22页
+PASS | 兜底通道完成全部册 | done=1/1
+PASS | 兜底通道产出 PDF | 01_古逸叢書叙目.pdf / ZIP_古逸叢書叙目_20261007.zip
+PASS | ★兜底完成后目录里只剩 PDF / 压缩包 | 01_古逸叢書叙目.pdf / ZIP_古逸叢書叙目_20261007.zip
+PASS | ★兜底 PDF 页数 = 22（独立复核） | 实测=22
+PASS | 全程无页面脚本错误

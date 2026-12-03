@@ -44,6 +44,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
 <link rel="preload" as="style" href="css/native3.css" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="style" href="css/downloads3.css" onload="this.onload=null;this.rel='stylesheet'">
 <link rel="preload" as="style" href="css/naj-reader.css" onload="this.onload=null;this.rel='stylesheet'">
+<link rel="preload" as="style" href="css/naj-review.css" onload="this.onload=null;this.rel='stylesheet'">
   <link rel="preload" as="style" href="css/intro.css" onload="this.onload=null;this.rel='stylesheet'">
 <script>/* app-css-ready-fallback */ setTimeout(function () { try { document.documentElement.classList.add('app-css-ready'); } catch (e) { } }, 3500);</script>
 </head>
@@ -63,7 +64,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
       <button class="intro-btn" id="introGuide" type="button">新手引导</button>
     </div>
   </div>
-  <div class="intro-version" id="introVersion"><span id="introVersionText">v__APP_VERSION__</span><span class="intro-version-note">新增日本国立公文书馆检索、阅读与编目系统。</span></div>
+  <div class="intro-version" id="introVersion"><span id="introVersionText">v__APP_VERSION__</span><span class="intro-version-note">新增支持日本国立公文书馆数字化古籍在线阅览、资源下载、在线编目及编目成果审核功能。</span></div>
   <div class="intro-tip">在“设置”中可关闭开场动画，祝您使用愉快。</div>
 </div>
 
@@ -128,7 +129,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
     <div class="tb-island" id="tbIsland" hidden>
       <span class="tb-island-pill" id="tbIslandPill" aria-hidden="true"></span>
       <span class="tb-island-home" id="tbIslandHomeSlot" aria-hidden="true"></span>
-      <span class="tb-island-ghost" id="tbIslandGhost" aria-hidden="true">
+      <span class="tb-island-ghost" id="tbIslandGhost" role="button" tabindex="0" title="回到主页面" aria-label="回到主页面">
         <svg viewBox="0 0 20 24" width="15" height="18" fill="none">
           <path d="M3 20V10a7 7 0 0 1 14 0v10l-2.3-1.8L12.4 20l-2.4-1.8L7.6 20 5.3 18.2 3 20Z" fill="currentColor"/>
           <circle cx="7.4" cy="11" r="1.1" fill="#17181b"/>
@@ -139,6 +140,10 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
       <button class="tb-island-btn" type="button" data-tb-island="reader" id="tbIslandReader">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20"/></svg>
         <span>阅读器</span>
+      </button>
+      <button class="tb-island-btn" type="button" data-tb-island="review" id="tbIslandReview" hidden>
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="m9 11 2 2 4-4"/></svg>
+        <span>编审台</span>
       </button>
       <button class="tb-island-btn" type="button" data-tb-island="home" id="tbIslandHome">
         <span>主页面</span>
@@ -283,7 +288,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
     </div>
 
     <div class="side-scroll">
-    <!-- v1.14：侧栏顶部为「首页（含公文书馆编目系统）」+ 编目 / 叙录 / 校勘 / 工具 / 资料
+    <!-- v1.14：侧栏顶部为「首页（含公文书馆检阅系统）」+ 编目 / 叙录 / 校勘 / 工具 / 资料
          （板块顺序与命名见侧边栏重构契约 §1.1）。OCR 为未适配灰态项，不参与路由。 -->
     <div class="side-sec side-sec-top">
       <nav class="side-nav">
@@ -291,8 +296,12 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8Z"/></svg><span data-cn="首页" data-trad="首頁">首页</span>
         </a>
         <a href="#/najdb" data-view="najdb" class="nav-item">
-          <span class="nav-ico-da" aria-hidden="true">DA</span><span data-cn="公文书馆编目系统" data-trad="公文書館編目系統">公文书馆编目系统</span>
+          <span class="nav-ico-da" aria-hidden="true">DA</span><span data-cn="公文书馆检阅系统" data-trad="公文書館檢閱系統">公文书馆检阅系统</span>
           <span class="nav-ghost nav-emoji" aria-hidden="true" title="NEW">🤩</span>
+        </a>
+        <a href="#/najreview" data-view="najreview" class="nav-item">
+          <span class="nav-ico-da" aria-hidden="true">CR</span><span data-cn="公文书馆编审系统" data-trad="公文書館編審系統">公文书馆编审系统</span>
+          <span class="nav-ghost nav-emoji" aria-hidden="true" title="V2.1">😊</span>
         </a>
       </nav>
     </div>
@@ -315,7 +324,8 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 8l7-5 7 5"/><rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 20v-5h6v5"/></svg><span data-cn="日本所藏汉籍检索" data-trad="日本所藏漢籍檢索">日本所藏汉籍检索</span>
         </a>
         <a href="#/records" data-view="records" class="nav-item">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-cn="在线编目" data-trad="在線編目">在线编目</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-cn="编目结果" data-trad="編目結果">编目结果</span>
+          <span class="nav-badge adapted" data-cn="公文书馆" data-trad="公文書館">公文书馆</span>
         </a>
       </nav>
     </div>
@@ -521,7 +531,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
       <div class="av-wrap kdb-wrap naj-wrap">
         <header class="av-head kdb-head naj-head">
           <div class="av-head-tx">
-            <h2><span data-cn="日本国立公文书馆检索及阅读编目系统" data-trad="日本國立公文書館檢索及閱讀編目系統">日本国立公文书馆检索及阅读编目系统</span></h2>
+            <h2><span data-cn="日本国立公文书馆检索及检阅系统" data-trad="日本國立公文書館檢索及檢閱系統">日本国立公文书馆检索及检阅系统</span></h2>
           </div>
           <div class="av-head-act">
             <button type="button" class="av-head-kd" id="najSrcBtn" title="查看源站：国立公文書館デジタルアーカイブ">DA</button>
@@ -619,6 +629,350 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
       </div>
     </section>
 
+
+    <!-- ============================================================
+         V2.1：日本国立公文书馆「编目编审台」
+         ------------------------------------------------------------
+         入口：侧栏「公文书馆编审系统」（位于「公文书馆检阅系统」下方）
+         两个模块：
+           ① 导入编目表格快捷编审（保留原表样式，只改单元格文字）
+           ② 批量导入书目信息编审（书名 / 索书号 / 馆藏 URL 三通道）
+         数据、匹配、编审交互见 js/ui/naj-review.js。
+         ============================================================ -->
+    <section id="view-najreview" class="view app-view">
+      <div class="nrv" id="nrvRoot">
+        <!-- 首页：两个功能入口（左上角区域） -->
+        <div class="nrv-home" id="nrvHome">
+          <header class="nrv-home-head">
+            <div>
+              <h2>公文书馆编审系统</h2>
+              <p data-cn="批量编目或核对日本国立公文书馆馆藏编目，在原表样式不变的条件下导出修订结果。" data-trad="批量編目或核對日本國立公文書館館藏編目，在原表樣式不變的條件下導出修訂結果。">批量编目或核对日本国立公文书馆馆藏编目，在原表样式不变的条件下导出修订结果。</p>
+            </div>
+            <span class="nrv-ver">V2.2</span>
+          </header>
+
+          <div class="nrv-home-grid">
+            <button class="nrv-feature" type="button" data-nrv-mode="import">
+              <span class="nrv-feature-ic" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="m9 11 2 2 4-4"/></svg>
+              </span>
+              <h3>导入编目表格快捷编审</h3>
+              <p>上传现有 Excel / CSV 编目表格。系统自动识别书名、索书号、馆藏 URL 列，检索并匹配公文书馆图像，逐条核对后进入编审；导出时完整保留原表样式与结构。</p>
+              <span class="nrv-feature-go">选择表格开始 <span class="arr">→</span></span>
+            </button>
+
+            <button class="nrv-feature" type="button" data-nrv-mode="batch">
+              <span class="nrv-feature-ic" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 15l2 2 3-4"/></svg>
+              </span>
+              <h3>批量导入书目信息编审</h3>
+              <p>没有原始表格时，可直接粘贴或导入书目清单，兼容书名、索书号（全角/半角自动兼容）与馆藏 URL 三种检索维度，生成待审列表后逐条核对。</p>
+              <span class="nrv-feature-go">批量录入书目 <span class="arr">→</span></span>
+            </button>
+          </div>
+
+          <div class="nrv-recent" id="nrvRecent" hidden>
+            <h3>最近打开的编审任务</h3>
+            <div class="nrv-recent-list" id="nrvRecentList"></div>
+          </div>
+
+        </div>
+
+        <!-- 模块一：导入编目表格 -->
+        <div class="nrv-screen" id="nrvImport" hidden>
+          <div class="nrv-topbar">
+            <button class="nrv-iconbtn" type="button" data-nrv-home title="返回首页" aria-label="返回首页">←</button>
+            <div class="nrv-topbar-tx">
+              <h2>导入编目表格快捷编审</h2>
+              
+            </div>
+            <span class="nrv-spacer"></span>
+            <span class="nrv-tag" id="nrvImportTag">未选择文件</span>
+          </div>
+          <div class="nrv-body">
+            <div class="nrv-import-card">
+              <div class="nrv-drop" id="nrvImportDrop" role="button" tabindex="0" aria-label="选择编目表格文件">
+                <span class="nrv-drop-ic" aria-hidden="true">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                </span>
+                <b>点击选择编目表格，或拖拽文件到此处</b>
+                <span>支持 .xlsx / .csv；文件只在本机处理。</span>
+              </div>
+              <input type="file" id="nrvFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+
+              <div class="nrv-file-info" id="nrvFileInfo" hidden>
+                <span class="nrv-file-ic" aria-hidden="true" style="width:34px;height:34px;border-radius:9px;background:var(--nrv-card);display:flex;align-items:center;justify-content:center;font-size:15px;">XLS</span>
+                <div style="min-width:0;flex:1 1 auto;">
+                  <div class="nm" id="nrvFileName">—</div>
+                  <div class="meta" id="nrvFileMeta">—</div>
+                </div>
+                <button class="nrv-btn sm" type="button" id="nrvFileReplace">更换文件</button>
+              </div>
+
+              <div id="nrvImportConfig" hidden>
+                <div class="nrv-map-grid">
+                  <label class="nrv-field"><span>工作表</span><select class="nrv-select" id="nrvSheetSelect"></select></label>
+                  <label class="nrv-field"><span>表头所在行</span><select class="nrv-select" id="nrvHeaderSelect"></select></label>
+                  <label class="nrv-field"><span>识别到的数据行</span><span class="nrv-tag" id="nrvRowCount" style="align-self:flex-start;">0 条</span></label>
+                  <label class="nrv-field"><span>書名 / 题名列</span><select class="nrv-select" id="nrvColTitle"></select></label>
+                  <label class="nrv-field"><span>索書號 / 請求番号列</span><select class="nrv-select" id="nrvColCall"></select></label>
+                  <label class="nrv-field"><span>館藏 URL 列</span><select class="nrv-select" id="nrvColUrl"></select></label>
+                </div>
+                <div class="nrv-category-row">
+                  <label class="nrv-field"><span>任务分类（自定义）</span>
+                    <input class="nrv-input" id="nrvCategoryInput" type="text" maxlength="60" autocomplete="off" placeholder="如：子部·醫家類 / 2026-12 第一批">
+                  </label>
+                </div>
+                <div class="nrv-import-foot">
+                  <span class="nrv-hint" id="nrvImportHint">按原表顺序生成待审书目。</span>
+                  <span class="nrv-spacer"></span>
+                  <button class="nrv-btn" type="button" data-nrv-home>取消</button>
+                  <button class="nrv-btn primary" type="button" id="nrvBuildEntries">生成待审书目 →</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模块二：批量导入书目信息 -->
+        <div class="nrv-screen" id="nrvBatch" hidden>
+          <div class="nrv-topbar">
+            <button class="nrv-iconbtn" type="button" data-nrv-home title="返回首页" aria-label="返回首页">←</button>
+            <div class="nrv-topbar-tx">
+              <h2>批量导入书目信息编审</h2>
+              <p>每行一条：书名、索书号、馆藏 URL（Tab / 逗号分隔）。</p>
+            </div>
+            <span class="nrv-spacer"></span>
+            <button class="nrv-btn" type="button" id="nrvBatchFileBtn">从表格文件导入</button>
+            <input type="file" id="nrvBatchFileInput" accept=".xlsx,.xls,.csv,.tsv,.txt" hidden>
+          </div>
+          <div class="nrv-body">
+            <div class="nrv-import-card">
+              <h3>粘贴或录入书目信息</h3>
+              
+              <textarea class="nrv-batch-area" id="nrvBatchText" spellcheck="false" placeholder="論語集註大全&#9;300-0217&#9;https://www.digital.archives.go.jp/file/3879332&#10;醫壘元戎&#9;300-0217&#10;https://www.digital.archives.go.jp/file/3879332"></textarea>
+              <div class="nrv-batch-example">示例：<code>論語集註大全 [Tab] 300-0217 [Tab] https://www.digital.archives.go.jp/file/3879332</code></div>
+              <div class="nrv-category-row">
+                <label class="nrv-field"><span>任务分类（自定义）</span>
+                  <input class="nrv-input" id="nrvBatchCategory" type="text" maxlength="60" autocomplete="off" placeholder="如：集部·別集類 / 2026-12 第二批">
+                </label>
+              </div>
+              <div class="nrv-template-box">
+                <div class="nrv-template-head"><b>编审表模板（可选）</b><span>使用自己的 Excel 编审表作为底部表格与导出模板；不选则使用默认三列。</span></div>
+                <div class="nrv-template-row">
+                  <button class="nrv-btn" type="button" id="nrvBatchTemplateBtn">选择编审表模板</button>
+                  <input type="file" id="nrvBatchTemplateInput" accept=".xlsx" hidden>
+                  <span class="nrv-template-name" id="nrvBatchTemplateName">未选择模板</span>
+                  <span class="nrv-spacer"></span>
+                  <button class="nrv-btn sm danger" type="button" id="nrvBatchTemplateClear" hidden>清除模板</button>
+                </div>
+                <label class="nrv-template-header" id="nrvBatchTemplateHeaderWrap" hidden>标题行
+                  <select class="nrv-select" id="nrvBatchTemplateHeader"></select>
+                </label>
+              </div>
+              <div class="nrv-import-foot">
+                <span class="nrv-tag" id="nrvBatchCount">0 条</span>
+                <span class="nrv-spacer"></span>
+                <button class="nrv-btn" type="button" data-nrv-home>取消</button>
+                <button class="nrv-btn primary" type="button" id="nrvBatchBuild">生成待审书目 →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 匹配结果核对 -->
+        <div class="nrv-screen" id="nrvMatch" hidden>
+          <div class="nrv-topbar">
+            <button class="nrv-iconbtn" type="button" id="nrvMatchBack" title="返回" aria-label="返回">←</button>
+            <div class="nrv-topbar-tx">
+              <h2>匹配结果核对</h2>
+              <p id="nrvMatchSub">逐条核对原编目条目与系统匹配的文献图像；不符时可手动检索替换。</p>
+            </div>
+            <span class="nrv-spacer"></span>
+            <span class="nrv-tag" id="nrvMatchCount">0 / 0</span>
+            <span class="nrv-tag" id="nrvMatchCategory" title="点击修改本次任务分类" style="cursor:pointer;">未分类</span>
+            <span class="nrv-save-state" id="nrvMatchSaveState">未保存</span>
+            <button class="nrv-btn" type="button" id="nrvMatchSaveNow">保存进度</button>
+            <button class="nrv-btn" type="button" id="nrvRematch">自动重新匹配</button>
+            <button class="nrv-btn primary" type="button" id="nrvConfirmAll">确认并进入编审 →</button>
+          </div>
+          <div class="nrv-match-head">
+            <div class="nrv-progress"><i id="nrvMatchProgress"></i></div>
+            <span class="nrv-hint" id="nrvMatchProgressText">等待匹配</span>
+          </div>
+          <div class="nrv-filterbar">
+            <label class="nrv-tag" style="cursor:pointer;"><input type="checkbox" id="nrvOnlyUnmatched"> 只看未匹配 / 待核对</label>
+            
+          </div>
+          <div class="nrv-body" style="padding-top:2px;">
+            <div class="nrv-match-list" id="nrvMatchList"></div>
+          </div>
+        </div>
+
+        <!-- 编审工作台 -->
+        <div class="nrv-review" id="nrvReview" hidden>
+          <div class="nrv-rv-head">
+            <button class="nrv-iconbtn" type="button" id="nrvRvBack" title="返回匹配核对" aria-label="返回匹配核对">←</button>
+            <div class="nrv-rv-title">
+              <b id="nrvRvTitle">—</b>
+              <span id="nrvRvSub">—</span>
+            </div>
+            <span class="nrv-tag" id="nrvRvPos">0 / 0</span>
+            <span class="nrv-tag ok" id="nrvRvReviewed">已审 0</span>
+            <span class="nrv-tag" id="nrvTaskCategoryTag" title="点击修改本次任务分类" style="cursor:pointer;">未分类</span>
+            <span class="nrv-spacer"></span>
+            <span class="nrv-save-state" id="nrvSaveState">未保存</span>
+            <button class="nrv-btn" type="button" id="nrvSaveNow">保存进度</button>
+            <button class="nrv-btn" type="button" id="nrvMetaBtn" title="显示/隐藏官方元数据">元数据</button>
+            <button class="nrv-btn" type="button" id="nrvMeasureBtn" title="按比例尺测量框高、框宽">测量</button>
+            <button class="nrv-btn primary" type="button" id="nrvExportBtn" title="按原表样式导出修订后的表格">导出编审表</button>
+            <button class="nrv-iconbtn" type="button" id="nrvCloseReview" title="退出编审台，返回主界面" aria-label="退出编审台，返回主界面">×</button>
+          </div>
+
+          <div class="nrv-rv-body" id="nrvRvBody">
+            <!-- 左侧悬浮书目栏 -->
+            <aside class="nrv-books" id="nrvBooks" aria-label="编审书目导航">
+              <div class="nrv-books-inner" id="nrvBooksInner">
+                <div class="nrv-books-head">
+                  <div class="line1"><b>编审书目</b><span class="nrv-tag" id="nrvBooksCount">0 条</span></div>
+                  <div class="nrv-books-prog"><i id="nrvBooksProgress"></i></div>
+                </div>
+                <div class="nrv-books-list" id="nrvBooksList"></div>
+              </div>
+              <div class="nrv-books-rail" id="nrvBooksRail"></div>
+            </aside>
+
+            <!-- 中央图像区 -->
+            <div class="nrv-stage" id="nrvStage">
+              <div class="nrv-stage-tools" id="nrvStageTools">
+                <button class="nrv-btn" type="button" id="nrvPrev" title="上一页（←）">‹</button>
+                <label class="nrv-pagebox"><input id="nrvPageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="页码"><span>/</span><b id="nrvPageTotal">0</b></label>
+                <button class="nrv-btn" type="button" id="nrvNext" title="下一页（→）">›</button>
+                <span class="sep"></span>
+                <button class="nrv-btn" type="button" id="nrvZoomOut" title="缩小">−</button>
+                <button class="nrv-btn" type="button" id="nrvZoomLabel" title="恢复适应宽度">100%</button>
+                <button class="nrv-btn" type="button" id="nrvZoomIn" title="放大">+</button>
+                <button class="nrv-btn" type="button" id="nrvFitWidth" title="适应宽度">适宽</button>
+                <button class="nrv-btn" type="button" id="nrvFitPage" title="整页显示">整页</button>
+                <button class="nrv-btn" type="button" id="nrvHi" title="标准 / 高清取图">高清</button>
+                <span class="sep"></span>
+                <select id="nrvVol" aria-label="切换册" style="display:none;"></select>
+              </div>
+              <div class="nrv-paper" id="nrvPaper" style="width:100px;height:100px;">
+                <img id="nrvImg" alt="" draggable="false">
+                <svg class="nrv-svg" id="nrvSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+              </div>
+              <div class="nrv-stage-state" id="nrvStageState">
+                <div class="spin" aria-hidden="true"></div>
+                <span id="nrvStageText">正在读取馆藏图像…</span>
+              </div>
+              <div class="nrv-measure" id="nrvMeasure" hidden>
+                <button class="nrv-iconbtn nrv-measure-close" type="button" id="nrvMeasureClose" aria-label="关闭测量">×</button>
+                <h4>比例尺与测量</h4>
+                <div class="nrv-measure-row">
+                  <span class="nrv-hint">已知长度</span>
+                  <input class="nrv-input" id="nrvScaleCm" type="number" min="0.1" step="0.1" value="1">
+                  <span class="nrv-hint">cm</span>
+                  <button class="nrv-btn sm" type="button" id="nrvCalibrate">设置比例尺</button>
+                </div>
+                <div class="nrv-measure-row">
+                  <button class="nrv-btn sm" type="button" id="nrvMeasRect">矩形</button>
+                  <button class="nrv-btn sm" type="button" id="nrvMeasLine">直线</button>
+                  <button class="nrv-btn sm" type="button" id="nrvMeasClear">清除</button>
+                </div>
+                <div class="nrv-measure-out" id="nrvMeasureOut">未校准：请点「设置比例尺」，再在图像上沿比例尺画一条线。</div>
+              </div>
+            </div>
+
+            <!-- 右上角官方元数据 -->
+            <aside class="nrv-meta" id="nrvMeta" aria-label="官方馆藏元数据">
+              <div class="nrv-meta-head">
+                <b>馆藏元数据</b>
+                <span class="nrv-tag" style="background:rgba(255,255,255,.14);color:#fff;">官方</span>
+                <button class="nrv-iconbtn" type="button" id="nrvMetaClose" title="隐藏元数据" aria-label="隐藏元数据">×</button>
+              </div>
+              <div class="nrv-meta-body" id="nrvMetaBody"><div class="nrv-meta-empty">正在读取馆藏元数据…</div></div>
+            </aside>
+
+            <!-- 底部编目表格 -->
+            <div class="nrv-table" id="nrvTable">
+              <div class="nrv-table-resizer" id="nrvTableResizer" title="拖动调整表格高度"></div>
+              <div class="nrv-table-head">
+                <b>编目内容</b>
+                <span class="nrv-tag" id="nrvTableDirty">未修改</span>
+                <label class="nrv-fixed-pick">固定前
+                  <select class="nrv-select" id="nrvFixedCols" aria-label="固定前几列"></select>
+                  列
+                </label>
+                <span class="nrv-table-status" id="nrvTableStatus">修改单元格后导出，原表样式不变。</span>
+                <span class="nrv-spacer"></span>
+                <button class="nrv-btn sm" type="button" id="nrvTableAiCat">AI 查阅类目</button>
+                <button class="nrv-btn sm" type="button" id="nrvTableMark">标记已审</button>
+                <button class="nrv-iconbtn" type="button" id="nrvTableToggle" title="收起/展开表格" aria-label="收起/展开表格">⌄</button>
+              </div>
+              <div class="nrv-table-scroll" id="nrvTableScroll">
+                <table class="nrv-edit-table"><colgroup id="nrvTableCols"></colgroup><thead id="nrvTableHead"></thead><tbody id="nrvTableBody"></tbody></table>
+              </div>
+            </div>
+
+            <!-- AI 悬浮球 -->
+            <button class="nrv-ai-ball" id="nrvAiBall" type="button" aria-expanded="false" title="悬浮 AI 问答">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.8 8.8 0 0 1-3.2-.7L3 21l1.6-4.8A8.4 8.4 0 1 1 21 11.5z"/><path d="M8 10h8M8 14h5"/></svg>
+              <span class="dot" aria-hidden="true"></span>
+            </button>
+            <div class="nrv-ai-panel" id="nrvAiPanel" hidden>
+              <div class="nrv-ai-head">
+                <b>AI 编审助手</b>
+                <span class="nrv-tag" id="nrvAiModel">未配置</span>
+                <button class="nrv-iconbtn" type="button" id="nrvAiClose" aria-label="关闭 AI 面板">×</button>
+              </div>
+              <div class="nrv-ai-msgs" id="nrvAiMsgs">
+                <div class="nrv-ai-msg ai">可以直接问我这本书的类目、版本、著者或编目格式。我会结合当前馆藏元数据与编目表内容回答。</div>
+              </div>
+              <div class="nrv-ai-foot">
+                <textarea id="nrvAiInput" placeholder="例如：这部书应归入史部还是子部？为什么？"></textarea>
+                <div class="nrv-ai-actions">
+                  <button class="nrv-btn sm" type="button" id="nrvAiSend">发送</button>
+                  <button class="nrv-btn sm" type="button" id="nrvAiClear">清空</button>
+                  <span class="nrv-hint">Enter 发送 · Shift+Enter 换行</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手动检索 / 替换馆藏 -->
+      <div class="nrv-modal" id="nrvSearchModal" hidden>
+        <div class="nrv-modal-card" role="dialog" aria-modal="true" aria-label="手动检索馆藏">
+          <div class="nrv-modal-head">
+            <b>手动检索并替换馆藏</b>
+            <span class="nrv-tag" id="nrvSearchFor">—</span>
+            <button class="nrv-iconbtn" type="button" id="nrvSearchClose" aria-label="关闭">×</button>
+          </div>
+          <div class="nrv-modal-body">
+            <div class="nrv-modal-search">
+              <select class="nrv-select" id="nrvSearchScope" aria-label="检索范围">
+                <option value="kw_title">题名</option>
+                <option value="kw_all">全部</option>
+                <option value="kw_id">参照代码</option>
+              </select>
+              <input class="nrv-input" id="nrvSearchKw" type="text" placeholder="输入书名、索书号或关键词后回车检索" autocomplete="off">
+              <button class="nrv-btn primary" type="button" id="nrvSearchGo">检索</button>
+            </div>
+            <div class="nrv-modal-sep">或直接粘贴馆藏 URL</div>
+            <div class="nrv-modal-search">
+              <input class="nrv-input" id="nrvSearchUrl" type="url" placeholder="https://www.digital.archives.go.jp/file/3879332" autocomplete="off">
+              <button class="nrv-btn" type="button" id="nrvSearchUrlGo">按 URL 载入</button>
+            </div>
+            <div class="nrv-modal-results" id="nrvSearchResults">
+              <div class="nrv-empty"><b>等待检索</b>输入关键词后回车，结果会列在这里；点选一条即可替换当前馆藏。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 快速跳转视图 -->
     <section id="view-jump" class="view has-frame">
       <iframe id="jumpFrame" data-src="pages/embed.html" title="快速跳转" class="page-frame" loading="lazy"></iframe>
@@ -655,7 +1009,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
         </div>
         <header class="av-head rec-head">
           <div class="av-head-tx">
-            <h2>汉籍编目记录</h2>
+            <h2>编目结果</h2>
           </div>
           <div class="rec-head-actions">
             <button class="av-btn" id="recordsImportBtn" type="button" title="导入 Excel(.xlsx) 或 CSV/TSV 表格，按模板表头自动对应字段">导入表格</button>
@@ -786,13 +1140,13 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
             <img src="assets/logo.png" width="72" height="72" alt="Prof.Cat 图标">
           </div>
           <h3>Prof.Cat</h3>
-          <p class="av-ver">版本 2.0（V2.0 正式版）</p>
+          <p class="av-ver">版本 2.2（V2.2.0 正式版）</p>
           <p class="av-desc">将「Prof.Cat」静态站封装为 Windows 桌面应用，并提供编目记录、日本藏本检索（全國漢籍データベース）、国立公文书馆数字档案检索与坚果云同步能力。</p>
           <div class="av-actions av-actions-center">
             <button class="av-btn" id="openGuideBtn" type="button">使用介绍</button>
             <button class="av-btn" id="openChangelogBtn" type="button">更新日志</button>
           </div>
-          <div class="av-kv av-kv-plain"><span>程序版本</span><b id="aboutAppVer">2.0</b></div>
+          <div class="av-kv av-kv-plain"><span>程序版本</span><b id="aboutAppVer">2.2.0</b></div>
           <div class="av-kv av-kv-plain"><span>运行环境</span><b id="aboutEnv">浏览器调试</b></div>
           <div class="av-kv av-kv-plain"><span>窗口尺寸</span><b id="aboutWinSize">—</b></div>
         </div>
@@ -938,7 +1292,7 @@ html:not(.app-css-ready) #app { visibility: hidden !important; }
               <button class="nr-btn nr-symbol-btn" type="button" data-nr-copy-symbol="□" title="复制虚缺号□">□</button>
               <button class="nr-btn" type="button" data-nr-copy-fields title="按上次选择直接复制编目字段">复制行</button>
               <button class="nr-btn nr-copy-settings" type="button" data-nr-copy-settings title="选择复制哪些字段（会记住）" aria-label="选择复制内容">选</button>
-              <button class="nr-btn" type="button" data-nr-open-records id="nrCatOpenRecords" hidden>在线编目</button>
+              <button class="nr-btn" type="button" data-nr-open-records id="nrCatOpenRecords" hidden>编目结果</button>
               <button class="nr-btn nr-cat-save" type="button" data-nr-save id="nrCatSave">保存</button>
             </div>
           </div>

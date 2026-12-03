@@ -94,7 +94,7 @@ body{margin:0;min-height:100vh;background:var(--bg-page);color:var(--t1);font-fa
 <main class="page">
   <header class="page-head">
     <div class="phead-text">
-      <h2>更新日志 <span class="cur-ver">v2.0</span></h2>
+      <h2>更新日志 <span class="cur-ver">v2.2</span></h2>
     </div>
     <div class="ph-actions">
       <button type="button" class="tool-btn" id="btnExpand">展开全部</button>
@@ -102,6 +102,54 @@ body{margin:0;min-height:100vh;background:var(--bg-page);color:var(--t1);font-fa
     </div>
   </header>
   <div class="cl-list" id="clList">
+      <details class="cl-item" data-ver="v2.2.0" data-date="2026-12-03" open>
+        <summary class="cl-sum">
+          <span class="cl-ver">v2.2</span><span class="cl-plat">Windows 桌面版</span><span class="cl-tag fix">修正</span><span class="cl-date">2026-12-03</span><svg class="cl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ul class="cl-points">
+          <li><b>表格显示修正：</b>彻底修复编目表格固定两列及以上时表头与单元格错位的问题（“類目”单元格的定位样式覆盖了固定列 sticky 定位）；同时修复列宽拉到最窄时的宽度不一致。</li>
+          <li><b>退出流程：</b>编审完成后点击右上角退出，直接回到编审系统主界面，并保留最近任务，不再逐级返回。</li>
+          <li><b>侧栏名称：</b>「公文书馆编目结果」改为「编目结果」，右侧状态改为「公文书馆」。</li>
+          <li><b>首页入口：</b>首页快捷入口中的「编目结果」改为「公文书馆编审系统」，点击直接进入编审系统。</li>
+          <li><b>批量编审模板：</b>「批量导入书目信息编审」可在提交书单时附加自己的 Excel 编审表模板，并选择标题行；底部表格与导出均按该模板列结构生成。</li>
+          <li><b>灵动岛：</b>编审台纳入顶部灵动岛，可在编审台与主页面间切换；阅读器与编审台同时打开时，幽灵左右分列为「阅读器」「编审台」，点击幽灵回主页面。</li>
+          <li><b>新手引导：</b>按新版块更新引导内容，补充检阅/编审系统、保存进度、任务分类、表格列设置与编目结果说明。</li>
+          <li><b>开场动画：</b>固定为每次启动软件时播放。</li>
+          <li><b>版本：</b>2.2.0。</li>
+        </ul>
+      </details>
+
+      <details class="cl-item" data-ver="v2.1.1" data-date="2026-12-02" open>
+        <summary class="cl-sum">
+          <span class="cl-ver">v2.1.1</span><span class="cl-plat">Windows 桌面版</span><span class="cl-tag new">完善</span><span class="cl-date">2026-12-02</span><svg class="cl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ul class="cl-points">
+          <li><b>名称调整：</b>侧栏「公文书馆编目系统」改为「公文书馆检阅系统」，「公文书馆审校系统」改为「公文书馆编审系统」；「在线编目」改为「编目结果」，右侧标注「适配检阅系统」。</li>
+          <li><b>编审定位：</b>编审系统同时支持新编目和对已有编目进行审查核对；系统内旧称统一为「公文书馆编审系统」。</li>
+          <li><b>进度保存：</b>导入的原始表格、匹配结果、逐条修改、当前书目和当前页都会自动保存到本机；退出后可从「最近打开的编审任务」直接继续，也可手动点「保存进度」。</li>
+          <li><b>自定义分类：</b>每次导入时可填写任务分类（如「子部·醫家類 / 2026-12 第一批」），分类会显示在任务和最近列表中，可点击修改。</li>
+          <li><b>表格设置：</b>底部编目表可自定义固定前几列，拖动列边框调整列宽；固定列数与列宽会随任务持续保存，下次进入保持不变。</li>
+          <li><b>图像预载：</b>检阅阅读器与编审阅读器在打开某书后自动预载后续 8 页（及前一页），连续翻页更快；预载失败不影响当前页。</li>
+          <li><b>界面：</b>同步更新使用介绍、工作台快捷入口与更新日志。</li>
+        </ul>
+      </details>
+
+      <details class="cl-item" data-ver="v2.1.0" data-date="2026-12-02" open>
+        <summary class="cl-sum">
+          <span class="cl-ver">v2.1</span><span class="cl-plat">Windows 桌面版</span><span class="cl-tag new">新增</span><span class="cl-date">2026-12-02</span><svg class="cl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <ul class="cl-points">
+          <li><b>公文书馆编审系统：</b>侧栏新增入口（位于「公文书馆检阅系统」下方），提供「导入编目表格快捷编审」与「批量导入书目信息编审」两个工作流。</li>
+          <li><b>导入编目表格：</b>支持 Excel / CSV，自动识别書名、索書號、館藏 URL 与表头行；检索并匹配国立公文书馆馆藏图像，逐条核对后可手动检索替换。</li>
+          <li><b>原样导出：</b>只替换修改过的单元格文字，完整保留原表格的字体、底色、边框、合并单元格、列宽行高与打印设置。</li>
+          <li><b>编审工作台：</b>左侧悬浮书目栏（默认收起为序号，鼠标移入自动展开）、中央 IIIF 图像（翻页/缩放/拖动/测量）、右上角 50% 黑底官方元数据、底部可编辑编目表（14 列横向滚动，接近 Excel 操作）。</li>
+          <li><b>AI 与测量：</b>右下角常驻 AI 悬浮球，可自由拖动、默认贴在元数据框下方并自动选择展开方向；比例尺与版框测量面板移至右下角；保留类目 AI 查阅。</li>
+          <li><b>批量书目：</b>没有原表时，可直接粘贴或导入书名、索书号（全角/半角兼容）、馆藏 URL，生成待审列表后逐条匹配编审。</li>
+          <li><b>问题修复：</b>修复检索时原站返回 HTTP 400（原站只接受每页 20/50/100/200 件）；修复表头识别与空白模板行误判；移除顶栏重复的「AI 类目 / 标记已审」按钮。</li>
+          <li><b>说明：</b>本版编审台为 Windows 桌面版；HarmonyOS 平板版暂缓适配。</li>
+        </ul>
+      </details>
+
       <details class="cl-item" data-ver="v2.0.0" data-date="2026-11-15" open>
         <summary class="cl-sum">
           <span class="cl-ver">v2.0</span><span class="cl-plat">桌面版</span><span class="cl-tag new">累计更新</span><span class="cl-date">2026-11-15</span><svg class="cl-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -113,7 +161,7 @@ body{margin:0;min-height:100vh;background:var(--bg-page);color:var(--t1);font-fa
           <li><b>测量与下载：</b>设置比例尺、矩形/直线测量、版框高宽填入版式；导出本页、下载本书，下载中心当前任务/历史记录等宽。</li>
           <li><b>阅读器增强：</b>鼠标滚轮上下翻页、默认整页显示、缩略图按钮移到选册左侧；支持多开书目，顶部灵动岛悬停可切换已打开古籍、点“+”回到检索并保留当前书，再打开新书。</li>
           <li><b>编目复制：</b>“复制行”按记忆字段直接复制，旁边小“选”按钮单独设置字段；新增〔〕与 □ 快捷复制。</li>
-          <li><b>界面与效率：</b>首页+侧栏重构、灵动岛与小幽灵之家、简繁/明暗主题、在线编目真实条数、AI API 多配置等既有能力。</li>
+          <li><b>界面与效率：</b>首页+侧栏重构、灵动岛与小幽灵之家、简繁/明暗主题、编目结果真实条数、AI API 多配置等既有能力。</li>
           <li>本版为 2.0；此前版本的更新记录保留在下方。</li>
         </ul>
       </details>

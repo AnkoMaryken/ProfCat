@@ -435,8 +435,7 @@ html.embed-settings .set-home { display: none !important; }
       <div class="set-row">
         <label>开场动画</label>
         <div class="seg-lite" id="uiIntroSeg">
-          <button type="button" data-intro="1">每次显示</button>
-          <button type="button" data-intro="0">关闭</button>
+          <button type="button" class="on" data-intro="1" disabled>每次启动播放</button>
         </div>
       </div>
       <div class="set-row">
@@ -1281,23 +1280,11 @@ if (IS_TAURI) (async function initSync() {
   var introSeg = document.getElementById("uiIntroSeg");
   if (introSeg) {
     function paintIntroSeg() {
-      var off = false;
-      try { off = localStorage.getItem('kanseki_intro_enabled') === '0'; } catch (e) { }
       introSeg.querySelectorAll('button').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-intro') === (off ? '0' : '1'));
+        b.classList.toggle('on', b.getAttribute('data-intro') === '1');
       });
     }
-    introSeg.querySelectorAll('button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        try { localStorage.setItem('kanseki_intro_enabled', b.getAttribute('data-intro') === '0' ? '0' : '1'); } catch (e) { }
-        paintIntroSeg();
-        try {
-          if (window.parent && window.parent !== window && typeof window.parent.__kansekiToast === 'function') {
-            window.parent.__kansekiToast(b.getAttribute('data-intro') === '0' ? '已关闭开场动画' : '已开启开场动画');
-          }
-        } catch (e) { }
-      });
-    });
+    // V2.2：开场动画固定为每次启动播放，不再提供关闭。
     paintIntroSeg();
   }
 
@@ -1357,7 +1344,7 @@ if (IS_TAURI) (async function initSync() {
   }
   var gh = document.getElementById("aboutGithub");
   if (gh) gh.addEventListener("click", function () {
-    var url = "https://github.com/AnkoMaryken/kanseki-catalog";
+    var url = "https://github.com/AnkoMaryken/ProfCat";
     notifyParent('正在打开浏览器…');
     if (window.__TAURI_INTERNALS__) window.__TAURI_INTERNALS__.invoke("open_external", { url: url });
     else window.open(url, "_blank");

@@ -33,6 +33,7 @@ import { WebDavProvider } from './core/sync/provider-webdav.js';
 import { initRecordsView, refreshRecordsView } from './ui/records.js';
 import { initKansekiDbView } from './ui/kanseki-db.js';
 import { initNajDbView } from './ui/naj-db.js';
+import { initNajReview, reviewShellState, minimizeReview, resumeReview } from './ui/naj-review.js';
 import { initWorkbench } from './ui/workbench.js';
 import { initDownloadsView } from './ui/downloads-view.js';
 // V9.9：下载中心（标题栏按钮 + 右侧抽屉 + 完成/失败提醒）——开机即挂，切视图不丢
@@ -743,7 +744,7 @@ function toggleWinMenu(force) {
 function closeWinMenu() { toggleWinMenu(false); }
 
 // 关于页的版本 / 环境 / 窗口尺寸信息
-const APP_VERSION = '2.0.3';
+const APP_VERSION = '2.2.0';
 
 // V1.4：给工作台/内嵌页使用的全局能力
 try {
@@ -773,7 +774,7 @@ function refreshAboutInfo() {
 
 // ---------- 视图切换 ----------
 // 11 个视图；iframe 视图按需懒加载（data-src -> src）
-const VIEWS = ['wb', 'downloads', 'query', 'jump', 'catalog', 'seal', 'kanseki', 'xulu', 'kansekidb', 'najdb', 'guide', 'changelog', 'login', 'account', 'records', 'sync', 'about'];
+const VIEWS = ['wb', 'downloads', 'query', 'jump', 'catalog', 'seal', 'kanseki', 'xulu', 'kansekidb', 'najdb', 'najreview', 'guide', 'changelog', 'login', 'account', 'records', 'sync', 'about'];
 
 // 视图 -> iframe id（懒加载用）
 const FRAMES = {
@@ -847,6 +848,8 @@ function navigate() {
   if (target === 'kansekidb') initKansekiDbView();
   // V9.5：国立公文书馆数字档案面板
   if (target === 'najdb') initNajDbView();
+  // V2.1：国立公文书馆编目审校台
+  if (target === 'najreview') initNajReview();
   // V9.5：编目记录（进入时读库 + 消费检索面板带来的带入数据）
   if (target === 'records') refreshRecordsView();
   // 账号页由 iframe 承载，登录成功后需回读 localStorage 刷新侧栏用户区
@@ -889,6 +892,8 @@ function navigate() {
   if (frame) {
     whenFrameReady(frame, () => { applyGlobalLangToFrame(target, langCurrent); });
   }
+  // 灵动岛：阅读器 / 编审台 / 主页面切换状态
+  try { refreshReaderIsland(); } catch (_) { /* 忽略 */ }
 }
 
 window.addEventListener('hashchange', navigate);
@@ -1396,26 +1401,64 @@ function refreshReaderIsland() {
   const island = $('#tbIsland');
   if (!island) return;
   const st = readerShellState();
-  const show = !!(st.open || st.minimized);
+  const rv = reviewShellState();
+  const hasReader = !!(st.open || st.minimized);
+  const hasReview = !!rv.open;
+  const show = hasReader || hasReview;
   island.hidden = !show;
-  if (!show) { island.dataset.active = ''; renderReaderBooks(st); return; }
-  const active = st.minimized ? 1 : 0;
-  const prev = island.dataset.active;
-  island.dataset.active = String(active);
-  const rd = $('#tbIslandReader');
-  const home = $('#tbIslandHome');
-  if (rd) rd.classList.toggle('on', !st.minimized);
-  if (home) home.classList.toggle('on', !!st.minimized);
+  if (!show) {
+    island.dataset.active = '';
+    renderReaderBooks(st);
+    return;
+  }
+  const both = hasReader && hasReview;
+  const readerActive = hasReader && !st.minimized;
+  const reviewActive = hasReview && rv.active && !readerActive;
+  const readerBtn = $('#tbIslandReader');
+  const reviewBtn = $('#tbIslandReview');
+  const homeBtn = $('#tbIslandHome');
+  if (readerBtn) readerBtn.hidden = !hasReader;
+  if (reviewBtn) reviewBtn.hidden = !hasReview;
+  if (homeBtn) homeBtn.hidden = both;
+
+  // 两个都打开：左阅读器、右编审台，中间幽灵回主页；
+  // 只打开一个：左侧当前工具、右侧主页面。
+  let activeIndex = -1;
+  if (both) {
+    activeIndex = readerActive ? 0 : (reviewActive ? 1 : -1);
+  } else if (hasReview) {
+    activeIndex = reviewActive ? 0 : 1;
+  } else {
+    activeIndex = readerActive ? 0 : 1;
+  }
+  if (readerBtn) readerBtn.classList.toggle('on', hasReader && activeIndex === 0);
+  if (reviewBtn) reviewBtn.classList.toggle('on', hasReview && ((both && activeIndex === 1) || (!hasReader && activeIndex === 0)));
+  if (homeBtn) homeBtn.classList.toggle('on', !both && activeIndex === 1);
+  island.classList.toggle('is-home', activeIndex < 0);
   renderReaderBooks(st);
+  const prev = island.dataset.active;
+  island.dataset.active = activeIndex >= 0 ? String(activeIndex) : '';
   const pill = $('#tbIslandPill');
-  if (pill) pill.style.transform = 'translateX(' + (active * 120) + 'px)';
-  if (prev !== '' && prev !== String(active)) {
+  if (pill) {
+    pill.hidden = activeIndex < 0;
+    pill.style.transform = 'translateX(' + (Math.max(0, activeIndex) * 120) + 'px)';
+  }
+  if (prev !== (activeIndex >= 0 ? String(activeIndex) : '') && activeIndex >= 0) {
     island.classList.remove('is-pulling');
     void island.offsetWidth;
     island.classList.add('is-pulling');
     clearTimeout(island._pullTimer);
     island._pullTimer = setTimeout(() => island.classList.remove('is-pulling'), 420);
   }
+}
+
+function islandGoHome() {
+  const st = readerShellState();
+  if (st.open || st.minimized) minimizeReader();
+  const rv = reviewShellState();
+  if (rv.open) minimizeReview();
+  refreshReaderIsland();
+  setTimeout(refreshReaderIsland, 120);
 }
 
 async function init() {
@@ -1462,10 +1505,12 @@ async function init() {
     if (!b) return;
     applyGlobalLang(b.dataset.lang);
   });
-  // V1.4：用户要求暂时禁用 GitHub 跳转（版本检测仍走内部 API，不影响）
-  // V1.5：点击时在按钮下方触发小烟花彩蛋
+  // V2.2：标题栏 GitHub 按钮直接打开当前项目仓库；点击仍有小烟花彩蛋
   $('#githubBtn')?.addEventListener('click', (e) => {
-    showToast('开发者认为网页源站目前有些乱，所以暂时不给看o(╥﹏╥)o');
+    const url = 'https://github.com/AnkoMaryken/ProfCat';
+    if (typeof window.__kansekiOpenExternal === 'function') window.__kansekiOpenExternal(url);
+    else { try { window.open(url, '_blank'); } catch (_) { /* 忽略 */ } }
+    showToast('正在打开 GitHub 仓库…');
     burstFireworks(e.currentTarget || $('#githubBtn'));
   });
   $('#themeBtn')?.addEventListener('click', toggleAppTheme);
@@ -1525,8 +1570,19 @@ async function init() {
   $('#collapseBtn')?.addEventListener('click', toggleSidebar);
 
   // ---------- 自绘标题栏：三键 + 缩放手柄 ----------
-  $('#tbIslandReader')?.addEventListener('click', () => { resumeReader(); refreshReaderIsland(); });
-  $('#tbIslandHome')?.addEventListener('click', () => { minimizeReader(); refreshReaderIsland(); });
+  $('#tbIslandReader')?.addEventListener('click', () => { resumeReader(); refreshReaderIsland(); setTimeout(refreshReaderIsland, 120); });
+  $('#tbIslandReview')?.addEventListener('click', () => {
+    const st = readerShellState();
+    if (st.open) minimizeReader();
+    resumeReview();
+    refreshReaderIsland();
+    setTimeout(refreshReaderIsland, 150);
+  });
+  $('#tbIslandHome')?.addEventListener('click', islandGoHome);
+  $('#tbIslandGhost')?.addEventListener('click', islandGoHome);
+  $('#tbIslandGhost')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); islandGoHome(); }
+  });
   $('#tbIslandBooks')?.addEventListener('click', (e) => {
     const add = e.target.closest('[data-tb-book-add]');
     if (add) { startNewReaderBook(); return; }
@@ -1537,6 +1593,7 @@ async function init() {
     }
   });
   window.addEventListener('naj-reader-state', refreshReaderIsland);
+  window.addEventListener('naj-review-state', refreshReaderIsland);
   refreshReaderIsland();
   $('#tbMin')?.addEventListener('click', () => runWinAction('min'));
   $('#tbMax')?.addEventListener('click', () => runWinAction('max'));
@@ -1761,7 +1818,7 @@ async function init() {
   // 侧边栏「打开网页版」→ GitHub 项目页（V9.3 按用户要求改指向仓库页，
   // 而不是直接开线上站；项目页里能看到源码、更新日志与线上站入口）
   $('#openWebBtn')?.addEventListener('click', () => {
-    window.__kansekiOpenExternal?.('https://github.com/AnkoMaryken/kanseki-catalog');
+    window.__kansekiOpenExternal?.('https://github.com/AnkoMaryken/ProfCat');
   });
 
   // ---------- V9.3：右下角导出通知栏 ----------

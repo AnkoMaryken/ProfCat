@@ -43,6 +43,8 @@ run('单元测试', `"${NODE}" --test "tests/unit/*.test.js"`);
 run('侧栏结构 sidebar_revamp', `"${NODE}" tests/browser/sidebar_revamp.test.cjs`);
 // 国立公文书馆面板：结构与浏览器降级文案（不联网）—— 需 8766 服务
 run('国立公文书馆 najdb_ui', `"${NODE}" tests/browser/najdb_ui.test.cjs`);
+// V2.1 公文书馆编审系统：入口/批量匹配/编审台/表格导入/进度保存（不联网，桩）—— 需 8766 服务
+run('公文书馆编审系统的 najreview_ui', `"${NODE}" tests/browser/najreview_ui.test.cjs`);
 // 纪年小窗：检索/复制/表格视图（不联网）—— 需 8766 服务
 run('纪年小窗 mini_year', `"${NODE}" tests/browser/mini_year.test.cjs`);
 // 编目记录：导入 CSV/xlsx + 表格/文字预览 + 双格式导出 —— 需 8766 服务
